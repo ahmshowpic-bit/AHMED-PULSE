@@ -1,0 +1,322 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  background: #07070c;
+  font-family: 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+  color: #fff;
+  min-height: 100%;
+}
+
+body { padding-bottom: 76px; }
+
+button { font-family: inherit; cursor: pointer; }
+input, textarea, select { font-family: inherit; }
+a { color: inherit; }
+
+.app { max-width: 560px; margin: 0 auto; min-height: 100vh; background: #0a0a12; }
+
+/* ─── الهيدر ─── */
+.topbar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 18px 8px;
+}
+.logo { font-size: 20px; font-weight: 900; }
+.logo .store {
+  background: linear-gradient(90deg, #a78bfa, #22d3ee);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.greeting { padding: 6px 18px 0; }
+.greeting h2 { font-size: 19px; font-weight: 900; }
+.greeting p { font-size: 12px; color: rgba(255,255,255,.45); margin-top: 2px; }
+
+.searchbar {
+  margin: 12px 18px 0; display: flex; align-items: center; gap: 9px;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09);
+  border-radius: 16px; padding: 11px 14px; color: rgba(255,255,255,.35); font-size: 13px;
+}
+
+/* ─── البانر ─── */
+.hero {
+  margin: 12px 18px 0; border-radius: 22px; padding: 14px 16px;
+  background: linear-gradient(135deg, rgba(124,58,237,.35), rgba(6,182,212,.18)), #101018;
+  border: 1px solid rgba(139,92,246,.35); position: relative; overflow: hidden;
+}
+.hero .badge {
+  display: inline-block; font-size: 10.5px; font-weight: 800;
+  background: rgba(34,211,238,.15); color: #67e8f9;
+  border: 1px solid rgba(34,211,238,.3); padding: 3px 10px; border-radius: 999px; margin-bottom: 6px;
+}
+.hero h3 { font-size: 17px; font-weight: 900; }
+.hero p { font-size: 11px; color: rgba(255,255,255,.55); margin: 3px 0 10px; line-height: 1.55; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: linear-gradient(90deg, #06b6d4, #3b82f6, #8b5cf6);
+  color: #fff; font-weight: 900; font-size: 12.5px;
+  padding: 9px 18px; border-radius: 13px; border: none;
+  box-shadow: 0 8px 22px rgba(59,130,246,.35);
+}
+.btn.big { width: calc(100% - 36px); margin: 14px 18px; padding: 15px; font-size: 16px; border-radius: 18px; justify-content: center; }
+.btn:disabled { opacity: .4; }
+
+.ghostbtn {
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
+  color: rgba(255,255,255,.7); font-weight: 800; font-size: 12px;
+  padding: 9px 15px; border-radius: 13px;
+}
+
+/* ─── عناوين الأقسام ─── */
+.sect { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px 8px; }
+.sect h4 { font-size: 16px; font-weight: 900; }
+.sect a { font-size: 11.5px; color: #67e8f9; font-weight: 700; text-decoration: none; }
+
+/* ─── الأقسام الدائرية ─── */
+.cats { display: flex; gap: 12px; padding: 2px 18px; overflow-x: auto; }
+.cat { display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0; background: none; border: none; }
+.cat .cic {
+  width: 52px; height: 52px; border-radius: 17px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(255,255,255,.09); font-size: 22px;
+}
+.cat span { font-size: 10.5px; color: rgba(255,255,255,.6); font-weight: 700; }
+
+/* ─── كروت المنتجات ─── */
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 4px 18px; }
+.card {
+  background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.08);
+  border-radius: 20px; padding: 10px; text-align: right;
+}
+.card .img {
+  height: 100px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+  position: relative; margin-bottom: 9px; overflow: hidden;
+  background: linear-gradient(135deg, #312e81, #1e1b4b);
+  background-size: cover; background-position: center;
+}
+.card .cond { position: absolute; top: 7px; right: 7px; font-size: 9px; font-weight: 900; padding: 3px 8px; border-radius: 999px; }
+.cond.new { background: rgba(16,185,129,.25); color: #34d399; border: 1px solid rgba(16,185,129,.4); }
+.cond.used { background: rgba(245,158,11,.22); color: #fbbf24; border: 1px solid rgba(245,158,11,.35); }
+.card h5 { font-size: 12.5px; font-weight: 800; }
+.card .price { font-size: 12.5px; font-weight: 900; color: #a78bfa; margin-top: 3px; }
+.card .price small { font-size: 9.5px; color: rgba(255,255,255,.4); font-weight: 600; }
+.card .orderbtn { width: 100%; margin-top: 8px; }
+
+/* صفوف التصفح */
+.rows { display: flex; flex-direction: column; gap: 10px; padding: 6px 18px; }
+.row {
+  display: flex; gap: 12px; align-items: center;
+  background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.08);
+  border-radius: 20px; padding: 11px;
+}
+.row .thumb {
+  width: 64px; height: 64px; border-radius: 16px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #312e81, #1e1b4b);
+  background-size: cover; background-position: center; font-size: 26px;
+}
+.row .rinfo { flex: 1; min-width: 0; }
+.row h5 { font-size: 13.5px; font-weight: 800; }
+.row .spec { font-size: 10.5px; color: rgba(255,255,255,.4); margin-top: 2px; }
+.row .rprice { font-size: 13px; font-weight: 900; color: #a78bfa; margin-top: 4px; }
+.orderbtn {
+  background: linear-gradient(90deg, #06b6d4, #8b5cf6); color: #fff;
+  font-weight: 900; font-size: 11.5px; padding: 9px 15px;
+  border-radius: 12px; border: none; white-space: nowrap;
+}
+
+/* ─── الرقائق ─── */
+.chips { display: flex; gap: 8px; padding: 12px 18px 4px; overflow-x: auto; }
+.chip {
+  font-size: 11.5px; font-weight: 800; padding: 7px 15px; border-radius: 999px;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
+  color: rgba(255,255,255,.55); white-space: nowrap;
+}
+.chip.on {
+  background: linear-gradient(90deg, rgba(6,182,212,.25), rgba(139,92,246,.25));
+  border-color: rgba(139,92,246,.5); color: #fff;
+}
+
+/* ─── هيدر الصفحات الداخلية ─── */
+.phead { display: flex; align-items: center; gap: 12px; padding: 14px 18px 4px; }
+.phead h3 { font-size: 17px; font-weight: 900; flex: 1; text-align: center; margin-left: 50px; }
+.backbtn {
+  width: 38px; height: 38px; border-radius: 13px; flex-shrink: 0;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08);
+  display: flex; align-items: center; justify-content: center; color: #fff; font-size: 17px;
+}
+
+/* ─── النماذج ─── */
+.form { padding: 12px 18px; display: flex; flex-direction: column; gap: 12px; }
+.flabel { font-size: 12px; font-weight: 800; color: #67e8f9; margin-bottom: 5px; }
+.flabel small { color: rgba(255,255,255,.3); font-weight: 600; }
+.finput {
+  width: 100%; background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.1);
+  border-radius: 15px; padding: 12px 14px; color: #fff; font-size: 13.5px; outline: none;
+}
+.finput:focus { border-color: rgba(103,232,249,.5); }
+textarea.finput { resize: none; }
+
+.note {
+  display: flex; gap: 9px; align-items: flex-start;
+  background: rgba(6,182,212,.07); border: 1px solid rgba(6,182,212,.2);
+  border-radius: 16px; padding: 11px 13px; font-size: 11px;
+  color: rgba(255,255,255,.55); line-height: 1.7;
+}
+.note .nic { color: #67e8f9; flex-shrink: 0; font-weight: 900; }
+
+/* ─── كروت الخدمات ─── */
+.svc {
+  display: flex; align-items: center; gap: 12px; margin: 0 18px 9px;
+  background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.09);
+  border-radius: 20px; padding: 12px; text-align: right; width: calc(100% - 36px);
+}
+.svc .sic {
+  width: 46px; height: 46px; border-radius: 15px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 21px;
+}
+.svc h5 { font-size: 13.5px; font-weight: 900; }
+.svc p { font-size: 10px; color: rgba(255,255,255,.45); margin-top: 1px; line-height: 1.55; }
+.svc .grow { flex: 1; }
+
+/* ─── طرق الدفع ─── */
+.paycard {
+  margin: 2px 18px 0; background: rgba(139,92,246,.07);
+  border: 1px solid rgba(139,92,246,.28); border-radius: 20px; padding: 10px 14px;
+}
+.payrow { display: flex; align-items: center; gap: 10px; padding: 8px 2px 0; }
+.payrow .pic {
+  width: 30px; height: 30px; border-radius: 10px; flex-shrink: 0;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.09);
+  display: flex; align-items: center; justify-content: center; font-size: 15px;
+}
+.payrow b { font-size: 12px; font-weight: 800; display: block; }
+.payrow span { font-size: 10px; color: rgba(255,255,255,.4); }
+.paynum { direction: ltr; unicode-bidi: isolate; font-family: monospace; color: #67e8f9; font-weight: 700; }
+
+/* اختيار طريقة الدفع (راديو) */
+.radio {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.09);
+  border-radius: 15px; padding: 11px 13px; width: 100%; text-align: right; color: #fff;
+}
+.radio .rdot {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,.25); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.radio.on { border-color: rgba(103,232,249,.5); background: rgba(6,182,212,.08); }
+.radio.on .rdot { border-color: #22d3ee; }
+.radio.on .rdot::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #22d3ee; }
+.radio b { font-size: 12.5px; font-weight: 800; display: block; }
+.radio small { font-size: 10px; color: rgba(255,255,255,.4); }
+
+/* مبالغ سريعة */
+.amts { display: flex; gap: 8px; }
+.amt {
+  flex: 1; text-align: center; font-size: 12.5px; font-weight: 900; padding: 9px 0;
+  border-radius: 13px; background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.1); color: rgba(255,255,255,.6);
+}
+.amt.on {
+  background: linear-gradient(90deg, rgba(6,182,212,.3), rgba(139,92,246,.3));
+  border-color: rgba(139,92,246,.55); color: #fff;
+}
+
+/* ─── الأكواد ─── */
+.shopcard {
+  display: flex; align-items: center; gap: 12px; margin: 8px 18px 10px;
+  background: linear-gradient(135deg, rgba(6,182,212,.16), rgba(139,92,246,.16));
+  border: 1px solid rgba(103,232,249,.4); border-radius: 20px; padding: 13px 14px;
+}
+.shopcard .cic {
+  width: 44px; height: 44px; border-radius: 15px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(103,232,249,.14); border: 1px solid rgba(103,232,249,.3); font-size: 20px;
+}
+.shopcard h5 { font-size: 14px; font-weight: 900; }
+.shopcard p { font-size: 10.5px; color: rgba(255,255,255,.5); margin-top: 2px; }
+.codescard { margin: 2px 18px; display: flex; flex-direction: column; gap: 9px; }
+.crow {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.09);
+  border-radius: 17px; padding: 10px 12px;
+}
+.crow .ct { flex: 1; min-width: 0; }
+.crow b { font-size: 12px; font-weight: 800; display: block; }
+.code {
+  direction: ltr; unicode-bidi: isolate; display: inline-block;
+  font-family: monospace; font-size: 12.5px; font-weight: 700;
+  color: #67e8f9; letter-spacing: 1px; margin-top: 2px;
+}
+.callbtn {
+  width: 38px; height: 38px; border-radius: 13px; flex-shrink: 0;
+  background: linear-gradient(135deg, #06b6d4, #8b5cf6);
+  display: flex; align-items: center; justify-content: center;
+  border: none; color: #fff; text-decoration: none; font-size: 16px;
+}
+
+/* ─── الطلبات ─── */
+.reqcard {
+  margin: 0 18px 10px; background: rgba(255,255,255,.045);
+  border: 1px solid rgba(255,255,255,.09); border-radius: 18px; padding: 12px;
+}
+.reqcard .rtype { font-size: 10px; font-weight: 900; color: #67e8f9; background: rgba(6,182,212,.12); border: 1px solid rgba(6,182,212,.25); padding: 2px 9px; border-radius: 999px; }
+.reqcard h5 { font-size: 13px; font-weight: 800; margin-top: 6px; }
+.reqcard p { font-size: 11px; color: rgba(255,255,255,.5); margin-top: 3px; line-height: 1.6; white-space: pre-wrap; }
+.reqcard .when { font-size: 9.5px; color: rgba(255,255,255,.3); margin-top: 6px; }
+.reqcard .status { font-size: 10px; font-weight: 900; padding: 2px 9px; border-radius: 999px; background: rgba(245,158,11,.15); color: #fbbf24; }
+.reqcard .status.done { background: rgba(16,185,129,.15); color: #34d399; }
+
+/* ─── شاشة الاسم ─── */
+.namegate {
+  position: fixed; inset: 0; background: rgba(4,4,8,.96); z-index: 50;
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+}
+.namegate .box {
+  width: 100%; max-width: 340px; background: #101018;
+  border: 1px solid rgba(139,92,246,.35); border-radius: 24px; padding: 22px; text-align: center;
+}
+.namegate h3 { font-size: 18px; font-weight: 900; margin-bottom: 6px; }
+.namegate p { font-size: 12px; color: rgba(255,255,255,.5); margin-bottom: 14px; line-height: 1.7; }
+
+/* ─── مودال الطلب ─── */
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 40; display: flex; align-items: flex-end; justify-content: center; }
+.modal .sheet {
+  width: 100%; max-width: 560px; background: #101018; border-radius: 24px 24px 0 0;
+  border: 1px solid rgba(255,255,255,.12); border-bottom: none; padding: 16px 18px 24px;
+  max-height: 88vh; overflow-y: auto;
+}
+.modal .grab { width: 40px; height: 4px; border-radius: 99px; background: rgba(255,255,255,.15); margin: 0 auto 12px; }
+.sumcard {
+  display: flex; gap: 12px; align-items: center;
+  background: rgba(139,92,246,.08); border: 1px solid rgba(139,92,246,.3);
+  border-radius: 18px; padding: 12px; margin-bottom: 12px;
+}
+.sumcard .thumb {
+  width: 54px; height: 54px; border-radius: 14px; flex-shrink: 0;
+  background: linear-gradient(135deg, #312e81, #1e1b4b);
+  background-size: cover; background-position: center;
+}
+.sumcard h5 { font-size: 13.5px; font-weight: 800; }
+.sumcard .spec { font-size: 10.5px; color: rgba(255,255,255,.45); margin-top: 2px; }
+.sumcard .p { font-size: 13px; font-weight: 900; color: #a78bfa; margin-top: 3px; }
+
+/* ─── شريط التنقل ─── */
+.bottomnav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+  max-width: 560px; margin: 0 auto;
+  display: flex; justify-content: space-around; align-items: center;
+  padding: 8px 4px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(10,10,18,.96); border-top: 1px solid rgba(255,255,255,.07);
+}
+.nitem {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  color: rgba(255,255,255,.35); font-size: 9.5px; font-weight: 700;
+  background: none; border: none; min-width: 52px;
+}
+.nitem svg { width: 20px; height: 20px; }
+.nitem.on { color: #22d3ee; }
+.nitem.on .nbar { width: 16px; height: 3px; border-radius: 99px; background: #22d3ee; }
+
+.empty { text-align: center; color: rgba(255,255,255,.3); font-size: 13px; font-weight: 700; padding: 40px 20px; line-height: 1.8; }
+.okmsg { text-align: center; color: #34d399; font-size: 13px; font-weight: 800; padding: 8px; }
+.errmsg { text-align: center; color: #fb7185; font-size: 12px; font-weight: 700; padding: 6px; }

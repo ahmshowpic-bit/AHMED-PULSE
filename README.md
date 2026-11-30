@@ -1,20 +1,32 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# المتخصص Store — تطبيق العملاء
 
-# Run and deploy your AI Studio app
+تطبيق الويب بتاع المحل: الرئيسية، الأقسام، خدماتي (شحن رصيد/تجديد باقة/أكواد الشبكات)، طلباتي، وتواصل.
 
-This contains everything you need to run your app locally.
+## التشغيل على Vercel
 
-View your app in AI Studio: https://ai.studio/apps/drive/1OVukLOA8LNKq25dnS5zpTnfI17N_VbFk
+1. ارفع المجلد ده على GitHub.
+2. في Vercel اعمل مشروع جديد من الريبو، واختار الفريمورك Vite (Vercel بيتعرف عليه لوحده).
+3. حط متغيرات البيئة دي (نفس القيم اللي في الموقع القديم بالظبط):
+   - VITE_FIREBASE_API_KEY
+   - VITE_FIREBASE_AUTH_DOMAIN
+   - VITE_FIREBASE_DATABASE_URL
+   - VITE_FIREBASE_PROJECT_ID
+   - VITE_FIREBASE_STORAGE_BUCKET
+   - VITE_FIREBASE_MESSAGING_SENDER_ID
+   - VITE_FIREBASE_APP_ID
+   - VITE_FIREBASE_MEASUREMENT_ID
+4. Deploy.
 
-## Run Locally
+## تجربة محلية
 
-**Prerequisites:**  Node.js
+```
+npm install
+cp .env.example .env   # وحط القيم
+npm run dev
+```
 
+## ملاحظات
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+- نفس قاعدة بيانات Firebase القديمة. التطبيق بيضيف عقد جديدة (products, offers, requests, codes) جنب القديمة، ومش بيلمس أي حاجة قديمة.
+- العميل بيكتب اسمه مرة واحدة أول ما يفتح، وبيتخزن على جهازه. لو شال التطبيق ورجعه هيكتبه تاني.
+- صور المنتجات لينكات (من Cloudinary عن طريق اللوحة).
