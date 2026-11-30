@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { db, ref, push } from '../firebase';
-import { optimizedImage } from '../defaults';
+import { optimizedImage, fmtPrice } from '../defaults';
 
 // مودال إرسال طلب منتج
 export default function OrderModal({ product, visitorId, name, onClose, onDone }) {
@@ -22,7 +22,7 @@ export default function OrderModal({ product, visitorId, name, onClose, onDone }
         name,
         phone: phone.trim(),
         productId: product.id,
-        details: `المنتج: ${product.name}\nالسعر: ${product.price} ج.م${notes.trim() ? `\nملاحظات: ${notes.trim()}` : ''}`,
+        details: `المنتج: ${product.name}\nالسعر: ${fmtPrice(product.price)} ج.م${notes.trim() ? `\nملاحظات: ${notes.trim()}` : ''}`,
         createdAt: Date.now(),
         status: 'new',
       });
@@ -45,9 +45,9 @@ export default function OrderModal({ product, visitorId, name, onClose, onDone }
         <div className="sumcard">
           <div className="thumb" style={img ? { backgroundImage: `url(${img})` } : {}} />
           <div>
-            <h5>{product.name}</h5>
-            {product.specs && <div className="spec">{product.specs}</div>}
-            <div className="p">{product.price} ج.م</div>
+            <h5 dir="auto">{product.name}</h5>
+            {product.specs && <div className="spec" dir="auto">{product.specs}</div>}
+            <div className="p">{fmtPrice(product.price)} ج.م</div>
           </div>
         </div>
 
