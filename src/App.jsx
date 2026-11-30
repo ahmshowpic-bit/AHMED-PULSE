@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { useVisitor, useNode } from './hooks';
+import { useVisitor, useNode, useSyncedNode } from './hooks';
 import { DEFAULT_SETTINGS } from './defaults';
 import BottomNav from './components/BottomNav';
 import NameGate from './components/NameGate';
@@ -9,6 +9,7 @@ import Services from './components/Services';
 import Requests from './components/Requests';
 import Contact from './components/Contact';
 import OrderModal from './components/OrderModal';
+import { enablePush, pushState } from './push';
 
 export default function App() {
   const { visitorId, name, saveName } = useVisitor();
@@ -18,9 +19,10 @@ export default function App() {
   const [orderSent, setOrderSent] = useState(false);
 
   const settingsRaw = useNode('settings', null);
-  const productsRaw = useNode('products', null);
-  const offersRaw = useNode('offers', null);
-  const codesData = useNode('codes', null);
+  const versions = (settingsRaw && settingsRaw.versions) || {};
+  const productsRaw = useSyncedNode('products', versions.products ?? null, null);
+  const offersRaw = useSyncedNode('offers', versions.offers ?? null, null);
+  const codesData = useSyncedNode('codes', versions.codes ?? null, null);
 
   const settings = useMemo(() => ({ ...DEFAULT_SETTINGS, ...(settingsRaw || {}) }), [settingsRaw]);
 
@@ -49,6 +51,8 @@ export default function App() {
     setOrderProduct(null);
     setOrderSent(true);
     setTimeout(() => setOrderSent(false), 4000);
+    // بعد أول طلب بنجاح: لو لسه ماطلبناش إذن الإشعارات، نطلبه (أحسن لحظة يوافق فيها العميل)
+    if (pushState() === '') enablePush(visitorId, name).catch(() => {});
   };
 
   if (!name) {
@@ -63,7 +67,7 @@ export default function App() {
     <div className="app">
       {orderSent && <div className="okmsg" style={{ position: 'fixed', top: 10, left: 0, right: 0, zIndex: 60 }}>طلبك وصل للمحل ✓</div>}
 
-      {tab === 'home' && <Home settings={settings} products={products} offers={offers} name={name} goTab={goTab} onOrder={setOrderProduct} />}
+      {tab === 'home' && <Home settings={settings} products={products} offers={offers} name={name} visitorId={visitorId} goTab={goTab} onOrder={setOrderProduct} />}
       {tab === 'cats' && <Categories key={initialCat} products={products} initialCat={initialCat} onOrder={setOrderProduct} />}
       {tab === 'services' && <Services visitorId={visitorId} name={name} settings={settings} codesData={codesData} />}
       {tab === 'requests' && <Requests visitorId={visitorId} />}

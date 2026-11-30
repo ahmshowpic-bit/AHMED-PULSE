@@ -8,3 +8,8 @@ createRoot(document.getElementById('root')).render(
     <App />
   </React.StrictMode>
 );
+
+// طلب تخزين دائم: يخلي المتصفح ميمسحش الكاش ولا الصور تلقائيًا (زي فيسبوك)
+if (navigator.storage && navigator.storage.persist) {
+  navigator.storage.persist().catch(() => {});
+}

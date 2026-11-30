@@ -207,7 +207,7 @@ export default function Services({ visitorId, name, settings, codesData }) {
       {sent && <div className="okmsg">{sent} ✓</div>}
 
       <button className="svc" onClick={() => setView('topup')}>
-        <div className="sic" style={{ background: 'linear-gradient(135deg,rgba(16,185,129,.25),rgba(16,185,129,.08))' }}>📲</div>
+        <div className="sic" >📲</div>
         <div className="grow">
           <h5>شحن رصيد</h5>
           <p>اشحن لأي شبكة: فودافون، أورانج، اتصالات، وي</p>
@@ -216,7 +216,7 @@ export default function Services({ visitorId, name, settings, codesData }) {
       </button>
 
       <button className="svc" onClick={() => setView('renew')}>
-        <div className="sic" style={{ background: 'linear-gradient(135deg,rgba(59,130,246,.25),rgba(59,130,246,.08))' }}>🔄</div>
+        <div className="sic" >🔄</div>
         <div className="grow">
           <h5>تجديد باقة</h5>
           <p>جدّد باقتك الشهرية (نت أو مكالمات) من غير ما تروح الفرع</p>
@@ -225,7 +225,7 @@ export default function Services({ visitorId, name, settings, codesData }) {
       </button>
 
       <button className="svc" onClick={() => setView('codes')}>
-        <div className="sic" style={{ background: 'linear-gradient(135deg,rgba(251,191,36,.22),rgba(251,191,36,.06))' }}>🔢</div>
+        <div className="sic" >🔢</div>
         <div className="grow">
           <h5>أكواد جاهزة</h5>
           <p>استعلام عن الرصيد، رصيد المحفظة، وتحويل لكل الشبكات — ضغطة ويفتح الاتصال بالكود</p>

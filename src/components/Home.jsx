@@ -1,8 +1,19 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ProductCard, CAT_ICONS } from './Products';
 import { optimizedImage } from '../defaults';
+import { enablePush, pushEnabled } from '../push';
 
-export default function Home({ settings, products, offers, name, goTab, onOrder }) {
+export default function Home({ settings, products, offers, name, visitorId, goTab, onOrder }) {
+  const [pushOn, setPushOn] = useState(pushEnabled());
+  const [pushBusy, setPushBusy] = useState(false);
+
+  const askPush = async () => {
+    if (pushBusy) return;
+    setPushBusy(true);
+    const res = await enablePush(visitorId, name);
+    if (res === 'on') setPushOn(true);
+    setPushBusy(false);
+  };
   const latest = useMemo(() => products.slice(0, 4), [products]);
   // العرض اللي الأدمن علّمه "هيرو" بيظهر كبير، ولو مفيش بناخد أحدث عرض
   const offer = useMemo(() => offers.find((o) => o.hero) || offers[0], [offers]);
@@ -13,6 +24,9 @@ export default function Home({ settings, products, offers, name, goTab, onOrder 
     <>
       <div className="topbar">
         <div className="logo">{(settings.storeName || 'المتخصص').split(' ')[0]} <span className="store">{(settings.storeName || 'Store').split(' ').slice(1).join(' ') || 'Store'}</span></div>
+        <button className="bellbtn" onClick={askPush} aria-label="إشعارات العروض" title="فعّل إشعارات العروض">
+          🔔{!pushOn && <span className="doton" />}
+        </button>
       </div>
 
       <div className="greeting">
@@ -31,7 +45,7 @@ export default function Home({ settings, products, offers, name, goTab, onOrder 
       <div className="cats">
         {cats.map((c) => (
           <button key={c} className="cat" onClick={() => goTab('cats', c)}>
-            <div className="cic" style={{ background: 'linear-gradient(135deg,rgba(139,92,246,.22),rgba(59,130,246,.08))' }}>{CAT_ICONS[c]}</div>
+            <div className="cic">{CAT_ICONS[c]}</div>
             <span>{c.replace('موبايلات ', '')}</span>
           </button>
         ))}

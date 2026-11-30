@@ -4,6 +4,7 @@ import {
   getDatabase, ref, onValue, push, set, update, remove,
   query, limitToLast, orderByKey, endBefore, get,
 } from 'firebase/database';
+import { getMessaging, getToken, isSupported } from 'firebase/messaging';
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -18,5 +19,6 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 export const db = getDatabase(app);
+export const messaging = isSupported().then((ok) => (ok ? getMessaging(app) : null)).catch(() => null);
 
-export { ref, onValue, push, set, update, remove, query, limitToLast, orderByKey, endBefore, get };
+export { ref, onValue, push, set, update, remove, query, limitToLast, orderByKey, endBefore, get, getToken };
