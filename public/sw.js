@@ -1,6 +1,6 @@
 // كاش دائم زي فيسبوك: هيكل التطبيق + بيانات + صور Cloudinary بتفضل متخزنة طويلًا وتتحدث في الخلفية
-const CACHE = 'almotakhasess-store-v4';
-const SHELL = ['/', '/index.html', '/logo.png', '/manifest.json', '/icon-192.png', '/icon-512.png', '/badge-96.png'];
+const CACHE = 'almotakhasess-store-v5';
+const SHELL = ['/', '/index.html', '/logo.png', '/manifest.json', '/icon-192.png', '/icon-512.png', '/badge-96.png', '/blank-96.png'];
 const IMG_CACHE = 'almotakhasess-store-images-v1';
 const IMG_CAP = 300; // حد أقصى تقريبي لعدد الصور المتخزنة
 
@@ -36,7 +36,7 @@ self.addEventListener('push', (e) => {
   const title = n.title || 'المتخصص Store';
   const options = {
     body: n.body || '',
-    icon: '/icon-192.png',
+    icon: '/blank-96.png',
     badge: '/badge-96.png',
     dir: 'rtl',
     lang: 'ar',
