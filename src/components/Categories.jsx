@@ -29,8 +29,8 @@ export default function Categories({ products, initialCat, onOrder }) {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="empty">مفيش منتجات في القسم ده لسه
-          <br />المنتجات بتضاف من لوحة التحكم</div>
+        <div className="empty">مفيش منتجات في القسم ده دلوقتي
+          <br />تابعنا، منتجات جديدة بتوصل قريب</div>
       ) : (
         <div className="rows">
           {filtered.map((p) => <ProductRow key={p.id} p={p} onOrder={onOrder} />)}

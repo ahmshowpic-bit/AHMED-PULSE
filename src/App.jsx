@@ -70,8 +70,8 @@ export default function App() {
       {tab === 'home' && <Home settings={settings} products={products} offers={offers} name={name} visitorId={visitorId} goTab={goTab} onOrder={setOrderProduct} />}
       {tab === 'cats' && <Categories key={initialCat} products={products} initialCat={initialCat} onOrder={setOrderProduct} />}
       {tab === 'services' && <Services visitorId={visitorId} name={name} settings={settings} codesData={codesData} />}
-      {tab === 'requests' && <Requests visitorId={visitorId} />}
-      {tab === 'contact' && <Contact visitorId={visitorId} name={name} />}
+      {tab === 'requests' && <Requests visitorId={visitorId} name={name} settings={settings} />}
+      {tab === 'contact' && <Contact visitorId={visitorId} name={name} settings={settings} />}
 
       {orderProduct && (
         <OrderModal product={orderProduct} visitorId={visitorId} name={name} onClose={() => setOrderProduct(null)} onDone={onOrderDone} />

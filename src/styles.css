@@ -22,7 +22,7 @@ html, body {
   min-height: 100%;
 }
 
-body { padding-bottom: 108px; }
+body { padding-bottom: calc(130px + env(safe-area-inset-bottom, 0px)); }
 
 button { font-family: inherit; cursor: pointer; }
 input, textarea, select { font-family: inherit; }
@@ -349,3 +349,5 @@ textarea.finput { resize: none; }
   position: absolute; top: 8px; left: 10px; width: 8px; height: 8px;
   border-radius: 50%; background: var(--acc); border: 2px solid var(--card);
 }
+
+.reqcard .wabtn { display: block; margin-top: 10px; text-align: center; background: #22A95A; color: #fff; font-weight: 700; font-size: 12.5px; padding: 10px; border-radius: 99px; text-decoration: none; }

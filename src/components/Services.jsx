@@ -14,17 +14,21 @@ function TopUp({ visitorId, name, settings, onBack, onDone }) {
   const [network, setNetwork] = useState(NETWORKS[0]);
   const [phone, setPhone] = useState('');
   const [amount, setAmount] = useState(50);
+  const [other, setOther] = useState(false);
+  const [custom, setCustom] = useState('');
   const [pay, setPay] = useState('wallet');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
   const submit = async () => {
     if (!/^01[0-9]{9}$/.test(phone.trim())) return setErr('اكتب رقم الموبايل اللي هيتشحن (11 رقم يبدأ بـ 01)');
+    const finalAmount = other ? parseInt(custom, 10) : amount;
+    if (!finalAmount || finalAmount < 1 || finalAmount > 5000) return setErr('اكتب مبلغ صحيح من 1 لحد 5000 جنيه');
     setErr(''); setBusy(true);
     try {
       const payTitle = PAY_METHODS.find((m) => m.id === pay)?.title || pay;
       await sendRequest(visitorId, name, 'شحن رصيد',
-        `الشبكة: ${network}\nالرقم: ${phone.trim()}\nالمبلغ: ${amount} ج.م\nطريقة الدفع: ${payTitle}`);
+        `الشبكة: ${network}\nالرقم: ${phone.trim()}\nالمبلغ: ${finalAmount} ج.م\nطريقة الدفع: ${payTitle}`);
       onDone();
     } catch (e) { setErr('حصل خطأ في الإرسال. اتأكد من النت وحاول تاني.'); }
     setBusy(false);
@@ -47,8 +51,12 @@ function TopUp({ visitorId, name, settings, onBack, onDone }) {
         <div>
           <div className="flabel">المبلغ</div>
           <div className="amts">
-            {AMOUNTS.map((a) => <button key={a} className={`amt ${amount === a ? 'on' : ''}`} onClick={() => setAmount(a)}>{a}</button>)}
+            {AMOUNTS.map((a) => <button key={a} className={`amt ${!other && amount === a ? 'on' : ''}`} onClick={() => { setOther(false); setAmount(a); }}>{a}</button>)}
+            <button className={`amt ${other ? 'on' : ''}`} onClick={() => setOther(true)}>أخرى</button>
           </div>
+          {other && (
+            <input className="finput" style={{ marginTop: 10 }} inputMode="numeric" maxLength={4} placeholder="اكتب المبلغ بالجنيه" value={custom} onChange={(e) => setCustom(e.target.value.replace(/[^0-9]/g, ''))} />
+          )}
         </div>
         <div>
           <div className="flabel">طريقة الدفع</div>
@@ -252,10 +260,10 @@ export default function Services({ visitorId, name, settings, codesData }) {
         ) : null}
       </div>
 
-      <div className="form" style={{ paddingTop: 12 }}>
+      <div className="form" style={{ paddingTop: 12, paddingBottom: 130 }}>
         <div className="note">
           <span className="nic">!</span>
-          بعد التحويل، اذكره في تفاصيل الطلب عشان يتنفذ فورًا. مفيش حسابات، اسمك بس.
+          بعد ما تحول الفلوس، اكتب في تفاصيل الطلب إنك حولت واسمك والرقم اللي حولت منه، وابعت صورة التحويل للمحل على واتساب، والمحل هينفذ طلبك على طول. مش محتاج تسجل.
         </div>
       </div>
     </>

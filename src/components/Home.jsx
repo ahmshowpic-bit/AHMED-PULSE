@@ -1,11 +1,17 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ProductCard, CAT_ICONS } from './Products';
 import { optimizedImage } from '../defaults';
-import { enablePush, pushEnabled } from '../push';
+import { enablePush, pushEnabled, pushState, isNative } from '../push';
 
 export default function Home({ settings, products, offers, name, visitorId, goTab, onOrder }) {
   const [pushOn, setPushOn] = useState(pushEnabled());
   const [pushBusy, setPushBusy] = useState(false);
+  // أول مرة بعد التثبيت: اطلب إذن الإشعارات بعد ما التطبيق يخلص تحميل
+  useEffect(() => {
+    if (!isNative() || !visitorId || pushState() !== '') return undefined;
+    const t = setTimeout(async () => { const r = await enablePush(visitorId, name); if (r === 'on') setPushOn(true); }, 4000);
+    return () => clearTimeout(t);
+  }, [visitorId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const askPush = async () => {
     if (pushBusy) return;
@@ -53,8 +59,8 @@ export default function Home({ settings, products, offers, name, visitorId, goTa
 
       <div className="sect"><h4>وصل حديثًا</h4><a href="#" onClick={(e) => { e.preventDefault(); goTab('cats'); }}>عرض الكل</a></div>
       {latest.length === 0 ? (
-        <div className="empty">المنتجات بتضاف من لوحة التحكم
-          <br />وهتظهر هنا فورًا</div>
+        <div className="empty">مفيش منتجات جديدة دلوقتي
+          <br />أي منتج جديد هيظهر هنا</div>
       ) : (
         <div className="grid">
           {latest.map((p) => <ProductCard key={p.id} p={p} onOrder={onOrder} />)}

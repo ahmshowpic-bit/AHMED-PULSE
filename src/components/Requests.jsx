@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 import { useNode } from '../hooks';
 
-const TYPE_LABELS = { 'طلب منتج': 'طلب منتج', 'شحن رصيد': 'شحن رصيد', 'تجديد باقة': 'تجديد باقة', 'رسالة': 'رسالة' };
 
 function timeAgo(ts) {
   if (!ts) return '';
@@ -15,7 +14,28 @@ function timeAgo(ts) {
   return `من ${d} يوم`;
 }
 
-export default function Requests({ visitorId }) {
+// سطر بسيط للعميل بدون تفاصيل الطلب: اسم المنتج أو الخدمة بس
+function summary(r) {
+  if (r.type === 'رسالة') return 'بعت رسالة للمحل';
+  if (r.type === 'طلب منتج') {
+    const m = String(r.details || '').match(/^المنتج:\s*(.+)$/m);
+    return m ? `طلبت: ${m[1].trim()}` : 'طلبت منتج';
+  }
+  return `طلبت: ${r.type || 'خدمة'}`;
+}
+
+const STATUS_LABELS = { new: 'قيد المراجعة', accepted: 'تم قبول الطلب', working: 'جاري التنفيذ', done: 'اتنفذ ✓', sold: 'اتباع', waiting: 'بانتظارك في المحل' };
+const statusLabel = (st) => STATUS_LABELS[st || 'new'] || STATUS_LABELS.new;
+
+function waDigits(raw) {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  else if (d.startsWith('0')) d = '20' + d.slice(1);
+  return d;
+}
+
+export default function Requests({ visitorId, name, settings }) {
+  const wa = waDigits(settings && settings.whatsappNumber);
   const data = useNode(`requests/${visitorId}`, null);
 
   const list = useMemo(() => {
@@ -40,11 +60,16 @@ export default function Requests({ visitorId }) {
           {list.map((r) => (
             <div key={r.id} className="reqcard">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span className="rtype">{TYPE_LABELS[r.type] || r.type || 'طلب'}</span>
-                <span className={`status ${r.status === 'done' ? 'done' : ''}`}>{r.status === 'done' ? 'اتنفذ ✓' : 'قيد التنفيذ'}</span>
+                <span className="rtype">{summary(r)}</span>
+                <span className={`status ${r.status === 'done' || r.status === 'sold' ? 'done' : ''}`}>{statusLabel(r.status)}</span>
               </div>
-              <p style={{ marginTop: 8 }}>{r.details}</p>
               <div className="when">{timeAgo(r.createdAt)}</div>
+              {wa && (
+                <a className="wabtn" target="_blank" rel="noreferrer"
+                  href={`https://wa.me/${wa}?text=${encodeURIComponent(`أهلًا، بسأل عن طلبي${name ? ` (باسم ${name})` : ''}: ${summary(r).replace(/^طلبت: /, '')}`)}`}>
+                  تابع حالة الطلب على واتساب
+                </a>
+              )}
             </div>
           ))}
         </div>

@@ -89,6 +89,10 @@ async function idbSet(key, val) {
 // هوك عام لقراءة نود من قاعدة البيانات بقراءة واحدة (من غير مستمع لحظي) —
 // التطبيق مفيهوش ولا Listener عشان يفضل خفيف على خطة Spark المجانية مع آلاف المستخدمين.
 // آخر بيانات متخزنة بتظهر فورًا وتفضل ظاهرة لو النت قطع، وبنجيب الجديد بقراءة واحدة.
+// لو نفس المسار اتجاب من أقل من 20 ثانية (تنقل سريع بين الشاشات) منعيدش القراءة من السيرفر
+const lastFetch = new Map();
+const FRESH_MS = 20000;
+
 export function useNode(path, fallback) {
   const cacheKey = `cache:${path}`;
   const [value, setValue] = useState(fallback);
@@ -97,7 +101,9 @@ export function useNode(path, fallback) {
     (async () => {
       const cached = await idbGet(cacheKey);
       if (alive && cached !== undefined) setValue(cached);
+      if (cached !== undefined && !path.startsWith('requests/') && Date.now() - (lastFetch.get(path) || 0) < FRESH_MS) return;
       try {
+        lastFetch.set(path, Date.now());
         const snap = await get(ref(db, path));
         const v = snap.exists() ? snap.val() : fallback;
         if (alive) setValue(v);

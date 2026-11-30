@@ -66,7 +66,7 @@ export default function OrderModal({ product, visitorId, name, onClose, onDone }
           </div>
           <div className="note">
             <span className="nic">!</span>
-            طلبك بيوصل مباشرة للمحل وهيتم الرد عليك في أقرب وقت. مفيش حسابات ولا تسجيل، اسمك بس.
+            طلبك بيوصل مباشرة للمحل وهيتم الرد عليك في أقرب وقت. مفيش حسابات ولا تسجيل.
           </div>
           {err && <div className="errmsg">{err}</div>}
           <button className="btn" style={{ justifyContent: 'center', padding: 14, fontSize: 15 }} disabled={busy} onClick={submit}>

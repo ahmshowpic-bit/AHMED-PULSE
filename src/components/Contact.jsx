@@ -1,7 +1,16 @@
 import React, { useState } from 'react';
 import { db, ref, push } from '../firebase';
 
-export default function Contact({ visitorId, name }) {
+// رقم واتساب بصيغة دولية: 01xxxxxxxxx -> 201xxxxxxxxx
+function waDigits(raw) {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  else if (d.startsWith('0')) d = '20' + d.slice(1);
+  return d;
+}
+
+export default function Contact({ visitorId, name, settings }) {
+  const wa = waDigits(settings && settings.whatsappNumber);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
@@ -28,6 +37,12 @@ export default function Contact({ visitorId, name }) {
         <h3>تواصل مع المحل</h3>
       </div>
       <div className="form" style={{ paddingTop: 14 }}>
+        {wa.length >= 10 && (
+          <a className="btn" style={{ justifyContent: 'center', padding: 14, fontSize: 15, textDecoration: 'none', background: '#1FA855' }}
+            href={`https://wa.me/${wa}?text=${encodeURIComponent(name ? `أهلاً، أنا ${name}` : 'أهلاً')}`} target="_blank" rel="noopener noreferrer">
+            تواصل واتساب
+          </a>
+        )}
         <div>
           <div className="flabel">رسالتك</div>
           <textarea className="finput" rows={5} placeholder="عايز تسأل عن حاجة؟ موبايل معين؟ خدمة؟" value={msg} onChange={(e) => setMsg(e.target.value)} />
