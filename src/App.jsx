@@ -9,6 +9,7 @@ import Services from './components/Services';
 import Requests from './components/Requests';
 import Contact from './components/Contact';
 import OrderModal from './components/OrderModal';
+import IosHint from './components/IosHint';
 import { enablePush, pushState } from './push';
 
 export default function App() {
@@ -65,6 +66,7 @@ export default function App() {
 
   return (
     <div className="app">
+      <IosHint />
       {orderSent && <div className="okmsg" style={{ position: 'fixed', top: 10, left: 0, right: 0, zIndex: 60 }}>طلبك وصل للمحل ✓</div>}
 
       {tab === 'home' && <Home settings={settings} products={products} offers={offers} name={name} visitorId={visitorId} goTab={goTab} onOrder={setOrderProduct} />}

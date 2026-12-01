@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ProductCard, CAT_ICONS } from './Products';
 import { optimizedImage } from '../defaults';
+import { iosNeedsInstall } from './IosHint';
 import { enablePush, pushEnabled, pushState, isNative } from '../push';
 
 export default function Home({ settings, products, offers, name, visitorId, goTab, onOrder }) {
@@ -15,6 +16,7 @@ export default function Home({ settings, products, offers, name, visitorId, goTa
 
   const askPush = async () => {
     if (pushBusy) return;
+    if (iosNeedsInstall()) { window.dispatchEvent(new Event('iosHint')); return; } // الأيفون: الإشعارات بعد الإضافة للشاشة الرئيسية
     setPushBusy(true);
     const res = await enablePush(visitorId, name);
     if (res === 'on') setPushOn(true);
