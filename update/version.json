@@ -1,7 +1,7 @@
 {
-  "versionCode": 25,
-  "versionName": "2.8",
-  "notes": "تحديث مهم لتحسين الأداء والاستقرار.",
+  "versionCode": 26,
+  "versionName": "2.9",
+  "notes": "تنزيل التحديث بقى يكمل حتى لو خرجت من التطبيق، وفتح أنعم للتطبيق.",
   "apk": "almotakhasess-store.apk",
   "force": true
 }
