@@ -1,7 +1,7 @@
 {
-  "versionCode": 24,
-  "versionName": "2.7",
-  "notes": "تحسينات في التحديث التلقائي وتجربة الاستخدام.",
+  "versionCode": 25,
+  "versionName": "2.8",
+  "notes": "تحديث مهم لتحسين الأداء والاستقرار.",
   "apk": "almotakhasess-store.apk",
   "force": true
 }
