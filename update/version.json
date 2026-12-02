@@ -1,7 +1,7 @@
 {
-  "versionCode": 26,
-  "versionName": "2.9",
-  "notes": "تنزيل التحديث بقى يكمل حتى لو خرجت من التطبيق، وفتح أنعم للتطبيق.",
+  "versionCode": 27,
+  "versionName": "2.10",
+  "notes": "شريط علوي ثابت في الشاشة الرئيسية وتحسينات في السكرول.",
   "apk": "almotakhasess-store.apk",
   "force": true
 }
