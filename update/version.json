@@ -1,7 +1,7 @@
 {
-  "versionCode": 27,
-  "versionName": "2.10",
-  "notes": "شريط علوي ثابت في الشاشة الرئيسية وتحسينات في السكرول.",
+  "versionCode": 28,
+  "versionName": "2.11",
+  "notes": "شريط التنقل السفلي بقى ثابت تحت ومبيطلعش مع السكرول، وتحسينات في السكرول.",
   "apk": "almotakhasess-store.apk",
   "force": true
 }
