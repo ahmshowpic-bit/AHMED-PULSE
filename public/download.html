@@ -80,6 +80,7 @@
     display: flex; align-items: center; justify-content: center; gap: 7px;
   }
   .meta i { width: 3px; height: 3px; border-radius: 50%; background: #C6C2BA; display: inline-block; }
+  .meta #szwrap[hidden] + span i { display: none; }
   .meta span { display: inline-flex; align-items: center; gap: 7px; }
 
   .chips {
@@ -131,7 +132,6 @@
   </a>
 
   <div class="meta">
-    <span id="ver">أحدث نسخة</span>
     <span id="szwrap" hidden><i></i><span id="size"></span></span>
     <span><i></i>مجاني</span>
   </div>
@@ -159,12 +159,10 @@
     </span>
   </div>
 
-  <a class="wa" id="wa" href="#">
+  <a class="wa" id="wa" href="https://wa.me/201145194588?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D9%81%D9%8A%20%D8%AA%D8%AB%D8%A8%D9%8A%D8%AA%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%A7%D9%84%D9%85%D8%AA%D8%AE%D8%B5%D8%B5%20Store" target="_blank" rel="noopener">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 01-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1121 11.5z"/></svg>
     محتاج مساعدة في التثبيت؟ كلّمنا على واتساب
   </a>
-
-  <div class="foot">التثبيت من ملف التطبيق مباشرة — مش من متجر Play.</div>
 
 </div>
 
@@ -174,7 +172,6 @@
     var BASE = 'https://raw.githubusercontent.com/ahmshowpic-bit/AHMED-PULSE/main/update/';
     var DEFAULT_APK = 'almotakhasess-store.apk';
     var btn = document.getElementById('dl');
-    var ver = document.getElementById('ver');
     var szWrap = document.getElementById('szwrap');
     var sz = document.getElementById('size');
 
@@ -195,7 +192,6 @@
         if (!j) return;
         var url = BASE + safeName(j.apk);
         btn.href = url;
-        if (j.versionName) ver.textContent = 'الإصدار ' + String(j.versionName).slice(0, 20);
         fetch(url, { method: 'HEAD', cache: 'no-store' })
           .then(function (r) {
             var len = r.headers.get('content-length');
