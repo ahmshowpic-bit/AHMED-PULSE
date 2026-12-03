@@ -1,9 +1,26 @@
-import React, { useMemo, useState } from 'react';
-import { useLiveNode } from '../hooks';
-import { db, ref, update } from '../firebase';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ref, onValue, update } from 'firebase/database';
+import { db } from '../firebase';
 
 const SEEN_KEY = (id) => 'store_reply_seen_' + id;
-const localSeen = (id) => { try { return Number(localStorage.getItem(SEEN_KEY(id)) || 0) || 0; } catch (e) { return 0; } };
+const CACHE_KEY = (vid) => 'store_req_cache_' + vid;
+
+function readSeen(id) {
+  try { return Number(localStorage.getItem(SEEN_KEY(id)) || 0) || 0; } catch (e) { return 0; }
+}
+function writeSeen(id, t) {
+  try { localStorage.setItem(SEEN_KEY(id), String(t)); } catch (e) { /* تجاهل */ }
+}
+// آخر نسخة من الطلبات على الجهاز: أول شكل بيظهر بسرعة ولو النت قطع
+function readCache(vid) {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY(vid));
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+function writeCache(vid, v) {
+  try { localStorage.setItem(CACHE_KEY(vid), JSON.stringify(v || null)); } catch (e) { /* تجاهل */ }
+}
 
 function plural(n, one, two, few) {
   if (n === 1) return one;
@@ -56,15 +73,32 @@ function waDigits(raw) {
   return d;
 }
 
-/* وقت الرد: replyAt اللي بيكتبه المحل، ولو مش موجود (طلبات قديمة) بنستخدم updatedAt */
+// وقت الرد: replyAt اللي بيكتبه المحل، ولو مش موجود (ردود قديمة) بنستخدم updatedAt
 const replyAtOf = (r) => Number(r.replyAt || 0) || (r.reply ? Number(r.updatedAt || 0) || Number(r.createdAt || 0) : 0);
 
 export default function Requests({ visitorId, name, settings }) {
   const wa = waDigits(settings && settings.whatsappNumber);
-  // اشتراك حيّ: أول ما المحل يحفظ رد، الرد بيظهر في نفس اللحظة من غير ما العميل يقفل التطبيق
-  const data = useLiveNode(visitorId ? `requests/${visitorId}` : '', null);
+  const [data, setData] = useState(() => (visitorId ? readCache(visitorId) : null));
   const [openId, setOpenId] = useState('');
   const [seen, setSeen] = useState({}); // الردود اللي اتفتحت في الجلسة دي
+
+  // اشتراك حيّ على طلبات العميل: أول ما المحل يحفظ رد، الرد بيظهر في نفس اللحظة.
+  // الاشتراك بيتقفل أول ما العميل يخرج من الشاشة.
+  useEffect(() => {
+    if (!visitorId) return undefined;
+    let alive = true;
+    const off = onValue(
+      ref(db, `requests/${visitorId}`),
+      (snap) => {
+        if (!alive) return;
+        const v = snap.exists() ? snap.val() : null;
+        setData(v);
+        writeCache(visitorId, v);
+      },
+      () => { /* لو القراءة فشلت (مفيش نت) بنسيب اللي عندنا من الكاش */ }
+    );
+    return () => { alive = false; try { off(); } catch (e) { /* تجاهل */ } };
+  }, [visitorId]);
 
   const list = useMemo(() => {
     if (!data) return [];
@@ -73,14 +107,14 @@ export default function Requests({ visitorId, name, settings }) {
       .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   }, [data]);
 
-  const seenAtOf = (r) => Math.max(Number(r.replySeenAt || 0) || 0, Number(seen[r.id] || 0) || 0, localSeen(r.id));
+  const seenAtOf = (r) => Math.max(Number(r.replySeenAt || 0) || 0, Number(seen[r.id] || 0) || 0, readSeen(r.id));
   const isNewReply = (r) => !!r.reply && replyAtOf(r) > seenAtOf(r);
 
   // فتح الطلب = الرد اتقرأ: بنسجّل الوقت عند العميل فورًا (والمحل كمان لو القواعد سامحة)
   const markSeen = (r) => {
     const t = Date.now();
     setSeen((s) => ({ ...s, [r.id]: t }));
-    try { localStorage.setItem(SEEN_KEY(r.id), String(t)); } catch (e) { /* تجاهل */ }
+    writeSeen(r.id, t);
     if (!visitorId) return;
     try { update(ref(db, `requests/${visitorId}/${r.id}`), { replySeenAt: t }).catch(() => {}); } catch (e) { /* تجاهل */ }
   };
@@ -109,19 +143,29 @@ export default function Requests({ visitorId, name, settings }) {
             return (
               <div
                 key={r.id}
-                className={`reqcard${fresh ? ' fresh' : ''}${open ? ' open' : ''}`}
+                className="reqcard"
                 onClick={() => toggle(r)}
-                role="button"
-                tabIndex={0}
+                style={{
+                  cursor: 'pointer',
+                  boxShadow: fresh ? '0 0 0 1.5px #0D9488, 0 2px 8px rgba(20,22,25,.08)' : undefined,
+                }}
               >
-                <div className="reqhead">
-                  <span className="rtype">{summary(r)}</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                  <span className="rtype" style={{ maxWidth: '66%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{summary(r)}</span>
                   <span className={`status ${r.status === 'done' || r.status === 'sold' ? 'done' : ''}`}>{statusLabel(r.status)}</span>
                 </div>
 
-                {fresh ? <div className="newrow"><span className="newreply">رد جديد من المتخصص ستور</span></div> : null}
+                {fresh ? (
+                  <div style={{ marginTop: 9 }}>
+                    <span style={{ display: 'inline-block', fontSize: 10.5, fontWeight: 800, padding: '4px 11px', borderRadius: 99, background: '#EA580C', color: '#fff', whiteSpace: 'nowrap' }}>
+                      رد جديد من المتخصص ستور
+                    </span>
+                  </div>
+                ) : null}
 
-                {open && r.details ? <p className="reqdet">{r.details}</p> : null}
+                {open && r.details ? (
+                  <p style={{ background: 'rgba(20,22,25,.04)', borderRadius: 12, padding: '9px 12px', marginTop: 10 }}>{r.details}</p>
+                ) : null}
 
                 {r.reply ? (
                   <div className="reply">
