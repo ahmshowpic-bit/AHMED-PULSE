@@ -1,7 +1,7 @@
 {
-  "versionCode": 32,
-  "versionName": "2.15",
-  "notes": ".",
+  "versionCode": 33,
+  "versionName": "2.16",
+  "notes": "جديد: رد المحل على طلبك بقى يظهر في «طلباتي» على طول من غير ما تقفل التطبيق وتفتحه. كمان: رسالة تأكيد الطلب بقت في شريط واضح فوق الصفحة، مش فوق عنوانها.",
   "apk": "almotakhasess-store.apk",
   "force": true
 }
