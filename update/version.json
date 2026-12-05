@@ -1,7 +1,7 @@
 {
-  "versionCode": 38,
-  "versionName": "2.21",
-  "notes": " «تحسينات.",
+  "versionCode": 39,
+  "versionName": "2.22",
+  "notes": "تصليح: تبويب «وي» و«أورانج» راجعنا أكواد وي وأورانج كلها على مواقع الشركتين الرسمية وهي صح زي ما هي.",
   "apk": "almotakhasess-store.apk",
   "force": true
 }
