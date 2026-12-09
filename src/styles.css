@@ -739,17 +739,9 @@ html, body { height: 100%; overflow: hidden; }
 @keyframes bgFade { from { opacity: 0; } to { opacity: 1; } }
 
 /* انتقال البانر: صورة العرض القديمة بتتلاشى فوق الجديدة بنفس المدة */
-.carwrap { position: relative; }
-.banner-prev {
-  position: absolute; top: 12px; right: 20px; left: 20px; bottom: 4px;
-  border-radius: 24px; background-size: cover; background-position: center;
-  pointer-events: none; z-index: 2; animation: bannerOut 460ms ease both;
-}
-@keyframes bannerOut { from { opacity: 1; } to { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   .appbg-img.fadein { animation: none !important; }
-  .banner-prev { display: none; }
 }
 /* الخلفية والتعتيم تحت محتوى التطبيق بس: الكروت وشريط التابات والبانر فوقهم ومش بيتأثروا بالتعتيم */
 .app.hasbg .scroll { position: relative; z-index: 1; }
@@ -829,3 +821,11 @@ html, body { height: 100%; overflow: hidden; }
 
 /* سطر «جاري تحميل المزيد» في آخر قايمة المنتجات (تحميل تدريجي) */
 .morelbl { text-align: center; color: #8b9099; font-size: 13px; padding: 14px 0 6px; }
+
+/* شريحة البانر أثناء انتظار العروض الحية: بلوك داكن هادي بمقاس الشريحة (مش أبيض ومش نص) */
+.carwrap { position: relative; }
+.slide.banner-skel { background: transparent; transition: background-color .35s ease; }
+.slide.banner-skel.on { background: #171a1f; }
+@keyframes carfade { from { opacity: 0; } to { opacity: 1; } }
+.car { animation: carfade .45s ease both; }
+@media (prefers-reduced-motion: reduce) { .car { animation: none; } }

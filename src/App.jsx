@@ -71,7 +71,7 @@ export default function App() {
   const orderIfAvailable = (p) => { if (!isSold(p)) setOrderProduct(p); };
 
   // العروض: بتترسم من الكاش فورًا، وأي تغيير بييجي cross-fade بنفس مدة الحركات
-  const { list: offers, prev: offersPrev, fading: offersFading } = useLiveOffers(offersRaw);
+  const { list: offers, pending: offersPending, placeholder: offersPlaceholder } = useLiveOffers(offersRaw);
 
   // شاشة البداية بتتقفل لما بيانات المتجر توصل وأول شاشة تترسم فعلاً (مش بعد وقت ثابت)
   useEffect(() => {
@@ -168,7 +168,7 @@ export default function App() {
       <main className="scroll" id="scroller" ref={scrollerRef}>
       <PullToRefresh scrollRef={scrollerRef} onRefresh={doRefresh}>
       {openProduct && <ProductDetails p={openProduct} settings={settings} onBack={() => setOpenProduct(null)} onOrder={orderIfAvailable} />}
-      {!openProduct && tab === 'home' && <Home settings={settings} products={products} offers={offers} name={name} visitorId={visitorId} goTab={goTab} openDest={openDest} onOrder={orderIfAvailable} onOpen={setOpenProduct} animCard={animCard} animCardPrev={animCardPrev} animFading={animsFading} animCycle={animCycle} offersPrev={offersPrev} offersFading={offersFading} unread={unread} onBell={openNotifs} />}
+      {!openProduct && tab === 'home' && <Home settings={settings} products={products} offers={offers} name={name} visitorId={visitorId} goTab={goTab} openDest={openDest} onOrder={orderIfAvailable} onOpen={setOpenProduct} animCard={animCard} animCardPrev={animCardPrev} animFading={animsFading} animCycle={animCycle} offersPending={offersPending} offersPlaceholder={offersPlaceholder} unread={unread} onBell={openNotifs} />}
       {!openProduct && tab === 'cats' && <Categories key={initialCat} products={products} initialCat={initialCat} onOrder={orderIfAvailable} onOpen={setOpenProduct} hasMore={productsHasMore} onLoadMore={loadMoreProducts} />}
       {!openProduct && tab === 'services' && <Services visitorId={visitorId} name={name} settings={settings} goTab={goTab} savedPhone={phone} />}
       {!openProduct && tab === 'fix' && <Fix settings={settings} visitorId={visitorId} name={name} savedPhone={phone} />}

@@ -5,7 +5,7 @@ import { optimizedImage, bannerImage } from '../defaults';
 import { enablePush, pushEnabled, pushState, isNative } from '../push';
 import AnimSwap from './AnimSwap';
 
-export default function Home({ settings, products, offers, offersPrev = null, offersFading = false, name, visitorId, goTab, openDest, onOrder, onOpen, animCard, animCardPrev, animFading, animCycle, unread = 0, onBell = null }) {
+export default function Home({ settings, products, offers, offersPending = false, offersPlaceholder = false, name, visitorId, goTab, openDest, onOrder, onOpen, animCard, animCardPrev, animFading, animCycle, unread = 0, onBell = null }) {
   const [pushOn, setPushOn] = useState(pushEnabled());
   const [pushBusy, setPushBusy] = useState(false);
   useEffect(() => { const f = () => setPushOn(pushEnabled()); window.addEventListener('pushchange', f); return () => window.removeEventListener('pushchange', f); }, []);
@@ -38,14 +38,6 @@ export default function Home({ settings, products, offers, offersPrev = null, of
       dest: o.dest || '',
     }));
   }, [offers, settings]);
-  // صورة البانر القديمة: بتتلاشى فوق الجديدة لما العرض يتغير (cross-fade، مفيش قفزة)
-  const prevBanner = useMemo(() => {
-    if (!offersFading || !offersPrev || !offersPrev.length) return '';
-    const car = offersPrev;
-    const heroes = car.filter((o) => o.hero);
-    const first = (heroes.length ? heroes : car.slice(0, 1))[0];
-    return first && first.type === 'image' && first.image ? first.image : '';
-  }, [offersPrev, offersFading]);
 
   const [idx, setIdx] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -137,8 +129,12 @@ export default function Home({ settings, products, offers, offersPrev = null, of
       ) : (
         <>
       <div className="carwrap">
-      {prevBanner && <div className="banner-prev" style={{ backgroundImage: `url(${bannerImage(prevBanner)})` }} aria-hidden="true" />}
-      <div className="car" ref={carRef} onScroll={onScroll}
+      {offersPending && (
+        <div className="car" aria-hidden="true">
+          <div className={`slide img banner-skel${offersPlaceholder ? ' on' : ''}`} />
+        </div>
+      )}
+      <div className="car" ref={carRef} onScroll={onScroll} style={offersPending ? { visibility: 'hidden', position: 'absolute', inset: 0 } : undefined}
         onTouchStart={hold} onTouchMove={hold} onPointerDown={hold}
         onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
         {slides.map((sl, i) => (

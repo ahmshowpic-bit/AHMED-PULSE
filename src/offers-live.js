@@ -1,10 +1,9 @@
-// العروض اللي بتظهر في التطبيق: كاش على الجهاز + انتقال ناعم عند التغيير.
-// نفس نمط الحركات: بنرسم النسخة المتخزنة على طول من غير نت، ولما الداتا الحية تختلف
-// بنحمّل الصورة الجديدة الأول، وبعدها بنعمل cross-fade بمدة واحدة ثابتة — مفيش قفزة ولا شاشة فاضية.
+// العروض اللي بتظهر في التطبيق: قراءة حية من السيرفر، والكاش fallback للأوفلاين بس.
+// مفيش رسم من الكاش عند الفتح: الكاروسيل بيستنى العروض الحية، وبعد ثانيتين بلوك داكن
+// بمقاس الشريحة، ولما الداتا توصل بنحمّل الصورة الأول وبعدها fade للبانر الحقيقي.
 import { useEffect, useRef, useState } from 'react';
 
 export const CACHE_KEY = 'offers:v1';
-export const FADE_MS = 460; // نفس مدة انتقال الحركات — توقيت واحد لكل حاجة
 
 const FIELDS = [
   'type', 'title', 'text', 'badge', 'btnLabel', 'image', 'caption', 'dest', 'hero',
@@ -66,54 +65,46 @@ export function preload(urls) {
 
 /**
  * raw = العروض الخام من الريل تايم (أو null لسه)
- * بيرجّع: list (الحالية) + prev (اللي بتتلاشى) + fading
+ * بيرجّع: list + pending (لسه مستنيين) + placeholder (عدّت ٢ ثانية) + offline (وصلنا من الكاش)
+ *
+ * مفيش رسم من الكاش عند الفتح: الكاروسيل بيستنى العروض الحية، وبعد ثانيتين بيعرض
+ * بلوك داكن بمقاس الشريحة، ولما الداتا توصل بيعمل fade للبانر الحقيقي.
+ * الكاش بقى fallback للأوفلاين بس (لو مفيش قراءة خلال ٦ ثواني).
  */
 export function useLiveOffers(raw) {
-  const [state, setState] = useState(() => {
-    const cached = readCache();
-    return { list: cached || [], prev: null, fading: false };
-  });
-  const stateRef = useRef(state);
-  stateRef.current = state;
-  const pendingRef = useRef(null);
-  const fadeRef = useRef(null);
-  const aliveRef = useRef(true);
+  const [state, setState] = useState({ list: [], pending: true, placeholder: false, offline: false });
 
-  const swap = () => {
-    const next = pendingRef.current;
-    if (!next) return;
-    pendingRef.current = null;
-    const cur = stateRef.current.list;
-    setState({ list: next, prev: cur.length ? cur : null, fading: true });
-    writeCache(next);
-    clearTimeout(fadeRef.current);
-    fadeRef.current = setTimeout(() => {
-      if (!aliveRef.current) return;
-      setState((s) => (s.prev ? { ...s, prev: null, fading: false } : s));
-    }, FADE_MS);
-  };
-  const swapRef = useRef(swap);
-  swapRef.current = swap;
-
+  // بعد ثانيتين من غير داتا: بلوك داكن هادي بمقاس الشريحة
   useEffect(() => {
-    aliveRef.current = true;
-    if (!raw) return undefined; // لسه مفيش داتا: بنكمل بالمتخزن
-    const rows = normOffers(raw);
-    // بيانات بايظة أو فاضية: نسيب آخر نسخة سليمة شغالة
-    if (!rows.length) return undefined;
-    if (hashOf(rows) === hashOf(stateRef.current.list)) return undefined;
-    pendingRef.current = rows;
-    preload(imageUrls(rows)).then(() => {
-      if (!aliveRef.current || !pendingRef.current) return;
-      swapRef.current();
-    });
-    return undefined;
-  }, [raw]);
-
-  useEffect(() => () => {
-    aliveRef.current = false;
-    clearTimeout(fadeRef.current);
+    const t = setTimeout(() => {
+      setState((s) => (s.pending ? { ...s, placeholder: true } : s));
+    }, 2000);
+    return () => clearTimeout(t);
   }, []);
 
-  return { list: state.list, prev: state.prev, fading: state.fading };
+  // أوفلاين: بعد ٦ ثواني من غير قراءة، نرجع للكاش (نسخة آخر قراءة ناجحة، مفيهاش المحذوف وقتها)
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setState((s) => {
+        if (!s.pending) return s;
+        const cached = readCache();
+        return { list: Array.isArray(cached) ? cached : [], pending: false, placeholder: false, offline: true };
+      });
+    }, 6000);
+    return () => clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    if (!raw) return undefined;
+    let alive = true;
+    const rows = normOffers(raw);
+    preload(imageUrls(rows)).then(() => {
+      if (!alive) return;
+      setState({ list: rows, pending: false, placeholder: false, offline: false });
+      writeCache(rows); // الكاش دايمًا نسخة من آخر قراءة حية
+    });
+    return () => { alive = false; };
+  }, [raw]);
+
+  return { list: state.list, pending: state.pending, placeholder: state.placeholder, offline: state.offline };
 }
