@@ -44,7 +44,10 @@ export default function App() {
 
   const [settingsRaw, settingsReady] = useNodeReady('settings', null);
   const versions = (settingsRaw && settingsRaw.versions) || {};
-  const productsRaw = useSyncedNode('products', versions.products ?? null, null, refreshNonce);
+  const [pLimit, setPLimit] = useState(12);
+  const productsRaw = useSyncedNode('products', versions.products ?? null, null, refreshNonce, pLimit);
+  const productsHasMore = productsRaw ? Object.keys(productsRaw).length >= pLimit : false;
+  const loadMoreProducts = React.useCallback(() => setPLimit((n) => n + 12), []);
   const offersRaw = useSyncedNode('offers', versions.offers ?? null, null, refreshNonce);
 
   // الحركات: اللي حالتها live بس. واحدة كارت في أول الرئيسية، وواحدة (اختياري) خلفية الشاشة كلها.
@@ -166,7 +169,7 @@ export default function App() {
       <PullToRefresh scrollRef={scrollerRef} onRefresh={doRefresh}>
       {openProduct && <ProductDetails p={openProduct} settings={settings} onBack={() => setOpenProduct(null)} onOrder={orderIfAvailable} />}
       {!openProduct && tab === 'home' && <Home settings={settings} products={products} offers={offers} name={name} visitorId={visitorId} goTab={goTab} openDest={openDest} onOrder={orderIfAvailable} onOpen={setOpenProduct} animCard={animCard} animCardPrev={animCardPrev} animFading={animsFading} animCycle={animCycle} offersPrev={offersPrev} offersFading={offersFading} unread={unread} onBell={openNotifs} />}
-      {!openProduct && tab === 'cats' && <Categories key={initialCat} products={products} initialCat={initialCat} onOrder={orderIfAvailable} onOpen={setOpenProduct} />}
+      {!openProduct && tab === 'cats' && <Categories key={initialCat} products={products} initialCat={initialCat} onOrder={orderIfAvailable} onOpen={setOpenProduct} hasMore={productsHasMore} onLoadMore={loadMoreProducts} />}
       {!openProduct && tab === 'services' && <Services visitorId={visitorId} name={name} settings={settings} goTab={goTab} savedPhone={phone} />}
       {!openProduct && tab === 'fix' && <Fix settings={settings} visitorId={visitorId} name={name} savedPhone={phone} />}
       {!openProduct && tab === 'acc' && <Accessory visitorId={visitorId} name={name} savedPhone={phone} onBack={() => goTab('services')} />}
