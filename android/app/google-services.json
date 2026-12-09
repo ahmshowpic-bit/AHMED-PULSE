@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "55125771259",
+    "firebase_url": "https://ahmedpluse-e0454-default-rtdb.firebaseio.com",
+    "project_id": "ahmedpluse-e0454",
+    "storage_bucket": "ahmedpluse-e0454.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:55125771259:android:36cdaf02dc708661be015e",
+        "android_client_info": {
+          "package_name": "app.vercel.ahmed_pulse.twa"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "55125771259-5mdeubjplc151d4gln1lrtk57sn7khd1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDWi1ZOkkzg2OMUrcjGhF2rWRSm_MRKlAM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "55125771259-5mdeubjplc151d4gln1lrtk57sn7khd1.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

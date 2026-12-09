@@ -1,0 +1,12 @@
+﻿build/
+.gradle/
+node_modules/
+.gradle/
+dist/
+build/
+android.keystore
+# Local env files
+.env
+.env.local
+.vercel
+.env*.local

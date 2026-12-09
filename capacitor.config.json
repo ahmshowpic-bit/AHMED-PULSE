@@ -1,0 +1,10 @@
+{
+  "appId": "app.vercel.ahmed_pulse.twa",
+  "appName": "المتخصص",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 0, "launchAutoHide": true, "launchFadeOutDuration": 250, "backgroundColor": "#F6F5F2" },
+    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
+  }
+}

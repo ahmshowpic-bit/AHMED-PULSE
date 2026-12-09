@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">المتخصص</string>
+    <string name="title_activity_main">المتخصص</string>
+    <string name="package_name">app.vercel.ahmed_pulse.twa</string>
+    <string name="custom_url_scheme">app.vercel.ahmed_pulse.twa</string>
+</resources>
