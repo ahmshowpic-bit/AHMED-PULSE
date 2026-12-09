@@ -20,7 +20,7 @@ export default function Home({ settings, products, offers, offersPrev = null, of
   const latest = useMemo(() => products.slice(0, 4), [products]);
   // كل العروض اللي الأدمن علّمها "هيرو" بتظهر كشرائح بتتسحب. لو مفيش، أحدث عرض. لو مفيش عروض خالص، البطاقة الافتراضية من الإعدادات.
   const slides = useMemo(() => {
-    const carousel = offers.filter((o) => !o.appBg); // عرض الخلفية مش شريحة
+    const carousel = offers; // مفيش خلفية كاملة خلاص — كل العروض شرائح
     const heroes = carousel.filter((o) => o.hero);
     const list = heroes.length ? heroes : carousel.slice(0, 1);
     if (list.length === 0) {
@@ -41,7 +41,7 @@ export default function Home({ settings, products, offers, offersPrev = null, of
   // صورة البانر القديمة: بتتلاشى فوق الجديدة لما العرض يتغير (cross-fade، مفيش قفزة)
   const prevBanner = useMemo(() => {
     if (!offersFading || !offersPrev || !offersPrev.length) return '';
-    const car = offersPrev.filter((o) => !o.appBg);
+    const car = offersPrev;
     const heroes = car.filter((o) => o.hero);
     const first = (heroes.length ? heroes : car.slice(0, 1))[0];
     return first && first.type === 'image' && first.image ? first.image : '';

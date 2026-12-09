@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useVisitor, useNodeReady, useSyncedNode } from './hooks';
 import { DEFAULT_SETTINGS } from './defaults';
 import BottomNav from './components/BottomNav';
+import PullToRefresh from './pullToRefresh';
 import Welcome from './components/Welcome';
 import UpdateGate from './components/UpdateGate';
 import PushNudge from './components/PushNudge';
@@ -34,14 +35,17 @@ export default function App() {
   const [want, setWant] = useState(null);      // وجهة اختارها العميل من الترحيب
   const [nudge, setNudge] = useState(false);   // كارت الإشعارات اللي بيظهر بعد أول طلب/رسالة
   const [notifOpen, setNotifOpen] = useState(false);
+  const [refreshNonce, setRefreshNonce] = useState(0);
+  const scrollerRef = React.useRef(null);
+  const doRefresh = React.useCallback(() => new Promise((res) => { setRefreshNonce((n) => n + 1); setTimeout(res, 700); }), []);
   const { items: notifs, unread, markRead } = useNotifications();
   // فتح قايمة الإشعارات = مقروءة على طول، والعداد يختفي ويفضل مخفي بعد قفل التطبيق
   const openNotifs = () => { setNotifOpen(true); markRead(); };
 
   const [settingsRaw, settingsReady] = useNodeReady('settings', null);
   const versions = (settingsRaw && settingsRaw.versions) || {};
-  const productsRaw = useSyncedNode('products', versions.products ?? null, null);
-  const offersRaw = useSyncedNode('offers', versions.offers ?? null, null);
+  const productsRaw = useSyncedNode('products', versions.products ?? null, null, refreshNonce);
+  const offersRaw = useSyncedNode('offers', versions.offers ?? null, null, refreshNonce);
 
   // الحركات: اللي حالتها live بس. واحدة كارت في أول الرئيسية، وواحدة (اختياري) خلفية الشاشة كلها.
   const { list: liveAnims, prev: animsPrev, fading: animsFading, onCycle: animCycle } = useLiveAnimations();
@@ -65,22 +69,6 @@ export default function App() {
 
   // العروض: بتترسم من الكاش فورًا، وأي تغيير بييجي cross-fade بنفس مدة الحركات
   const { list: offers, prev: offersPrev, fading: offersFading } = useLiveOffers(offersRaw);
-
-  // خلفية الشاشة كلها: عرض صورة الأدمن علّم عليه «تظهر كخلفية للتطبيق»
-  const bgOffer = useMemo(
-    () => offers.find((o) => o.appBg && o.type === 'image' && o.image) || null,
-    [offers]
-  );
-  const bgOfferPrev = useMemo(
-    () => (offersPrev || []).find((o) => o.appBg && o.type === 'image' && o.image) || null,
-    [offersPrev]
-  );
-  const bgOverlay = bgOffer
-    ? {
-        color: bgOffer.bgOverlayColor || '#0F1419',
-        opacity: Math.min(1, Math.max(0, (Number(bgOffer.bgOverlayOpacity) === 0 || bgOffer.bgOverlayOpacity ? Number(bgOffer.bgOverlayOpacity) : 0) / 100)),
-      }
-    : null;
 
   // شاشة البداية بتتقفل لما بيانات المتجر توصل وأول شاشة تترسم فعلاً (مش بعد وقت ثابت)
   useEffect(() => {
@@ -166,24 +154,7 @@ export default function App() {
   }
 
   return (
-    <div className={`app shell${typing ? ' typing' : ''}${bgOffer ? ' hasbg' : ''}${bgOffer && bgOffer.bgTextColor === 'light' ? ' bgtextlight' : ''}`}>
-      {(bgOffer || bgOfferPrev) && (
-        <div className="appbg" aria-hidden="true">
-          {bgOfferPrev && (!bgOffer || bgOfferPrev.image !== bgOffer.image) && (
-            <div
-              className="appbg-img"
-              style={{ backgroundImage: `url(${bannerImage(bgOfferPrev.image)})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
-            />
-          )}
-          {bgOffer && (
-            <div
-              className={`appbg-img${offersFading && bgOfferPrev && bgOfferPrev.image !== bgOffer.image ? ' fadein' : ''}`}
-              style={{ backgroundImage: `url(${bannerImage(bgOffer.image)})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
-            />
-          )}
-          {bgOverlay && <div className="appbg-ov" style={{ background: bgOverlay.color, opacity: bgOverlay.opacity }} />}
-        </div>
-      )}
+    <div className={`app shell${typing ? ' typing' : ''}`}>
       {orderSent && (
         <div className="apptoast" role="status" aria-live="polite">
           <span className="atic"><Icon name="check" size={14} /></span>
@@ -191,7 +162,8 @@ export default function App() {
         </div>
       )}
 
-      <main className="scroll" id="scroller">
+      <main className="scroll" id="scroller" ref={scrollerRef}>
+      <PullToRefresh scrollRef={scrollerRef} onRefresh={doRefresh}>
       {openProduct && <ProductDetails p={openProduct} settings={settings} onBack={() => setOpenProduct(null)} onOrder={orderIfAvailable} />}
       {!openProduct && tab === 'home' && <Home settings={settings} products={products} offers={offers} name={name} visitorId={visitorId} goTab={goTab} openDest={openDest} onOrder={orderIfAvailable} onOpen={setOpenProduct} animCard={animCard} animCardPrev={animCardPrev} animFading={animsFading} animCycle={animCycle} offersPrev={offersPrev} offersFading={offersFading} unread={unread} onBell={openNotifs} />}
       {!openProduct && tab === 'cats' && <Categories key={initialCat} products={products} initialCat={initialCat} onOrder={orderIfAvailable} onOpen={setOpenProduct} />}
@@ -200,6 +172,7 @@ export default function App() {
       {!openProduct && tab === 'acc' && <Accessory visitorId={visitorId} name={name} savedPhone={phone} onBack={() => goTab('services')} />}
       {!openProduct && tab === 'requests' && <Requests visitorId={visitorId} name={name} settings={settings} />}
       {!openProduct && tab === 'contact' && <Contact visitorId={visitorId} name={name} settings={settings} />}
+      </PullToRefresh>
       </main>
 
       {orderProduct && (

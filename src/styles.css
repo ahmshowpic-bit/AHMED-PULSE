@@ -810,3 +810,19 @@ html, body { height: 100%; overflow: hidden; }
 .notifbody b { font-size: 14px; font-weight: 800; }
 .notifbody span { font-size: 12.5px; color: var(--mut); line-height: 1.7; }
 .notifbody i { font-style: normal; font-size: 11px; color: var(--mut); opacity: .85; margin-top: 2px; }
+
+/* ─── v45: إصلاحات المراجعة ─── */
+/* اسم القسم الطويل يلف سطرين من غير ما يطوّل المربع عن اللي جنبه */
+.cat span { min-height: 2.8em; display: flex; align-items: flex-start; justify-content: center; }
+/* شارة عدد الإشعارات تطلع برة دايرة الجرس شوية */
+.bellbtn .nbadge { top: -5px; inset-inline-end: -5px; }
+
+/* ─── v45: السحب للتحديث ─── */
+.ptr { display: flex; align-items: flex-end; justify-content: center; overflow: hidden; transition: height .18s ease; }
+.ptr.on { transition: none; }
+.ptr.busy { transition: height .18s ease; }
+.ptr-ic { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-bottom: 9px; border-radius: 50%; background: var(--card); color: var(--acc); box-shadow: var(--shadow-sm); transform: rotate(0deg); transition: transform .18s ease; }
+.ptr-ic svg { width: 17px; height: 17px; }
+.ptr-ic.ready { transform: rotate(180deg); }
+.ptr-ic.spin { animation: ptrspin .9s linear infinite; }
+@keyframes ptrspin { to { transform: rotate(360deg); } }

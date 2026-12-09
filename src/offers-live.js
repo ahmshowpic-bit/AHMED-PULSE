@@ -8,7 +8,7 @@ export const FADE_MS = 460; // نفس مدة انتقال الحركات — ت�
 
 const FIELDS = [
   'type', 'title', 'text', 'badge', 'btnLabel', 'image', 'caption', 'dest', 'hero',
-  'appBg', 'bgOverlayColor', 'bgOverlayOpacity', 'bgTextColor', 'active', 'createdAt', 'updatedAt',
+  'active', 'createdAt', 'updatedAt',
 ];
 
 // ترتيب وتنضيف: العروض الشغالة بس، والأحدث الأول، وبس الحقول اللي التطبيق بيستخدمها

@@ -220,7 +220,7 @@ export function useLiveNode(path, fallback) {
 
 // قراءة بتوفير في التحميل: بيسمع رقم نسخة الجدول من settings/versions (نود صغير جدًا متقروش أصلًا)
 // ومبيسحبش الجدول كله غير لما النسخة تتغير — التبويبات الكبيرة بقت صفر تحميل لو مفيش جديد
-export function useSyncedNode(path, version, fallback) {
+export function useSyncedNode(path, version, fallback, nonce) {
   const cacheKey = `cache:${path}`;
   const verKey = `ver:${path}`;
   const [value, setValue] = useState(fallback);
@@ -237,6 +237,6 @@ export function useSyncedNode(path, version, fallback) {
       idbSet(verKey, version ?? null);
     })().catch(() => {});
     return () => { alive = false; };
-  }, [path, version]);
+  }, [path, version, nonce]);
   return value;
 }
