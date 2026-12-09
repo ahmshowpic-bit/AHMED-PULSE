@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ProductRow } from './Products';
 import { CAT_ICONS } from './Products';
+import { usePaged } from '../progressive';
 
 export default function Categories({ products, initialCat, onOrder, onOpen }) {
   const [cat, setCat] = useState(initialCat || 'الكل');
@@ -14,6 +15,9 @@ export default function Categories({ products, initialCat, onOrder, onOpen }) {
     () => (cat === 'الكل' ? products : products.filter((p) => p.category === cat)),
     [products, cat]
   );
+
+  // تحميل تدريجي: أول 12 منتج، والباقي لما العميل ينزل لآخر القايمة
+  const { items, hasMore, sentinelRef } = usePaged(filtered, 12, cat);
 
   return (
     <>
@@ -33,7 +37,8 @@ export default function Categories({ products, initialCat, onOrder, onOpen }) {
           <br />تابعنا، منتجات جديدة بتوصل قريب</div>
       ) : (
         <div className="rows">
-          {filtered.map((p) => <ProductRow key={p.id} p={p} onOrder={onOrder} onOpen={onOpen} />)}
+          {items.map((p) => <ProductRow key={p.id} p={p} onOrder={onOrder} onOpen={onOpen} />)}
+          {hasMore && <div ref={sentinelRef} className="morelbl">جاري تحميل المزيد…</div>}
         </div>
       )}
     </>

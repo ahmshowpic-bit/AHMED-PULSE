@@ -297,7 +297,7 @@ function CashCards({ network }) {
         </div>
         {note ? <p className="cashnote">{note}</p> : null}
         <button className="cashbtn" disabled={!tReady} onClick={startTransfer}>
-          📞 {tReady ? 'افتح التحويل' : missingText(tFields, tv, names)}
+          <Icon name="phone" size={16} /> {tReady ? 'افتح التحويل' : missingText(tFields, tv, names)}
         </button>
         {tReady ? <span style={codeLine}>{maskPin(tFinal, tv)}</span> : null}
         <p className="cashhint">{tParts.join(' ')}</p>
@@ -309,7 +309,7 @@ function CashCards({ network }) {
           {bKeys.map((k) => <Field key={k} k={k} vals={bv} setVals={setBv} />)}
         </div>
         <button className="cashbtn" disabled={!bReady} onClick={() => openDialer(bFinal)}>
-          📞 {bReady ? 'افتح الاتصال' : missingText(bKeys, bv, names)}
+          <Icon name="phone" size={16} /> {bReady ? 'افتح الاتصال' : missingText(bKeys, bv, names)}
         </button>
         {bReady ? <span style={codeLine}>{maskPin(bFinal, bv)}</span> : null}
         <p className="cashhint">{bKeys.indexOf('pin') >= 0 ? 'كود الرصيد بيفتح كامل بالرقم السري و#. ' : 'كود الرصيد بيفتح على طول. '}{pinNote(bKeys)}</p>
@@ -334,12 +334,12 @@ function ParamRow({ c }) {
           <b>{c.label}</b>
           <span className="code" dir="ltr">{preview}</span>
         </div>
-        <button className="callbtn" onClick={() => setOpen(!open)}>{open ? '✕' : '📞'}</button>
+        <button className="callbtn" onClick={() => setOpen(!open)}>{open ? '✕' : <Icon name="phone" size={18} />}</button>
       </div>
       {open ? (
         <div className="pfields">
           {keys.map((k) => <Field key={k} k={k} vals={vals} setVals={setVals} />)}
-          <a className={`cashbtn ${ready ? '' : 'off'}`} href={ready ? telLink(final) : undefined} onClick={(e) => { if (!ready) e.preventDefault(); }}>📞 {ready ? 'افتح الاتصال' : missingText(keys, vals)}</a>
+          <a className={`cashbtn ${ready ? '' : 'off'}`} href={ready ? telLink(final) : undefined} onClick={(e) => { if (!ready) e.preventDefault(); }}><Icon name="phone" size={16} /> {ready ? 'افتح الاتصال' : missingText(keys, vals)}</a>
           {ready ? <span style={codeLine}>{maskPin(final, vals)}</span> : null}
         </div>
       ) : null}
@@ -393,7 +393,7 @@ function Codes({ settings, onBack }) {
               <p>{needsAmt ? 'اكتب المبلغ واضغط اتصال' : 'رقم المحل جاهز، كمّل المبلغ واضغط اتصال'}</p>
               <span className="code" dir="ltr">{shopCode || shopBase}</span>
             </div>
-            <a className={`callbtn ${shopCode ? '' : 'off'}`} href={shopCode ? telLink(shopCode) : undefined} onClick={(e) => { if (!shopCode) { e.preventDefault(); return; } shopOpen(); }}>📞</a>
+            <a className={`callbtn ${shopCode ? '' : 'off'}`} href={shopCode ? telLink(shopCode) : undefined} onClick={(e) => { if (!shopCode) { e.preventDefault(); return; } shopOpen(); }}><Icon name="phone" size={18} /></a>
           </div>
           {needsAmt ? <input className="finput" inputMode="numeric" maxLength={6} placeholder="المبلغ بالجنيه" value={shopAmt} onChange={(e) => setShopAmt(cleanDigits(e.target.value, 5))} /> : null}
         </div>
@@ -407,7 +407,7 @@ function Codes({ settings, onBack }) {
                 <b>{c.label}</b>
                 <span className="code" dir="ltr">{c.code}</span>
               </div>
-              <a className="callbtn" href={telLink(c.code)}>📞</a>
+              <a className="callbtn" href={telLink(c.code)}><Icon name="phone" size={18} /></a>
             </div>
           )
         ))}
@@ -493,7 +493,7 @@ export default function Services({ visitorId, name, settings, goTab, savedPhone 
         ))}
         {settings.walletNumber ? (
           <div className="payrow">
-            <div className="pic">📞</div>
+            <div className="pic"><Icon name="phone" size={24} /></div>
             <div><b>رقم محفظة المحل</b><span className="paynum">{settings.walletNumber}</span></div>
           </div>
         ) : null}

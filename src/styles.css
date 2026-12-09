@@ -826,3 +826,6 @@ html, body { height: 100%; overflow: hidden; }
 .ptr-ic.ready { transform: rotate(180deg); }
 .ptr-ic.spin { animation: ptrspin .9s linear infinite; }
 @keyframes ptrspin { to { transform: rotate(360deg); } }
+
+/* سطر «جاري تحميل المزيد» في آخر قايمة المنتجات (تحميل تدريجي) */
+.morelbl { text-align: center; color: #8b9099; font-size: 13px; padding: 14px 0 6px; }
