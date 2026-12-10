@@ -3,6 +3,7 @@ import { submitRequest } from '../requests';
 import { cleanText, checkLongText, LIMITS } from '../sanitize';
 import { SHOP_STATUS, waLink, callLink, technicianList, techWaLink } from '../defaults';
 import { IconTile } from '../icons';
+import { ORDER_RECEIVED } from '../copy';
 
 export default function Contact({ visitorId, name, settings }) {
   const st = SHOP_STATUS[settings.shopStatus] || SHOP_STATUS.open;
@@ -86,7 +87,7 @@ export default function Contact({ visitorId, name, settings }) {
               <div className="flabel">رسالتك</div>
               <textarea className="finput" rows={5} maxLength={LIMITS.message} placeholder="عايز تسأل عن حاجة؟ موبايل معين؟ خدمة؟" value={msg} onChange={(e) => setMsg(e.target.value)} />
             </div>
-            {sent && <div className="okmsg">وصلت رسالتك للمحل ✓</div>}
+            {sent && <div className="okmsg">وصلت رسالتك للمحل ✓<span className="oksub">{ORDER_RECEIVED}</span></div>}
             {err && <div className="errmsg">{err}</div>}
           </div>
           <button className="btn big" disabled={busy || !msg.trim()} onClick={submit}>{busy ? 'بيتم الإرسال…' : 'إرسال'}</button>

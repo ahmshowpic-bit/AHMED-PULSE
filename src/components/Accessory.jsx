@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { submitRequest } from '../requests';
 import { cleanText, checkLongText, LIMITS } from '../sanitize';
+import { ORDER_RECEIVED } from '../copy';
 
 const WHATS = ['جراب', 'اسكرينة', 'الاتنين'];
 const KINDS = ['أصلي', 'كوبي درجة أولى', 'سيليكون', 'شيك', 'زجاج', 'نايلون', 'مغناطيسي', 'مش عارف'];
@@ -72,7 +73,7 @@ export default function Accessory({ visitorId, name, savedPhone, onBack }) {
             ? <input className="finput" value={savedPhone} disabled />
             : <input className="finput" inputMode="numeric" maxLength={11} placeholder="01xxxxxxxxx" value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^0-9]/g, ''))} />}
         </div>
-        {sent && <div className="okmsg">وصل سؤالك، هنرد عليك في أقرب وقت ✓</div>}
+        {sent && <div className="okmsg">وصل سؤالك، هنرد عليك في أقرب وقت ✓<span className="oksub">{ORDER_RECEIVED}</span></div>}
         {err && <div className="errmsg">{err}</div>}
       </div>
       <button className="btn big" disabled={busy} onClick={submit}>{busy ? 'بيتم الإرسال…' : 'ابعت السؤال'}</button>

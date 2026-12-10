@@ -25,6 +25,7 @@ import { bannerImage } from './defaults';
 import { visibleProducts, isSold } from './productState';
 import { useNotifications } from './notifs';
 import Notifications from './components/Notifications';
+import { ORDER_RECEIVED } from './copy';
 
 export default function App() {
   const { visitorId, name, phone, saveName, savePhone } = useVisitor();
@@ -201,6 +202,7 @@ export default function App() {
         <div className="apptoast" role="status" aria-live="polite">
           <span className="atic"><Icon name="check" size={14} /></span>
           طلبك وصل للمحل
+          <span className="asub">هنراجعه ونرد عليك هنا</span>
         </div>
       )}
 

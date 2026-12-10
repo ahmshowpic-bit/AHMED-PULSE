@@ -11,6 +11,7 @@ import weLogo from '../assets/logos/we.svg';
 // لوجو كل شركة (ملفات محلية جوه التطبيق — بتشتغل من غير نت)
 const LOGOS = { 'فودافون': vfLogo, 'أورانج': orangeLogo, 'اتصالات': etisalatLogo, 'وي': weLogo };
 import { Icon, IconTile } from '../icons';
+import { ORDER_RECEIVED } from '../copy';
 
 function sendRequest(visitorId, name, type, details) {
   return submitRequest(visitorId, { type, name, details });
@@ -438,7 +439,7 @@ export default function Services({ visitorId, name, settings, goTab, savedPhone 
         <p>اطلب الخدمة من التطبيق، والمحل ينفذها في الحال</p>
       </div>
 
-      {sent && <div className="okmsg">{sent} ✓</div>}
+      {sent && <div className="okmsg">{sent} ✓<span className="oksub">{ORDER_RECEIVED}</span></div>}
 
       <div className="svclist">
         <button className="svc" onClick={() => setView('codes')}>

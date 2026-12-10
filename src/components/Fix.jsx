@@ -6,6 +6,7 @@ import DeviceCheck from './DeviceCheck';
 import { deviceCheckAvailable } from '../deviceCheck';
 import { waLink, waDigits } from '../defaults';
 import { Icon } from '../icons';
+import { ORDER_RECEIVED } from '../copy';
 
 const FAULTS = ['شاشة مكسورة', 'بطارية ضعيفة', 'مشكلة شحن', 'كاميرا', 'سماعة أو ميكروفون', 'زر الباور', 'سوفت وير / بطء', 'مشكلة تانية'];
 const PARTS = ['شاشة', 'بطارية', 'كونيكتور شحن', 'كاميرا خلفية', 'كاميرا أمامية', 'سماعة داخلية', 'غطاء خلفي'];
@@ -163,7 +164,7 @@ export default function Fix({ settings, visitorId, name, savedPhone }) {
     <>
       <div className="phead"><div className="backbtn" style={{ visibility: 'hidden' }}>‹</div><h3>صيانة</h3></div>
 
-      {sent && <div className="okmsg">{sent} ✓</div>}
+      {sent && <div className="okmsg">{sent} ✓<span className="oksub">{ORDER_RECEIVED}</span></div>}
 
       {banner && (
         <div className="fixbanner">
