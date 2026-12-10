@@ -1,176 +1,153 @@
-// الأنمي اللي في التطبيق: كاش الجهاز → السيرفر → الملف المدمج في التطبيق.
-// - الكاش (IndexedDB + localStorage) بيظهر على طول من غير نت.
-// - السيرفر بيحدّث لما يوصل، والتبديل بيحصل في آخر لفة الحركة بتدريج (cross-fade).
-// - لو مفيش كاش ولا سيرفر (أول فتحة من غير إنترنت) بيظهر الأنمي المدمج في التطبيق.
+// الإعلان اللي في أول الرئيسية: كاش الجهاز → السيرفر → آخر إعلان كان شغال.
+// - الفيديو بينزل بأجزاء ويتحفظ على الجهاز (IndexedDB)، وبيكمّل من مكانه لو النت قطع.
+// - مفيش تشغيل من السيرفر خالص: لازم الملف يكتمل ويتأكد حجمه، وبعدها بيتشغل من الملف المحلي.
+// - طول ما هو بينزل: الإعلان القديم اللي متحفظ بيفضل ظاهر، ولو مفيش، البانر بيتشال من غير أي شاشة تحميل.
 import { useEffect, useRef, useState } from 'react';
-import { db, ref, onValue, query, orderByChild, equalTo } from './firebase';
-import { animeTotalMs, setVideoResolver } from './anim-renderer';
-import { idbGet, idbSet, cachedVideoUrl } from './anim-cache';
+import { db, ref, set, onValue, query, orderByChild, equalTo } from './firebase';
+import { setVideoResolver } from './anim-renderer';
+import { BUNDLED_AD } from './bundled-anime';
+import {
+  idbGet, idbSet, idbClear, loadReady, videoReady, ensureVideo, cachedVideoUrl, metaGet, metaSet,
+} from './anim-cache';
 
-const CACHE_KEY = 'anim:v4';
-
-// فيديو البانر بيتقرا من كاش الجهاز الأول (وبيتحمل ويُحفظ أول مرة)
-setVideoResolver(cachedVideoUrl);
+const CACHE_KEY = 'ad:v1';
 const FADE_MS = 460;
+const DEVICE_KEY = 'ad:device';
+
+// الفيديو بيتقرا من كاش الجهاز بس — لو مش متحفظ بيرجع فاضي (مفيش تشغيل من السيرفر)
+setVideoResolver(cachedVideoUrl);
 
 const norm = (v) => {
   const rows = Object.entries(v || {}).map(([id, a]) => ({ id, ...a }));
-  // ترتيب الظهور: placement.order الأول (1 بيظهر قبل 2)، وبعدين الأحدث تعديلًا
   rows.sort((a, b) => (Number(a.placement && a.placement.order) || 99) - (Number(b.placement && b.placement.order) || 99) || (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
   return rows;
 };
 
-const hashOf = (list) => {
-  const s = JSON.stringify(list || []);
-  let h = 5381;
-  for (let i = 0; i < s.length; i += 1) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
-  return `${s.length}:${h.toString(36)}`;
+// رابط التشغيل: نسخة 1080p لو الأصل أعلى من كده (اللوحة بتحسبها وتحطها في playSrc)،
+// وإلا الأصل بجودته الكاملة زي ما اترفع
+export const adVideoUrl = (a) => {
+  const v = (a && a.video) || {};
+  return v.playSrc || v.src || '';
 };
+
+const isLocal = (u) => !!u && !/^https?:/i.test(u);
+const usable = (a) => !!(a && a.video && adVideoUrl(a));
 
 function readCache() {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return null;
     const o = JSON.parse(raw);
-    if (!o || !Array.isArray(o.list) || !o.list.length) return null;
-    return o.list;
+    return Array.isArray(o && o.list) ? o.list : null;
   } catch (e) { return null; }
 }
-
-function clearCache() {
-  try { localStorage.removeItem(CACHE_KEY); } catch (e) { /* تجاهل */ }
-  try { idbSet([]); } catch (e) { /* تجاهل */ }
-}
-
 function writeCache(list) {
-  if (!Array.isArray(list) || !list.length) return; // عمرنا ما بنحفظ نسخة فاضية
-  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ v: 3, at: Date.now(), list })); } catch (e) { /* المساحة مليانة — IndexedDB هي اللي هتحفظ */ }
-  idbSet(list);
+  try {
+    if (Array.isArray(list) && list.length) localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), list }));
+    else localStorage.removeItem(CACHE_KEY);
+  } catch (e) { /* المساحة مليانة — IndexedDB هي اللي بتحفظ */ }
 }
 
-// ملفات Lottie اللي بترجع من الشبكة (src) بنحمّلها قبل التبديل عشان مفيش إطار فاضي
-const videoUrls = (list) => (list || [])
-  .map((a) => (a && a.asset === 'video' && a.video && a.video.src ? a.video.src : null))
-  .filter(Boolean);
-
-const imageUrls = (list) => {
-  const out = [];
-  (list || []).forEach((a) => {
-    const lt = a && a.lottie;
-    if (lt && lt.src && !lt.data) out.push(lt.src);
-  });
-  return out;
+const deviceId = () => {
+  try {
+    let d = localStorage.getItem(DEVICE_KEY);
+    if (!d) { d = `d${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`; localStorage.setItem(DEVICE_KEY, d); }
+    return d;
+  } catch (e) { return ''; }
 };
 
-function preload(urls) {
-  return Promise.all((urls || []).map((u) => new Promise((resolve) => {
-    let done = false;
-    const fin = () => { if (!done) { done = true; resolve(true); } };
-    try {
-      const im = new Image();
-      im.onload = fin;
-      im.onerror = fin;
-      im.src = u;
-    } catch (e) { fin(); }
-    setTimeout(fin, 4000);
-  })));
-}
-
-// الأنمي الجديد لازم يكون معاه ملف Lottie. السجلات القديمة (طبقات) بتتجاهل — سجلاتها لسه في قاعدة البيانات
-const validAnim = (a) => !!(a && (a.asset === 'video' ? (a.video && a.video.src) : (a.lottie && (a.lottie.data || a.lottie.src))));
+// بلاغ للوحة: الجهاز ده بقى عنده الإعلان كامل (مؤشر «مستقر على الأجهزة»)
+const reportCached = (ad, bytes) => {
+  try {
+    const d = deviceId();
+    if (!d || !ad || !ad.id) return;
+    set(ref(db, `adCache/${ad.id}/${d}`), { at: Date.now(), bytes: Number(bytes) || 0 }).catch(() => {});
+  } catch (e) { /* القواعد مانعة: مش مشكلة */ }
+};
 
 export function useLiveAnimations() {
-  const cached = useRef(readCache());
-  const [state, setState] = useState(() => ({ list: cached.current || [], prev: null, fading: false }));
+  const cachedRef = useRef(readCache());
+  const [state, setState] = useState({ list: [], prev: null, fading: false, progress: 0 });
   const stateRef = useRef(state);
   stateRef.current = state;
-  const pendingRef = useRef(null);
-  const fallbackRef = useRef(null);
   const fadeRef = useRef(null);
-  const serverRef = useRef(false);
+  const busyRef = useRef(false);
 
-  const swap = () => {
-    const next = pendingRef.current;
-    if (!next) return;
-    pendingRef.current = null;
-    clearTimeout(fallbackRef.current);
-    const cur = stateRef.current.list;
-    setState({ list: next, prev: cur.length ? cur : null, fading: true });
-    writeCache(next);
+  const show = (ad) => {
+    const cur = stateRef.current.list[0] || null;
+    if ((ad && ad.id) === (cur && cur.id)) return;
+    setState((s) => ({ list: ad ? [ad] : [], prev: cur, fading: !!cur, progress: s.progress }));
     clearTimeout(fadeRef.current);
-    fadeRef.current = setTimeout(() => {
-      setState((s) => (s.prev ? { ...s, prev: null, fading: false } : s));
-    }, FADE_MS);
+    fadeRef.current = setTimeout(() => setState((s) => (s.prev ? { ...s, prev: null, fading: false } : s)), FADE_MS);
+    writeCache(ad ? [ad] : []);
   };
-  const swapRef = useRef(swap);
-  swapRef.current = swap;
 
-  // بيتنادى في آخر لفة الحركة — مكان التبديل الصح
-  const onCycle = () => { if (pendingRef.current) swapRef.current(); };
-
-  // كاش الجهاز: لو مفيش كاش في localStorage (أول فتحة بعد تحديث الإصدار)، بنقرا IndexedDB
-  useEffect(() => {
-    let alive = true;
-    if (cached.current) return undefined;
-    idbGet().then((list) => {
-      if (!alive || !list || serverRef.current) return;
-      if (hashOf(list) === hashOf(stateRef.current.list)) return;
-      pendingRef.current = list;
-      swapRef.current();
-    });
-    return () => { alive = false; };
-  }, []);
+  // بنجهز الإعلان الأول: متحفظ؟ يظهر. مش متحفظ؟ القديم يفضل ظاهر وبننزّل في الخلفية
+  const prepare = async (rows) => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    try {
+      await loadReady();
+      const first = (rows || []).find(usable) || null;
+      if (!first) { show(null); return; }
+      const url = adVideoUrl(first);
+      if (isLocal(url) || videoReady(url)) {
+        show(first);
+        metaSet('lastGood', first).catch(() => {});
+        return;
+      }
+      const last = await metaGet('lastGood').catch(() => null);
+      if (last && usable(last) && videoReady(adVideoUrl(last))) show(last);
+      else show(BUNDLED_AD); // مفيش حاجة متحفظة: الإعلان المدمج في التطبيق يظهر لحد ما الجديد يكمل
+      const ok = await ensureVideo(url, (f) => setState((s) => ({ ...s, progress: f })));
+      if (ok) {
+        show(first);
+        metaSet('lastGood', first).catch(() => {});
+        reportCached(first, first.video && first.video.bytes);
+      }
+    } finally {
+      busyRef.current = false;
+    }
+  };
+  const prepareRef = useRef(prepare);
+  prepareRef.current = prepare;
 
   useEffect(() => {
     let alive = true;
     let unsub = null;
     const apply = (raw) => {
       if (!alive) return;
-      serverRef.current = true;
-      const all = norm(raw);
-      const live = all.filter(validAnim);
-      // بيانات بايظة أو ناقصة: نسيب اللي شغال زي ما هو
-      if (all.length && !live.length) return;
-      // مفيش إعلان ظاهر على السيرفر: البانر بيتشال خالص والكاش يتمسح
-      if (!live.length) {
-        clearCache();
-        if (stateRef.current.list.length) setState({ list: [], prev: null, fading: false });
+      const rows = norm(raw).filter(usable);
+      // مفيش إعلان ظاهر على السيرفر: البانر بيتشال والكاش يتمسح
+      if (!rows.length) {
+        idbClear(); writeCache([]);
+        if (stateRef.current.list.length) show(null);
         return;
       }
-      const rows = live;
-      if (hashOf(rows) === hashOf(stateRef.current.list)) return;
-      pendingRef.current = rows;
-      Promise.all([
-        preload(imageUrls(rows)),
-        // الفيديو بيتحمّل ويتحفظ في كاش الجهاز قبل التبديل عشان يشتغل من غير نت بعد كده
-        Promise.all(videoUrls(rows).map((u) => cachedVideoUrl(u).catch(() => null))),
-      ]).then(() => {
-        if (!alive || !pendingRef.current) return;
-        // لو الحركة مش بتتكرر مفيش «آخر لفة» — نبدّل بعد مدة الحركة + هامش
-        const d = Math.max(1200, ...rows.map((r) => animeTotalMs(r) || 0));
-        clearTimeout(fallbackRef.current);
-        fallbackRef.current = setTimeout(() => { if (alive && pendingRef.current) swapRef.current(); }, Math.min(d + 200, 45000));
-      });
+      idbSet(rows).catch(() => {});
+      prepareRef.current(rows);
     };
     try {
       const q = query(ref(db, 'animations'), orderByChild('status'), equalTo('live'));
-      unsub = onValue(q, (snap) => apply(snap.val()), () => { /* نت / قواعد: نسيب المتخزن */ });
-    } catch (e) { /* القواعد لسه متحدثتش: التطبيق بيكمل بالمخزن */ }
+      unsub = onValue(q, (snap) => apply(snap.val()), () => { /* نت/قواعد: نسيب المخزن */ });
+    } catch (e) { /* القواعد لسه متتحدثتش */ }
+    // أول ما التطبيق يفتح: الكاش الأول، وبعده السيرفر
+    (async () => {
+      const cached = cachedRef.current || (await idbGet());
+      if (alive && cached && cached.length) prepareRef.current(cached);
+    })();
     return () => {
       alive = false;
-      clearTimeout(fallbackRef.current);
       clearTimeout(fadeRef.current);
       try { if (unsub) unsub(); } catch (e) { /* تجاهل */ }
     };
   }, []);
 
-  return { list: state.list, prev: state.prev, fading: state.fading, onCycle };
+  return { list: state.list, prev: state.prev, fading: state.fading, progress: state.progress, onCycle: () => {} };
 }
 
-// الحركة دايمًا كارت في أول الرئيسية — خلفية الشاشة كلها بقت من العروض (صورة عرض)
 export const cardAnimOf = (list) => (list || [])[0] || null;
 
-// لون التعتيم فاتح ولا غامق — عشان نضبط لون النص اللي فوق الخلفية
 export function isDarkColor(hex) {
   const h = String(hex || '').replace('#', '');
   if (h.length !== 6) return true;
