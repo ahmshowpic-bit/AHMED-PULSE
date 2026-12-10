@@ -1,12 +1,14 @@
-// الأنمي اللي في التطبيق (Lottie): بنقرا بس اللي حالتها live، بنفس الاستعلام اللي القواعد بتسمح بيه.
-// البيانات صغيرة (كام حركة) والاشتراك واحد للتطبيق كله.
-// v43: النسخة الأخيرة بتتخزن على الجهاز، فتظهر على طول من غير نت، والتحديث بيتنقل
-// في آخر لفة الحركة بتدريج (cross-fade) — مفيش قفزة ولا شاشة فاضية ولا إعادة layout.
+// الأنمي اللي في التطبيق: كاش الجهاز → السيرفر → الملف المدمج في التطبيق.
+// - الكاش (IndexedDB + localStorage) بيظهر على طول من غير نت.
+// - السيرفر بيحدّث لما يوصل، والتبديل بيحصل في آخر لفة الحركة بتدريج (cross-fade).
+// - لو مفيش كاش ولا سيرفر (أول فتحة من غير إنترنت) بيظهر الأنمي المدمج في التطبيق.
 import { useEffect, useRef, useState } from 'react';
 import { db, ref, onValue, query, orderByChild, equalTo } from './firebase';
 import { animeTotalMs } from './anim-renderer';
+import { BUNDLED_ANIMES } from './bundled-anime';
+import { idbGet, idbSet } from './anim-cache';
 
-const CACHE_KEY = 'anim:v2';
+const CACHE_KEY = 'anim:v3';
 const FADE_MS = 460;
 
 const norm = (v) => {
@@ -35,7 +37,8 @@ function readCache() {
 
 function writeCache(list) {
   if (!Array.isArray(list) || !list.length) return; // عمرنا ما بنحفظ نسخة فاضية
-  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ v: 1, at: Date.now(), list })); } catch (e) { /* المساحة مليانة */ }
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ v: 3, at: Date.now(), list })); } catch (e) { /* المساحة مليانة — IndexedDB هي اللي هتحفظ */ }
+  idbSet(list);
 }
 
 // ملفات Lottie اللي بترجع من الشبكة (src) بنحمّلها قبل التبديل عشان مفيش إطار فاضي
@@ -48,7 +51,6 @@ const imageUrls = (list) => {
   return out;
 };
 
-// نحمّل صور الحركة في كاش الـ WebView قبل ما نبدّلها، عشان مفيش إطار مكسور
 function preload(urls) {
   return Promise.all((urls || []).map((u) => new Promise((resolve) => {
     let done = false;
@@ -67,15 +69,14 @@ function preload(urls) {
 const validAnim = (a) => !!(a && a.lottie && (a.lottie.data || a.lottie.src));
 
 export function useLiveAnimations() {
-  const [state, setState] = useState(() => {
-    const cached = readCache();
-    return { list: cached || [], prev: null, fading: false };
-  });
+  const cached = useRef(readCache());
+  const [state, setState] = useState(() => ({ list: cached.current || BUNDLED_ANIMES, prev: null, fading: false }));
   const stateRef = useRef(state);
   stateRef.current = state;
   const pendingRef = useRef(null);
   const fallbackRef = useRef(null);
   const fadeRef = useRef(null);
+  const serverRef = useRef(false);
 
   const swap = () => {
     const next = pendingRef.current;
@@ -96,15 +97,31 @@ export function useLiveAnimations() {
   // بيتنادى في آخر لفة الحركة — مكان التبديل الصح
   const onCycle = () => { if (pendingRef.current) swapRef.current(); };
 
+  // كاش الجهاز: لو مفيش كاش في localStorage (أول فتحة بعد تحديث الإصدار)، بنقرا IndexedDB
+  useEffect(() => {
+    let alive = true;
+    if (cached.current) return undefined;
+    idbGet().then((list) => {
+      if (!alive || !list || serverRef.current) return;
+      if (hashOf(list) === hashOf(stateRef.current.list)) return;
+      pendingRef.current = list;
+      swapRef.current();
+    });
+    return () => { alive = false; };
+  }, []);
+
   useEffect(() => {
     let alive = true;
     let unsub = null;
     const apply = (raw) => {
       if (!alive) return;
+      serverRef.current = true;
       const all = norm(raw);
-      const rows = all.filter(validAnim);
-      // بيانات بايظة أو ناقصة: نسيب النسخة اللي متخزنة شغالة زي ما هي
-      if (all.length && !rows.length) return;
+      const live = all.filter(validAnim);
+      // بيانات بايظة أو ناقصة: نسيب اللي شغال زي ما هو
+      if (all.length && !live.length) return;
+      // مفيش أنمي live على السيرفر: الشخصية المدمجة في التطبيق هي اللي بتظهر
+      const rows = live.length ? live : BUNDLED_ANIMES;
       if (hashOf(rows) === hashOf(stateRef.current.list)) return;
       pendingRef.current = rows;
       preload(imageUrls(rows)).then(() => {
@@ -112,7 +129,7 @@ export function useLiveAnimations() {
         // لو الحركة مش بتتكرر مفيش «آخر لفة» — نبدّل بعد مدة الحركة + هامش
         const d = Math.max(1200, ...rows.map((r) => animeTotalMs(r) || 0));
         clearTimeout(fallbackRef.current);
-        fallbackRef.current = setTimeout(() => { if (alive && pendingRef.current) swapRef.current(); }, Math.min(d + 200, 20000));
+        fallbackRef.current = setTimeout(() => { if (alive && pendingRef.current) swapRef.current(); }, Math.min(d + 200, 45000));
       });
     };
     try {
