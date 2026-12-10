@@ -122,12 +122,6 @@ export default function Home({ settings, products, offers, offersPending = false
         <p>{settings.welcome}</p>
       </div>
 
-      {animCard ? (
-        <div className="animhero">
-          <AnimSwap anim={animCard} prev={animCardPrev} fading={animFading} onCycle={animCycle} heightPx={Number(animCard.bannerH) || 220} />
-        </div>
-      ) : (
-        <>
       <div className="carwrap">
       {offersPending && (
         <div className="car" aria-hidden="true">
@@ -159,8 +153,12 @@ export default function Home({ settings, products, offers, offersPending = false
           {slides.map((sl, i) => <i key={sl.id} className={i === idx ? 'on' : ''} onClick={() => { hold(); goTo(i); }} />)}
         </div>
       )}
-        </>
-      )}
+
+      {animCard ? (
+        <div className="animhero">
+          <AnimSwap anim={animCard} prev={animCardPrev} fading={animFading} onCycle={animCycle} heightPx={Number(animCard.bannerH) || 220} />
+        </div>
+      ) : null}
 
       <div className="sect"><h4>الأقسام</h4></div>
       <div className="cats">

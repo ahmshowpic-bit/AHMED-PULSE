@@ -52,8 +52,25 @@ export default function App() {
 
   // الحركات: اللي حالتها live بس. واحدة كارت في أول الرئيسية، وواحدة (اختياري) خلفية الشاشة كلها.
   const { list: liveAnims, prev: animsPrev, fading: animsFading, onCycle: animCycle } = useLiveAnimations();
-  const animCard = useMemo(() => cardAnimOf(liveAnims), [liveAnims]);
-  const animCardPrev = useMemo(() => cardAnimOf(animsPrev), [animsPrev]);
+  // شخصية البانر: greeting (ترحيب مرة واحدة كل فتحة تطبيق) وبعدها idle (لفة مستمرة)
+  const pickRole = (list, role) => (list || []).find((a) => (a.role || 'idle') === role) || null;
+  const greetingAnim = useMemo(() => pickRole(liveAnims, 'greeting'), [liveAnims]);
+  const idleAnim = useMemo(() => pickRole(liveAnims, 'idle'), [liveAnims]);
+  const [greeted, setGreeted] = useState(() => { try { return sessionStorage.getItem('anim:greeted') === '1'; } catch (e) { return false; } });
+  const greetingOn = !!greetingAnim && !greeted;
+  const animCardRaw = greetingOn ? greetingAnim : (idleAnim || greetingAnim);
+  // الترحيب بيتشغّل مرة واحدة: بنقفل التكرار عليه في التطبيق حتى لو الملف متكرر
+  const animCard = useMemo(() => (animCardRaw && animCardRaw.role === 'greeting' ? { ...animCardRaw, lottie: { ...(animCardRaw.lottie || {}), loop: false } } : animCardRaw), [animCardRaw]);
+  const animCardPrev = useMemo(() => (greetingOn ? pickRole(animsPrev, 'greeting') : (pickRole(animsPrev, 'idle') || pickRole(animsPrev, 'greeting'))), [animsPrev, greetingOn]);
+  // آخر لفة للترحيب = خلص: نقفل الفتحة دي ونكمّل على الـidle
+  const onAnimCycle = () => {
+    if (greetingOn) {
+      setGreeted(true);
+      try { sessionStorage.setItem('anim:greeted', '1'); } catch (e) { /* الويب فيو قافل التخزين */ }
+      return;
+    }
+    animCycle();
+  };
 
   const settings = useMemo(() => ({ ...DEFAULT_SETTINGS, ...(settingsRaw || {}) }), [settingsRaw]);
 
@@ -168,7 +185,7 @@ export default function App() {
       <main className="scroll" id="scroller" ref={scrollerRef}>
       <PullToRefresh scrollRef={scrollerRef} onRefresh={doRefresh}>
       {openProduct && <ProductDetails p={openProduct} settings={settings} onBack={() => setOpenProduct(null)} onOrder={orderIfAvailable} />}
-      {!openProduct && tab === 'home' && <Home settings={settings} products={products} offers={offers} name={name} visitorId={visitorId} goTab={goTab} openDest={openDest} onOrder={orderIfAvailable} onOpen={setOpenProduct} animCard={animCard} animCardPrev={animCardPrev} animFading={animsFading} animCycle={animCycle} offersPending={offersPending} offersPlaceholder={offersPlaceholder} unread={unread} onBell={openNotifs} />}
+      {!openProduct && tab === 'home' && <Home settings={settings} products={products} offers={offers} name={name} visitorId={visitorId} goTab={goTab} openDest={openDest} onOrder={orderIfAvailable} onOpen={setOpenProduct} animCard={animCard} animCardPrev={animCardPrev} animFading={animsFading} animCycle={onAnimCycle} offersPending={offersPending} offersPlaceholder={offersPlaceholder} unread={unread} onBell={openNotifs} />}
       {!openProduct && tab === 'cats' && <Categories key={initialCat} products={products} initialCat={initialCat} onOrder={orderIfAvailable} onOpen={setOpenProduct} hasMore={productsHasMore} onLoadMore={loadMoreProducts} />}
       {!openProduct && tab === 'services' && <Services visitorId={visitorId} name={name} settings={settings} goTab={goTab} savedPhone={phone} />}
       {!openProduct && tab === 'fix' && <Fix settings={settings} visitorId={visitorId} name={name} savedPhone={phone} />}
