@@ -89,9 +89,18 @@ export function useLiveAnimations() {
   const fadeRef = useRef(null);
   const busyRef = useRef(false);
 
+  // بصمة العرض: لازم نقارن محتوى الإعلان مش الـid بس، وإلا تعديل اللوحة (نص/قص/دوران/ارتفاع)
+  // على نفس الإعلان مش هيبان غير لما الكاش يتمسح والتطبيق يتقفل.
+  const sigOf = (a) => {
+    if (!a) return '';
+    const v = a.video || {};
+    return [a.id || '', a.updatedAt || 0, a.bannerH || '', a.cropX, a.cropY, a.cropScale, a.cropRotate,
+      v.src || v.playSrc || '', JSON.stringify(a.overlay || {}), a.status || ''].join('|');
+  };
+
   const show = (ad) => {
     const cur = stateRef.current.list[0] || null;
-    if ((ad && ad.id) === (cur && cur.id)) return;
+    if (sigOf(ad) === sigOf(cur)) return;
     setState((s) => ({ list: ad ? [ad] : [], prev: cur, fading: !!cur, progress: s.progress }));
     clearTimeout(fadeRef.current);
     fadeRef.current = setTimeout(() => setState((s) => (s.prev ? { ...s, prev: null, fading: false } : s)), FADE_MS);
