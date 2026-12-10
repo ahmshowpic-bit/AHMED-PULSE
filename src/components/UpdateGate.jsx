@@ -19,9 +19,43 @@ function errText(e) {
 export default function UpdateGate() {
   const [u, setU] = useState(null);
   const [phase, setPhase] = useState('ready'); // ready | perm | down | installing | error
-  const [pct, setPct] = useState(0);
+  const [pct, setPct] = useState(0);          // النسبة المعروضة (بتتحرك بسلاسة)
+  const pctTarget = useRef(0);                // النسبة الحقيقية اللي جاية من الأندرويد
   const [err, setErr] = useState('');
+  const pctRef = useRef(0);
+  pctRef.current = pct;
   const busy = useRef(false);
+
+  // الشريط بيتحرك ناحية النسبة الحقيقية بدل ما ينط: أي فرق بيتغطى في حوالي نص ثانية،
+  // فالتحديث الصغير (باتش خفيف) بيمشي 0 → 100 بسرعة معقولة بدل قفزة واحدة.
+  useEffect(() => {
+    let raf = 0;
+    let last = 0;
+    const step = (t) => {
+      if (!last) last = t;
+      const dt = Math.min(100, t - last);
+      last = t;
+      setPct((cur) => {
+        const goal = pctTarget.current;
+        if (cur >= goal) return goal;
+        const byTime = (goal - cur) * Math.min(1, dt / 450);
+        return Math.min(goal, cur + Math.max(byTime, dt / 90));
+      });
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  // بنستنى الشريط يوصل 100 (أو نص ثانية على الأكثر) قبل ما نقول «بيتثبت»
+  const glideToFull = async () => {
+    pctTarget.current = 100;
+    for (let i = 0; i < 14; i++) {
+      const cur = await new Promise((r) => requestAnimationFrame(() => r(pctRef.current)));
+      if (cur >= 99.5) return;
+      await sleep(50);
+    }
+  };
   const snoozed = useRef(0);
   const [fails, setFails] = useState(0);
   const [waiting, setWaiting] = useState(false);
@@ -71,7 +105,7 @@ export default function UpdateGate() {
         if (!st || st.state === 'none') throw new Error('net');
         if (st.state === 'error') throw new Error(st.error || 'net');
         if (st.pct >= 0) {
-          setPct(st.pct);
+          pctTarget.current = Math.max(pctTarget.current, st.pct); // الشريط مابيرجعش لورا
           if (st.pct !== lastPct) { lastPct = st.pct; lastMove = Date.now(); }
         }
         // مفيش أي تقدّم خالص لمدة دقيقتين: نعرض إعادة المحاولة بدل ما الشاشة تفضل واقفة
@@ -89,7 +123,8 @@ export default function UpdateGate() {
         if (st.state === 'ready') break;
         await sleep(1000);
       }
-      setPct(100); setWaiting(false);
+      setWaiting(false);
+      await glideToFull();
       setPhase('installing');
       if (document.visibilityState === 'visible') await installApk();
     } catch (e) {
@@ -148,8 +183,8 @@ export default function UpdateGate() {
           {u.notes && <div className="ug-notes">{u.notes}</div>}
           {phase === 'ready' && <p>لازم تحدّث التطبيق عشان تكمل. بياخد دقيقة.</p>}
           {phase === 'perm' && <p>أندرويد محتاج تسمح للتطبيق بالتثبيت مرة واحدة. دوس الزرار، وفعّل «السماح من هذا المصدر»، وارجع للتطبيق.</p>}
-          {phase === 'down' && (<><p>{waiting ? (stuck ? 'التنزيل واقف. دوس إعادة المحاولة.' : (WAIT_TEXT[why] || 'في انتظار الإنترنت… التنزيل هيكمل لوحده.')) : 'جاري تنزيل التحديث… ' + (pct > 0 ? pct + '%' : '')}</p><div className="ug-bar"><i style={{ width: Math.max(4, pct) + '%' }} /></div></>)}
-          {phase === 'installing' && <p>دوس «تثبيت» في الشاشة اللي ظهرت. لو اتقفلت، دوس الزرار تحت.</p>}
+          {phase === 'down' && (<><p>{waiting ? (stuck ? 'التنزيل واقف. دوس إعادة المحاولة.' : (WAIT_TEXT[why] || 'في انتظار الإنترنت… التنزيل هيكمل لوحده.')) : 'جاري تنزيل التحديث… ' + (pct >= 1 ? Math.round(pct) + '%' : '')}</p><div className="ug-bar"><i style={{ width: Math.max(4, pct) + '%' }} /></div></>)}
+          {phase === 'installing' && <p>بيتثبت… دوس «تثبيت» في الشاشة اللي ظهرت. لو اتقفلت، دوس الزرار تحت.</p>}
           {phase === 'error' && <p className="ug-err">{err}</p>}
         </div>
       </div>

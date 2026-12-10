@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { submitRequest } from '../requests';
 import { cleanText, cleanDigits } from '../sanitize';
 import { NETWORKS, AMOUNTS, PAY_METHODS, telLink, fillCode, codeParams } from '../defaults';
+import { db, ref, get } from '../firebase';
 import { COMPANIES, CODES, WALLETS, TRANSFER_TEMPLATES } from '../codes';
 import vfLogo from '../assets/logos/vodafone.svg';
 import orangeLogo from '../assets/logos/orange.svg';
@@ -418,6 +419,101 @@ function Codes({ settings, onBack }) {
   );
 }
 
+/* ─── أرقام الدفع: بتيجي من إعدادات اللوحة (settings/payNumbers) ─── */
+// كل رقم مفعّل بيظهر كصف: الشركة + الرقم + «نسخ» + «حوّل».
+// مفيش أي مبلغ جاهز في أي كود — العميل بيكتب المبلغ بنفسه (الرسوم بتختلف).
+const PAY_BRANDS = [
+  { id: 'vodafone', label: 'فودافون كاش', template: (n) => `*9*7*${n}*`, note: 'الكود بيفتح برقم المحل، اكتب المبلغ و# والرقم السري بيطلبه الخط.' },
+  { id: 'etisalat', label: 'اتصالات كاش', template: null, note: 'اكتب الرقم السري والمبلغ، والكود يفتح جاهز.' },
+  { id: 'orange', label: 'أورنج كاش', template: null, note: 'انسخ الرقم وحوّل من تطبيق محفظتك.' },
+  { id: 'instapay', label: 'إنستاباي', template: null, note: 'انسخ الرقم وحوّل من تطبيق إنستاباي.' },
+];
+const PAY_CACHE = 'paynums:v1';
+const payBrand = (id) => PAY_BRANDS.find((b) => b.id === id) || PAY_BRANDS[0];
+function readPayCache() {
+  try { const r = localStorage.getItem(PAY_CACHE); const o = r ? JSON.parse(r) : null; return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }
+}
+
+function PayNumbers() {
+  const [rows, setRows] = useState(readPayCache);
+  const [copied, setCopied] = useState('');
+  const [fields, setFields] = useState({}); // {rowId: {pin, amount}} لاتصالات
+
+  // كل مرة الشاشة تتفتح: قراءة من الداتابيز (تعديل/إضافة/إيقاف من اللوحة يظهر على طول)
+  useEffect(() => {
+    let alive = true;
+    Promise.resolve(get(ref(db, 'settings/payNumbers')))
+      .then((snap) => {
+        if (!alive) return;
+        const v = (snap && snap.exists && snap.exists()) ? (snap.val() || {}) : {};
+        setRows(v);
+        try { localStorage.setItem(PAY_CACHE, JSON.stringify(v)); } catch (e) { /* تجاهل */ }
+      })
+      .catch(() => { /* النت وقع: بنكمل بالكاش */ });
+    return () => { alive = false; };
+  }, []);
+
+  const list = useMemo(() => Object.entries(rows || {})
+    .map(([id, v]) => ({ id, ...v }))
+    .filter((r) => r && r.number && r.on !== false)
+    .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0)), [rows]);
+
+  if (!list.length) return null;
+
+  const copy = async (text, id) => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+      else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      setCopied(id);
+      setTimeout(() => setCopied(''), 1800);
+    } catch (e) { /* تجاهل */ }
+  };
+
+  return (
+    <>
+      <div className="sect" style={{ paddingTop: 8 }}><h4>أرقام الدفع</h4></div>
+      <div className="paycard">
+        {list.map((r) => {
+          const b = payBrand(r.company);
+          const f = fields[r.id] || {};
+          const etiReady = String(f.pin || '').length >= 3 && Number(f.amount) > 0;
+          const etiCode = etiReady ? `*777*1*${String(f.pin)}*${Number(f.amount)}#` : '';
+          const code = b.template ? b.template(String(r.number)) : etiCode;
+          return (
+            <div key={r.id} className="payitem">
+              <div className="paynumrow">
+                <div className="grow">
+                  <b>{b.label}</b>
+                  <span className="paynum" dir="ltr">{r.number}</span>
+                </div>
+                <button className="paymini" onClick={() => copy(String(r.number), r.id)}>{copied === r.id ? 'اتنسخ' : 'نسخ'}</button>
+                {b.template || r.company === 'etisalat' ? (
+                  <a className={`paymini go${code ? '' : ' off'}`} href={code ? telLink(code) : undefined} onClick={(e) => { if (!code) e.preventDefault(); }}>حوّل</a>
+                ) : (
+                  <button className="paymini go" onClick={() => copy(String(r.number), r.id)}>حوّل</button>
+                )}
+              </div>
+              {r.company === 'etisalat' ? (
+                <div className="payeti">
+                  <input className="finput" inputMode="numeric" maxLength={6} placeholder="الرقم السري" value={f.pin || ''} onChange={(e) => setFields({ ...fields, [r.id]: { ...f, pin: cleanDigits(e.target.value, 6) } })} />
+                  <input className="finput" inputMode="numeric" maxLength={6} placeholder="المبلغ بالجنيه" value={f.amount || ''} onChange={(e) => setFields({ ...fields, [r.id]: { ...f, amount: cleanDigits(e.target.value, 6) } })} />
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
 /* ─── صفحة خدماتي ─── */
 export default function Services({ visitorId, name, settings, goTab, savedPhone }) {
   const [view, setView] = useState('menu');
@@ -499,6 +595,8 @@ export default function Services({ visitorId, name, settings, goTab, savedPhone 
           </div>
         ) : null}
       </div>
+
+      <PayNumbers />
 
       <div className="form" style={{ paddingTop: 12, paddingBottom: 130 }}>
         <div className="note">

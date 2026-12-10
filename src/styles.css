@@ -902,3 +902,18 @@ input, textarea, select, [contenteditable="true"] {
 .okmsg .oksub { display: block; margin-top: 4px; font-size: 11.5px; font-weight: 600; color: #15803D; opacity: .9; }
 .apptoast .asub { display: block; font-size: 11px; font-weight: 600; opacity: .92; margin-top: 2px; }
 .reqwait { margin-top: 8px; font-size: 11.5px; font-weight: 600; color: #6B7280; }
+/* أرقام الدفع في آخر خدماتي */
+.paynumrow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid rgba(20,22,25,.07); }
+.paynumrow:first-child { border-top: 0; }
+.paynumrow .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.payitem { border-top: 1px solid rgba(20,22,25,.07); }
+.payitem:first-child { border-top: 0; }
+.payitem .paynumrow { border-top: 0; }
+.paynumrow .paynum { font-size: 13px; font-weight: 700; letter-spacing: .4px; color: #14161A; }
+.paymini { border: 1px solid rgba(20,22,25,.16); background: #fff; color: #14161A; border-radius: 10px; padding: 7px 11px; font: inherit; font-size: 11.5px; font-weight: 800; }
+.paymini.go { background: #0D9488; border-color: #0D9488; color: #fff; }
+.paymini.go.off { opacity: .4; }
+a.paymini { display: inline-flex; align-items: center; text-decoration: none; }
+
+.payeti { display: flex; gap: 8px; align-items: center; padding: 0 0 10px; }
+.payeti .finput { flex: 1; min-width: 0; }
