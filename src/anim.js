@@ -45,6 +45,10 @@ function writeCache(list) {
 }
 
 // ملفات Lottie اللي بترجع من الشبكة (src) بنحمّلها قبل التبديل عشان مفيش إطار فاضي
+const videoUrls = (list) => (list || [])
+  .map((a) => (a && a.asset === 'video' && a.video && a.video.src ? a.video.src : null))
+  .filter(Boolean);
+
 const imageUrls = (list) => {
   const out = [];
   (list || []).forEach((a) => {
@@ -69,7 +73,7 @@ function preload(urls) {
 }
 
 // الأنمي الجديد لازم يكون معاه ملف Lottie. السجلات القديمة (طبقات) بتتجاهل — سجلاتها لسه في قاعدة البيانات
-const validAnim = (a) => !!(a && a.lottie && (a.lottie.data || a.lottie.src));
+const validAnim = (a) => !!(a && (a.asset === 'video' ? (a.video && a.video.src) : (a.lottie && (a.lottie.data || a.lottie.src))));
 
 export function useLiveAnimations() {
   const cached = useRef(readCache());
@@ -127,7 +131,11 @@ export function useLiveAnimations() {
       const rows = live.length ? live : BUNDLED_ANIMES;
       if (hashOf(rows) === hashOf(stateRef.current.list)) return;
       pendingRef.current = rows;
-      preload(imageUrls(rows)).then(() => {
+      Promise.all([
+        preload(imageUrls(rows)),
+        // الفيديو بيتحمّل ويتحفظ في كاش الجهاز قبل التبديل عشان يشتغل من غير نت بعد كده
+        Promise.all(videoUrls(rows).map((u) => cachedVideoUrl(u).catch(() => null))),
+      ]).then(() => {
         if (!alive || !pendingRef.current) return;
         // لو الحركة مش بتتكرر مفيش «آخر لفة» — نبدّل بعد مدة الحركة + هامش
         const d = Math.max(1200, ...rows.map((r) => animeTotalMs(r) || 0));
