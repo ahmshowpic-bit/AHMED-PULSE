@@ -35,6 +35,8 @@ export default function Home({ settings, products, offers, offersPending = false
   const adIsVideo = !!(animCard && animCard.video && animCard.video.src);
   const videoAd = adIsVideo ? animCard : null;
   const adSlideType = adIsVideo ? 'video' : '';
+  // ارتفاع كارت الإعلان: اللي متحفظ في الإعلان نفسه (bannerH)، والافتراضي 240
+  const adCardH = Math.max(120, Math.min(420, Number(videoAd && videoAd.bannerH) || 240));
   const slides = useMemo(() => {
     const carousel = offers; // مفيش خلفية كاملة خلاص — كل العروض شرائح
     const heroes = carousel.filter((o) => o.hero);
@@ -153,8 +155,8 @@ export default function Home({ settings, products, offers, offersPending = false
         onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
         {slides.map((sl, i) => (
           sl.type === 'video' ? (
-            <div key={sl.id} className={`slide ${sl.type === 'video' ? 'vid' : 'lot'}`}>
-              <AnimSwap anim={videoAd} prev={null} fading={false} onCycle={animCycle} />
+            <div key={sl.id} className="slide vid" style={{ height: `${adCardH}px`, aspectRatio: 'auto' }}>
+              <AnimSwap anim={videoAd} prev={null} fading={false} onCycle={animCycle} heightPx={adCardH} />
             </div>
           ) : sl.type === 'image' && sl.image ? (
             <SlideImg key={sl.id} src={bannerImage(sl.image)} onClick={() => (sl.dest ? openDest(sl.dest) : goTab('cats'))}>
