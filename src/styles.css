@@ -895,3 +895,6 @@ input, textarea, select, [contenteditable="true"] {
   user-select: text;
   -webkit-touch-callout: default;
 }
+
+/* الهوم مخفي مش unmounted: الفيديو بيكمل زي ما هو والبوستر مايتشالش */
+.homewrap.hide { display: none; }

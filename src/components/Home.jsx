@@ -30,7 +30,7 @@ function SlideImg({ src, children, onClick }) {
   );
 }
 
-export default function Home({ settings, products, offers, offersPending = false, offersPlaceholder = false, name, visitorId, goTab, openDest, onOrder, onOpen, animCard, animCardPrev, animFading, animCycle, unread = 0, onBell = null, booting = false }) {
+export default function Home({ settings, products, offers, offersPending = false, offersPlaceholder = false, name, visitorId, goTab, openDest, onOrder, onOpen, animCard, animCardPrev, animFading, animCycle, unread = 0, onBell = null, booting = false, visible = true, animKeep = false }) {
   const [pushOn, setPushOn] = useState(pushEnabled());
   const [pushBusy, setPushBusy] = useState(false);
   useEffect(() => { const f = () => setPushOn(pushEnabled()); window.addEventListener('pushchange', f); return () => window.removeEventListener('pushchange', f); }, []);
@@ -121,7 +121,7 @@ export default function Home({ settings, products, offers, offersPending = false
   const videoOn = !!(slides[idx] && slides[idx].type === 'video');
   // دوران تلقائي كل 4 ثواني ولفّ على الأول
   useEffect(() => {
-    if (slides.length < 2 || paused || videoOn) return undefined;
+    if (!visible || slides.length < 2 || paused || videoOn) return undefined;
     const t = setInterval(() => {
       const el = carRef.current;
       if (!el || !el.firstChild) return;
@@ -131,7 +131,7 @@ export default function Home({ settings, products, offers, offersPending = false
       goTo((cur + 1) % slides.length);
     }, 4000);
     return () => clearInterval(t);
-  }, [slides.length, paused, idx, videoOn]);
+  }, [slides.length, paused, idx, videoOn, visible]);
   const COLORS = ['hs1', 'hs2', 'hs3', 'hs4'];
   const CATS = [
     { k: 'موبايلات جديدة', label: 'جديدة', icon: 'phoneNew', go: () => goTab('cats', 'موبايلات جديدة') },
@@ -169,7 +169,7 @@ export default function Home({ settings, products, offers, offersPending = false
         {slides.map((sl, i) => (
           sl.type === 'video' ? (
             <div key={sl.id} className="slide vid" style={{ height: `${adCardH}px`, aspectRatio: 'auto' }}>
-              <AnimSwap anim={videoAd} prev={null} fading={false} onCycle={animCycle} heightPx={adCardH} />
+              <AnimSwap anim={videoAd} prev={null} fading={false} onCycle={animCycle} heightPx={adCardH} keepVisible={animKeep} />
             </div>
           ) : sl.type === 'image' && sl.image ? (
             <SlideImg key={sl.id} src={bannerImage(sl.image)} onClick={() => (sl.dest ? openDest(sl.dest) : goTab('cats'))}>
@@ -194,7 +194,7 @@ export default function Home({ settings, products, offers, offersPending = false
 
       {animCard && !videoAd && animCard.video && animCard.video.src ? (
         <div className="animhero">
-          <AnimSwap anim={animCard} prev={animCardPrev} fading={animFading} onCycle={animCycle} heightPx={Number(animCard.bannerH) || 220} />
+          <AnimSwap anim={animCard} prev={animCardPrev} fading={animFading} onCycle={animCycle} heightPx={Number(animCard.bannerH) || 220} keepVisible={animKeep} />
         </div>
       ) : null}
 

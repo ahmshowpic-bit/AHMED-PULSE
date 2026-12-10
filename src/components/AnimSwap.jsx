@@ -7,7 +7,7 @@ const SLOT_SWAP_MS = 320;
    - تبديل من اللوحة/السيرفر: بتيجي prev + fading من anim.js، والفيد بيقفل آخر لفة الحركة.
    - تبديل الوقت: الساعة عدّت حد من أوقات اليوم والتطبيق مفتوح — مفيش prev، فبنحتفظ بالكارت القديم هنا
      ونعمله فيد ٣٠٠ms (مش قطع). */
-export default function AnimSwap({ anim, prev, fading, fill = false, className = '', onCycle = null, heightPx = null }) {
+export default function AnimSwap({ anim, prev, fading, fill = false, className = '', onCycle = null, heightPx = null, keepVisible = false }) {
   const [old, setOld] = useState(null);
   const [outOn, setOutOn] = useState(false);
   const lastRef = useRef(anim);
@@ -32,11 +32,11 @@ export default function AnimSwap({ anim, prev, fading, fill = false, className =
     <div className={`arswap arswap-fast${fill ? ' arswap-fill' : ''}${className ? ` ${className}` : ''}`}>
       {out ? (
         <div className={`arswap-l out${on ? ' on' : ''}`} aria-hidden="true">
-          <AnimeCard anim={out} heightPx={heightPx} playing={false} />
+          <AnimeCard anim={out} heightPx={heightPx} playing={false} keepVisible={keepVisible} />
         </div>
       ) : null}
       <div className={`arswap-l in${out ? ' fade' : ''}`}>
-        <AnimeCard anim={anim} heightPx={heightPx} onCycle={onCycle} />
+        <AnimeCard anim={anim} heightPx={heightPx} onCycle={onCycle} keepVisible={keepVisible} />
       </div>
     </div>
   );

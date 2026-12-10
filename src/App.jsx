@@ -207,7 +207,12 @@ export default function App() {
       <main className="scroll" id="scroller" ref={scrollerRef}>
       <PullToRefresh scrollRef={scrollerRef} onRefresh={doRefresh}>
       {openProduct && <ProductDetails p={openProduct} settings={settings} onBack={() => setOpenProduct(null)} onOrder={orderIfAvailable} />}
-      {!openProduct && tab === 'home' && <Home settings={settings} products={products} offers={offers} name={name} visitorId={visitorId} goTab={goTab} openDest={openDest} onOrder={orderIfAvailable} onOpen={setOpenProduct} animCard={animCard} animCardPrev={animCardPrev} animFading={animsFading} animCycle={onAnimCycle} offersPending={offersPending} offersPlaceholder={offersPlaceholder} unread={unread} onBell={openNotifs} booting={booting} />}
+      {/* الهوم بيفضل محفوظ دايمًا (مش بيتعمل unmount عند تغيير التاب): الفيديو مايبدأش من الأول
+          والبوستر مايتشالش. بيختفي بـCSS بس، والتشغيل بيفضل شغال — والوقفة بتحصل لما التطبيق نفسه
+          يروح للخلفية (أندرويد). الكاروسيل بيسكت وهو مخفي عشان البطارية. */}
+      <div className={`homewrap${tab === 'home' && !openProduct ? '' : ' hide'}`}>
+        <Home settings={settings} products={products} offers={offers} name={name} visitorId={visitorId} goTab={goTab} openDest={openDest} onOrder={orderIfAvailable} onOpen={setOpenProduct} animCard={animCard} animCardPrev={animCardPrev} animFading={animsFading} animCycle={onAnimCycle} offersPending={offersPending} offersPlaceholder={offersPlaceholder} unread={unread} onBell={openNotifs} booting={booting} visible={tab === 'home' && !openProduct} animKeep />
+      </div>
       {!openProduct && tab === 'cats' && <Categories key={initialCat} products={products} initialCat={initialCat} onOrder={orderIfAvailable} onOpen={setOpenProduct} />}
       {!openProduct && tab === 'services' && <Services visitorId={visitorId} name={name} settings={settings} goTab={goTab} savedPhone={phone} />}
       {!openProduct && tab === 'fix' && <Fix settings={settings} visitorId={visitorId} name={name} savedPhone={phone} />}
