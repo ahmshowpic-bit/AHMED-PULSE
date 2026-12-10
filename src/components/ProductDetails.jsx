@@ -1,5 +1,6 @@
-import React from 'react';
-import { optimizedImage, fmtPrice, waLink } from '../defaults';
+import React, { useEffect, useState } from 'react';
+import { fullImage, fmtPrice, waLink } from '../defaults';
+import { db, ref, get } from '../firebase';
 import { Icon } from '../icons';
 import { isSold } from '../productState';
 
@@ -18,12 +19,29 @@ function specRows(p) {
 }
 
 export default function ProductDetails({ p, settings, onBack, onOrder }) {
+  // القايمة بقت فهرس خفيف، فالتفاصيل (الرام/الشاشة/المعالج/الوصف) بتتجاب وقت فتح المنتج بس
+  const [full, setFull] = useState(null);
+  const [loadErr, setLoadErr] = useState('');
+  const pid = p && p.id;
+  useEffect(() => {
+    let alive = true;
+    setFull(null); setLoadErr('');
+    if (!pid) return undefined;
+    get(ref(db, `products/${pid}`))
+      .then((snap) => { if (alive && snap.exists()) setFull(snap.val()); })
+      .catch((e) => {
+        console.warn('[product]', pid, (e && e.message) || e);
+        if (alive) setLoadErr('التفاصيل مش رجعت، اقفل الصفحة وافتحها تاني');
+      });
+    return () => { alive = false; };
+  }, [pid]);
   if (!p) return null;
-  const img = optimizedImage(p.image);
-  const battery = Number(String(p.battery || '').replace(/[^0-9]/g, ''));
-  const rows = specRows(p);
-  const wa = waLink(settings, `السلام عليكم، عايز أستفسر عن ${p.name}${p.price ? ` بسعر ${p.price} ج.م` : ''}`);
-  const sold = isSold(p);
+  const d = { ...p, ...(full || {}) };
+  const img = fullImage(d.image);
+  const battery = Number(String(d.battery || '').replace(/[^0-9]/g, ''));
+  const rows = specRows(d);
+  const wa = waLink(settings, `السلام عليكم، عايز أستفسر عن ${d.name}${d.price ? ` بسعر ${d.price} ج.م` : ''}`);
+  const sold = isSold(d);
 
   return (
     <>
@@ -32,10 +50,11 @@ export default function ProductDetails({ p, settings, onBack, onOrder }) {
         <div className="pdimg" style={img ? { backgroundImage: `url(${img})` } : {}}>
           {!img && <Icon name="phoneNew" size={64} style={{ color: '#C9CDD3' }} />}
         </div>
-        <h2 dir="auto">{p.name}</h2>
+        <h2 dir="auto">{d.name}</h2>
         {sold && <div className="soldband">المنتج ده تم بيعه</div>}
-        <div className="pdprice">{fmtPrice(p.price)} <small>ج.م</small></div>
-        {p.specs ? <p className="pddesc" dir="auto">{p.specs}</p> : null}
+        <div className="pdprice">{fmtPrice(d.price)} <small>ج.م</small></div>
+        {d.specs ? <p className="pddesc" dir="auto">{d.specs}</p> : null}
+        {loadErr ? <p className="pddesc" dir="auto" style={{ color: '#9A3412' }}>{loadErr}</p> : null}
 
         {battery > 0 && (
           <div className="batt">
@@ -52,13 +71,13 @@ export default function ProductDetails({ p, settings, onBack, onOrder }) {
           </div>
         )}
 
-        {p.details ? <p className="pddesc" dir="auto" style={{ whiteSpace: 'pre-line' }}>{p.details}</p> : null}
+        {d.details ? <p className="pddesc" dir="auto" style={{ whiteSpace: 'pre-line' }}>{d.details}</p> : null}
       </div>
 
       <div className="pdact">
         {sold
           ? <button className="btn" disabled>تم البيع</button>
-          : <button className="btn" onClick={() => onOrder(p)}>اطلب الجهاز</button>}
+          : <button className="btn" onClick={() => onOrder(d)}>اطلب الجهاز</button>}
         {wa ? <a className="ghostbtn pdwa" href={wa} target="_blank" rel="noopener noreferrer">اسأل</a> : null}
       </div>
       <div style={{ height: 20 }} />

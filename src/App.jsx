@@ -51,11 +51,12 @@ export default function App() {
 
   const [settingsRaw, settingsReady] = useNodeReady('settings', null);
   const versions = (settingsRaw && settingsRaw.versions) || {};
-  const [pLimit, setPLimit] = useState(12);
-  const productsRaw = useSyncedNode('products', versions.products ?? null, null, refreshNonce, pLimit);
-  const booting = !bootOver && (!settingsReady || productsRaw === null);
-  const productsHasMore = productsRaw ? Object.keys(productsRaw).length >= pLimit : false;
-  const loadMoreProducts = React.useCallback(() => setPLimit((n) => n + 12), []);
+  // الفهرس الخفيف (اسم/سعر/صورة/قسم/حالة) جاي مع الإعدادات — قراءة واحدة صغيرة بدل جدول المنتجات كامل.
+  // لو اللوحة لسه ماولّدتش الفهرس، بنرجع لقراءة المنتجات كاملة ونبني الفهرس محليًا (توافق للخلف).
+  const indexRaw = (settingsRaw && settingsRaw.productsIndex) || null;
+  const legacyRaw = useSyncedNode('products', versions.products ?? null, null, refreshNonce, 0, !indexRaw);
+  const indexSource = indexRaw || legacyRaw;
+  const booting = !bootOver && (!settingsReady || !indexSource);
   const offersRaw = useSyncedNode('offers', versions.offers ?? null, null, refreshNonce);
 
   // الإعلان: أول إعلان حالته live بالترتيب. لو مفيش إعلان ظاهر، البانر بيتشال من الرئيسية خالص.
@@ -71,13 +72,24 @@ export default function App() {
 
   // المنتجات اللي اتباعت بتفضل ظاهرة ٣ أيام بشعار «تم البيع» وبعدها بتختفي من كل القوايم
   const products = useMemo(() => {
-    if (!productsRaw) return [];
+    if (!indexSource) return [];
     return visibleProducts(
-      Object.entries(productsRaw)
-        .map(([id, v]) => ({ id, ...v }))
+      Object.entries(indexSource)
+        .map(([id, v]) => ({
+          id,
+          // الفهرس بييجي بمفاتيح قصيرة، ولو رجعنا لقراءة المنتجات الكاملة بتيجي بأسمائها
+          name: v.n !== undefined ? v.n : (v.name || ''),
+          price: v.p !== undefined ? v.p : (v.price || ''),
+          image: v.i !== undefined ? v.i : (v.image || ''),
+          category: v.c !== undefined ? v.c : (v.category || ''),
+          condition: v.k !== undefined ? v.k : (v.condition || ''),
+          sold: v.s !== undefined ? v.s : v.sold === true,
+          soldAt: v.sa !== undefined ? v.sa : (v.soldAt || 0),
+          createdAt: v.t !== undefined ? v.t : (v.createdAt || 0),
+        }))
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
     );
-  }, [productsRaw]);
+  }, [indexSource]);
 
   // منتج اتباع مينفعش يتطلب حتى لو الشاشة كانت مفتوحة من قبل ما الحالة تتحدث
   const orderIfAvailable = (p) => { if (!isSold(p)) setOrderProduct(p); };
@@ -182,7 +194,7 @@ export default function App() {
       <PullToRefresh scrollRef={scrollerRef} onRefresh={doRefresh}>
       {openProduct && <ProductDetails p={openProduct} settings={settings} onBack={() => setOpenProduct(null)} onOrder={orderIfAvailable} />}
       {!openProduct && tab === 'home' && <Home settings={settings} products={products} offers={offers} name={name} visitorId={visitorId} goTab={goTab} openDest={openDest} onOrder={orderIfAvailable} onOpen={setOpenProduct} animCard={animCard} animCardPrev={animCardPrev} animFading={animsFading} animCycle={onAnimCycle} offersPending={offersPending} offersPlaceholder={offersPlaceholder} unread={unread} onBell={openNotifs} booting={booting} />}
-      {!openProduct && tab === 'cats' && <Categories key={initialCat} products={products} initialCat={initialCat} onOrder={orderIfAvailable} onOpen={setOpenProduct} hasMore={productsHasMore} onLoadMore={loadMoreProducts} />}
+      {!openProduct && tab === 'cats' && <Categories key={initialCat} products={products} initialCat={initialCat} onOrder={orderIfAvailable} onOpen={setOpenProduct} />}
       {!openProduct && tab === 'services' && <Services visitorId={visitorId} name={name} settings={settings} goTab={goTab} savedPhone={phone} />}
       {!openProduct && tab === 'fix' && <Fix settings={settings} visitorId={visitorId} name={name} savedPhone={phone} />}
       {!openProduct && tab === 'acc' && <Accessory visitorId={visitorId} name={name} savedPhone={phone} onBack={() => goTab('services')} />}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { optimizedImage, fmtPrice } from '../defaults';
+import { thumbImage, fmtPrice } from '../defaults';
 import { Icon } from '../icons';
 import { isSold } from '../productState';
 import { useLazyBg } from '../progressive';
@@ -7,7 +7,7 @@ import { useLazyBg } from '../progressive';
 export const CAT_ICONS = { 'موبايلات جديدة': 'phoneNew', 'موبايلات مستعملة': 'recycle', 'إكسسوارات': 'shield', 'صيانة': 'fix' };
 
 export function ProductCard({ p, onOrder, onOpen }) {
-  const img = optimizedImage(p.image);
+  const img = thumbImage(p.image);
   const lazy = useLazyBg(img);
   const sold = isSold(p);
   // الحالة (جديد / مستعمل) بقت في سطر الوصف تحت الاسم — مش على الصورة عشان ما تغطّيهاش
@@ -33,7 +33,7 @@ export function ProductCard({ p, onOrder, onOpen }) {
 }
 
 export function ProductRow({ p, onOrder, onOpen }) {
-  const img = optimizedImage(p.image);
+  const img = thumbImage(p.image);
   const lazy = useLazyBg(img);
   const sold = isSold(p);
   return (

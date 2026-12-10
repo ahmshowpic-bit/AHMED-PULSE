@@ -93,6 +93,24 @@ export function optimizedImage(url) {
   return url;
 }
 
+// مصغّرة القوايم: ٤٠٠ بكسل — كفاية للكارت والصف وبتوفّر باندويث كبير
+export function thumbImage(url) {
+  if (!url) return '';
+  if (url.includes('res.cloudinary.com') && url.includes('/upload/')) {
+    return url.replace('/upload/', '/upload/f_auto,q_auto,w_400/');
+  }
+  return url;
+}
+
+// صورة صفحة المنتج: ١٠٠٠ بكسل — بتتحمّل بس لما العميل يفتح المنتج
+export function fullImage(url) {
+  if (!url) return '';
+  if (url.includes('res.cloudinary.com') && url.includes('/upload/')) {
+    return url.replace('/upload/', '/upload/f_auto,q_auto,w_1000/');
+  }
+  return url;
+}
+
 // صورة بانر (شريحة عرض): نفس فكرة optimizedImage لكن بعرض أكبر
 export function bannerImage(url) {
   if (!url) return '';

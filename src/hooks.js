@@ -172,7 +172,7 @@ export function useNodeReady(path, fallback) {
         const v = snap.exists() ? snap.val() : fallback;
         if (alive) { setValue(v); setReady(true); }
         idbSet(cacheKey, v);
-      } catch (e) { if (alive) setReady(true); }
+      } catch (e) { console.warn('[node]', path, (e && e.message) || e); if (alive) setReady(true); }
     })();
     return () => { alive = false; };
   }, [path]);
@@ -220,11 +220,12 @@ export function useLiveNode(path, fallback) {
 
 // قراءة بتوفير في التحميل: بيسمع رقم نسخة الجدول من settings/versions (نود صغير جدًا متقروش أصلًا)
 // ومبيسحبش الجدول كله غير لما النسخة تتغير — التبويبات الكبيرة بقت صفر تحميل لو مفيش جديد
-export function useSyncedNode(path, version, fallback, nonce, limit) {
+export function useSyncedNode(path, version, fallback, nonce, limit, enabled = true) {
   const cacheKey = `cache:${path}`;
   const verKey = `ver:${path}`;
   const [value, setValue] = useState(fallback);
   useEffect(() => {
+    if (!enabled) return undefined;
     let alive = true;
     let off = null;
     (async () => {
@@ -247,8 +248,8 @@ export function useSyncedNode(path, version, fallback, nonce, limit) {
       if (alive) setValue(v);
       idbSet(cacheKey, v);
       idbSet(verKey, version ?? null);
-    })().catch(() => {});
+    })().catch((e) => { console.warn('[sync]', path, (e && e.message) || e); });
     return () => { alive = false; if (off) off(); };
-  }, [path, version, nonce, limit]);
+  }, [path, version, nonce, limit, enabled]);
   return value;
 }
