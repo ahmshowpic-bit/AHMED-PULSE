@@ -4,14 +4,14 @@
  "notes": "أرقام الدفع في آخر خدماتي (نسخ + حوّل بكود الشبكة بالرقم بس)، شريط تحميل بيتحرك بسلاسة من البايتات الحقيقية وحالة «بيتثبت»، ورجوع الطلب زي الأول من غير شات.",
  "apk": "almotakhasess-store.apk",
  "force": true,
- "sha256": "0fd32003d661596f0f488a4571d05a57bf6f298b54f629ff96e78d1a440657b6",
+ "sha256": "ddcebb104b4f7309b59dc56df7e9b46257bf62cb4c828f88225e1a4062641453",
  "patches": [
   {
    "from": 70,
    "to": 71,
    "file": "patch-70-71.patch",
-   "sha256": "9fd2741c00d74e4bb9bdaad4d03d4c2aaa8b4418ec502da76d952c816090e03a",
-   "size": 383244
+   "sha256": "f9dbef1dad8c4469d0ede38ce675b97738b9a8134b9d5eb771748c78d1b222ac",
+   "size": 383239
   },
   {
    "from": 69,
