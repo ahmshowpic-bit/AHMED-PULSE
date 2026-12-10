@@ -392,7 +392,7 @@ function VideoStage({ video, playing, box }) {
   const [url, setUrl] = useState('');
   const v = video || {};
   const transparent = !!v.transparent && !!v.fallbackSrc;
-  const pick = transparent && !webmAlphaOk() ? v.fallbackSrc : v.src;
+  const pick = transparent && !webmAlphaOk() ? v.fallbackSrc : (v.playSrc || v.src);
 
   useEffect(() => {
     let alive = true;
@@ -416,6 +416,7 @@ function VideoStage({ video, playing, box }) {
         ref={ref}
         className="ar-video"
         src={url || undefined}
+        poster={v.poster || undefined}
         muted={v.muted !== false}
         loop={v.loop !== false}
         playsInline
