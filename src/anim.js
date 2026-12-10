@@ -98,9 +98,9 @@ export function useLiveAnimations() {
       v.src || v.playSrc || '', JSON.stringify(a.overlay || {}), a.status || ''].join('|');
   };
 
-  const show = (ad) => {
+  const show = (ad, force = false) => {
     const cur = stateRef.current.list[0] || null;
-    if (sigOf(ad) === sigOf(cur)) return;
+    if (!force && sigOf(ad) === sigOf(cur)) return;
     setState((s) => ({ list: ad ? [ad] : [], prev: cur, fading: !!cur, progress: s.progress }));
     clearTimeout(fadeRef.current);
     fadeRef.current = setTimeout(() => setState((s) => (s.prev ? { ...s, prev: null, fading: false } : s)), FADE_MS);
@@ -126,7 +126,7 @@ export function useLiveAnimations() {
       else show(BUNDLED_AD); // مفيش حاجة متحفظة: الإعلان المدمج في التطبيق يظهر لحد ما الجديد يكمل
       const ok = await ensureVideo(url, (f) => setState((s) => ({ ...s, progress: f })));
       if (ok) {
-        show(first);
+        show(first, true); // الملف بقى على الجهاز: لازم الرسم يتحدث فورًا
         metaSet('lastGood2', first).catch(() => {});
         reportCached(first, first.video && first.video.bytes);
       }

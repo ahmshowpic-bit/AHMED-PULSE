@@ -202,6 +202,8 @@ export async function ensureVideo(src, onProgress) {
   await clearChunks(src);
   readySet.add(src);
   if (onProgress) onProgress(1, total, total);
+  // بلّغ الكروت إن الفيديو بقى متحفظ: تعيد قراءة الرابط المحلي من غير إعادة تشغيل
+  try { window.dispatchEvent(new CustomEvent('advideo-ready', { detail: { src } })); } catch (e) { /* مش مشكلة */ }
   return true;
 }
 
