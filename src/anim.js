@@ -7,7 +7,7 @@ import { db, ref, set, onValue, query, orderByChild, equalTo } from './firebase'
 import { setVideoResolver, setPosterResolver } from './anim-renderer';
 import { BUNDLED_AD } from './bundled-anime';
 import {
-  idbGet, idbSet, idbClear, loadReady, videoReady, ensureVideo, cachedVideoUrl, metaGet, metaSet, videoId, posterOf,
+  idbGet, idbSet, idbClear, loadReady, videoReady, ensureVideo, cachedVideoUrl, metaGet, metaSet, videoId, posterOf, ensurePoster,
 } from './anim-cache';
 
 const CACHE_KEY = 'ad:v2'; // v2: النسخ القديمة من مستند الإعلان تتشال
@@ -132,6 +132,7 @@ export function useLiveAnimations() {
       if (!first) { show(null); return; }
       const url = adVideoUrl(first);
       if (isLocal(url) || videoReady(url)) {
+        if (!isLocal(url)) ensurePoster(url).catch(() => {}); // بوستر للفيديو المتحفظ أصلًا
         show(first);
         metaSet('lastGood2', first).catch(() => {});
         return;

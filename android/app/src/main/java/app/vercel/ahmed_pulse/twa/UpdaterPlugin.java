@@ -68,8 +68,16 @@ public class UpdaterPlugin extends Plugin {
             long id = prefs().getLong("dl_id", -1);
             if (id >= 0) dm().remove(id);
         } catch (Exception e) { /* تجاهل */ }
-        prefs().edit().remove("dl_id").remove("dl_code").remove("dl_min").remove("dl_sha").apply();
+        try { getContext().stopService(new Intent(getContext(), UpdateDownloadService.class)); } catch (Exception e) { /* تجاهل */ }
+        prefs().edit().remove("dl_id").remove("dl_code").remove("dl_min").remove("dl_sha")
+                .remove("dl_mode").remove("dl_state").remove("dl_pct").remove("dl_got").remove("dl_tot").remove("dl_err").apply();
         try { File f = apkFile(); if (f.exists()) f.delete(); } catch (Exception e) { /* تجاهل */ }
+        File d = apkFile().getParentFile();
+        if (d != null) {
+            for (int i = 0; i < 4; i++) {
+                try { File pf = new File(d, "update.apk.p" + i); if (pf.exists()) pf.delete(); } catch (Exception e) { /* تجاهل */ }
+            }
+        }
     }
 
     @PluginMethod
@@ -133,6 +141,24 @@ public class UpdaterPlugin extends Plugin {
         final long minCode = call.getLong("minVersionCode", 0L);
         final String wantSha = call.getString("sha256", "");
         try {
+            // الطريقة الأساسية: خدمة تنزيل بأربع أجزاء (بتكمل في الخلفية ومن غير ما تضيع الأجزاء)
+            boolean svc = false;
+            try {
+                Intent si = new Intent(getContext(), UpdateDownloadService.class);
+                si.putExtra(UpdateDownloadService.EXTRA_URL, url);
+                si.putExtra(UpdateDownloadService.EXTRA_SHA, wantSha == null ? "" : wantSha);
+                si.putExtra(UpdateDownloadService.EXTRA_CODE, minCode);
+                if (Build.VERSION.SDK_INT >= 26) getContext().startForegroundService(si);
+                else getContext().startService(si);
+                svc = true;
+            } catch (Exception e) { svc = false; }
+            if (svc) {
+                prefs().edit().putString("dl_mode", "svc").putLong("dl_code", minCode).putLong("dl_min", minCode)
+                        .putString("dl_sha", wantSha == null ? "" : wantSha).putString("dl_state", "running").apply();
+                JSObject r0 = new JSObject(); r0.put("started", true); r0.put("code", minCode); r0.put("mode", "svc");
+                call.resolve(r0);
+                return;
+            }
             clearDownload();
             File out = apkFile();
             DownloadManager.Request rq = new DownloadManager.Request(Uri.parse(url));
@@ -147,7 +173,7 @@ public class UpdaterPlugin extends Plugin {
             rq.setRequiresDeviceIdle(false);
             rq.setDestinationUri(Uri.fromFile(out));
             long id = dm().enqueue(rq);
-            prefs().edit().putLong("dl_id", id).putLong("dl_code", minCode).putLong("dl_min", minCode).putString("dl_sha", wantSha == null ? "" : wantSha).apply();
+            prefs().edit().putLong("dl_id", id).putLong("dl_code", minCode).putLong("dl_min", minCode).putString("dl_sha", wantSha == null ? "" : wantSha).putString("dl_mode", "dm").apply();
             JSObject r = new JSObject(); r.put("started", true); r.put("code", minCode);
             call.resolve(r);
         } catch (Exception e) { call.reject("net: " + e.getMessage()); }
@@ -160,6 +186,27 @@ public class UpdaterPlugin extends Plugin {
         SharedPreferences sp = prefs();
         long id = sp.getLong("dl_id", -1);
         r.put("code", sp.getLong("dl_code", 0));
+        // وضع الخدمة: الحالة متسجلة في الـprefs من الخدمة نفسها
+        if ("svc".equals(sp.getString("dl_mode", ""))) {
+            String st = sp.getString("dl_state", "none");
+            int pct = sp.getInt("dl_pct", -1);
+            String er = sp.getString("dl_err", "");
+            if ("ready".equals(st)) {
+                String err = verify(sp.getLong("dl_min", 0), sp.getString("dl_sha", ""), sp.getLong("dl_tot", 0));
+                if (err != null) { clearDownload(); r.put("state", "error"); r.put("error", err); call.resolve(r); return; }
+                r.put("state", "ready"); r.put("pct", 100); call.resolve(r); return;
+            }
+            if ("error".equals(st)) {
+                r.put("state", "error"); r.put("error", er == null || er.length() == 0 ? "net" : er);
+                r.put("pct", pct); call.resolve(r); return;
+            }
+            if ("none".equals(st) || st == null) { r.put("state", "none"); call.resolve(r); return; }
+            r.put("state", "paused".equals(st) ? "paused" : "running");
+            r.put("pct", pct);
+            if ("paused".equals(st)) r.put("reason", "retry");
+            call.resolve(r);
+            return;
+        }
         if (id < 0) { r.put("state", "none"); call.resolve(r); return; }
         Cursor c = null;
         try {

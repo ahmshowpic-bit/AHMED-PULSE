@@ -42,8 +42,11 @@ function readCache() {
 }
 
 function writeCache(list) {
-  if (!Array.isArray(list) || !list.length) return; // عمرنا ما بنحفظ نسخة فاضية
-  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ v: 1, at: Date.now(), list })); } catch (e) { /* المساحة مليانة */ }
+  try {
+    // قايمة فاضية = العروض اتشالت من اللوحة: بنمسح الكاش نفسه، مش بنسيب النسخة القديمة.
+    if (!Array.isArray(list) || !list.length) { localStorage.removeItem(CACHE_KEY); return; }
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ v: 1, at: Date.now(), list }));
+  } catch (e) { /* المساحة مليانة */ }
 }
 
 const imageUrls = (list) => (list || []).filter((o) => o.type === 'image' && o.image).map((o) => o.image);

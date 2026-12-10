@@ -314,6 +314,21 @@ async function makePoster(blob, id) {
   } catch (e) { return ''; }
 }
 
+// الفيديو ممكن يكون متحفظ من إصدار قديم من غير بوستر: نعمله مرة واحدة من الملف المحلي
+export async function ensurePoster(src) {
+  try {
+    if (!src || !/^https?:/i.test(src)) return '';
+    const have = await posterOf(src);
+    if (have) return have;
+    await loadReady();
+    const id = videoId(src);
+    if (!readySet.has(id)) return '';
+    const meta = await metaOf(src);
+    if (!meta || !meta.blob) return '';
+    return await makePoster(meta.blob, id);
+  } catch (e) { return ''; }
+}
+
 export async function posterOf(src) {
   if (!src) return '';
   try {

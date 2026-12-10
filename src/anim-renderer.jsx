@@ -500,28 +500,14 @@ function VideoStage({ video, playing, box, controls = false, onState = null, cro
           transformOrigin: '50% 50%',
           overflow: 'hidden',
           // مفيش بوستر لسه: لون الهوية بدل الأسود
-          backgroundColor: (poster || v.poster) ? undefined : BRAND,
+          backgroundColor: BRAND,
+          backgroundImage: poster ? `url(${poster})` : undefined,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
         }}
       >
-        {(poster || v.poster) ? (
-          <img
-            className="ar-vposter"
-            src={poster || v.poster}
-            alt=""
-            style={{
-              position: 'absolute',
-              inset: 0,
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              objectPosition: `${px * 100}% ${py * 100}%`,
-              transform: pz > 1 ? `scale(${pz})` : undefined,
-              transformOrigin: `${px * 100}% ${py * 100}%`,
-              pointerEvents: 'none',
-              zIndex: 0,
-            }}
-          />
-        ) : null}
+        {url ? (
         <video
           ref={ref}
           className="ar-video"
@@ -554,6 +540,7 @@ function VideoStage({ video, playing, box, controls = false, onState = null, cro
           disablePictureInPicture
           disableRemotePlayback
         />
+        ) : null}
       </div>
       {failed ? <div className="ar-vfail">الفيديو مش بيتحمّل (كود {failed})</div> : null}
     </div>
