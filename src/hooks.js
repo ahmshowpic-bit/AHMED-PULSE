@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { db, ref, onValue, get, set, update, authReady } from './firebase';
+import { db, ref, onValue, get, set, update, authReady, query, orderByKey, limitToLast } from './firebase';
 import { cleanName } from './sanitize';
 import { getDeviceModel } from './deviceInfo';
 
