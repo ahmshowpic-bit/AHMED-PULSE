@@ -30,7 +30,16 @@ export async function checkForUpdate() {
     const j = JSON.parse(r.body);
     const code = Number(j.versionCode);
     if (!Number.isFinite(code) || code <= Number(info.versionCode)) return null;
+    // باتش فرقي للنسخة المثبتة عند المستخدم (لو موجود): بننزّل الفرق بس
+    const patches = Array.isArray(j.patches) ? j.patches : [];
+    const mine = Number(info.versionCode);
+    const pat = patches.find((x) => x && Number(x.from) === mine && x.file && /^[0-9a-fA-F]{64}$/.test(String(x.sha256 || '')));
     return {
+      patch: pat ? {
+        file: String(pat.file).replace(/[^A-Za-z0-9._-]/g, ''),
+        sha256: String(pat.sha256).toLowerCase(),
+        size: Number(pat.size) || 0,
+      } : null,
       versionCode: code,
       versionName: String(j.versionName || ''),
       notes: String(j.notes || ''),
@@ -44,5 +53,11 @@ export async function checkForUpdate() {
 }
 
 export const downloadStatus = () => P().status();
-export const downloadApk = (u) => P().download({ url: UPDATE_BASE + u.apk + '?t=' + Date.now(), minVersionCode: u.versionCode, sha256: u.sha256 || '' });
+export const downloadApk = (u) => P().download({
+  url: UPDATE_BASE + u.apk + '?t=' + Date.now(),
+  minVersionCode: u.versionCode,
+  sha256: u.sha256 || '',
+  patchUrl: u.patch ? UPDATE_BASE + u.patch.file + '?t=' + Date.now() : '',
+  patchSha: u.patch ? u.patch.sha256 : '',
+});
 export const canInstallNow = async () => { try { return !!(await getInfo()).canInstall; } catch (e) { return false; } };

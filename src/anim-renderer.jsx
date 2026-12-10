@@ -384,6 +384,9 @@ function VideoStage({ video, playing, box, controls = false, onState = null, cro
   const [dim, setDim] = useState({ w: 0, h: 0 });
   const [url, setUrl] = useState('');
   const [poster, setPoster] = useState('');
+  // البوستر بيفضل فوق الفيديو لحد ما الفيديو يعدّي أول جزء من الثانية:
+  // بعض الإعلانات أول فريم فيها أسود (فيد يبدأ من الأسود) فالبوستر بيغطي اللحظة دي.
+  const [posterUp, setPosterUp] = useState(true);
   const [failed, setFailed] = useState(0); // كود خطأ الوسائط: الملف مش بيتحمّل من الرابط
   const v = video || {};
   const px = clamp01(Number(crop && crop.x));
@@ -418,13 +421,17 @@ function VideoStage({ video, playing, box, controls = false, onState = null, cro
     return () => window.removeEventListener('advideo-ready', onReady);
   }, [pick]);
 
-  // البوستر المحلي الأول، وبعده بوستر المستند من النت لو موجود
+  // بوستر المستند من السيرفر (video.poster) بيظهر فورًا على أي جهاز جديد؛
+  // والبוסטר المحلي (أول فريم من الملف المحفوظ) بيحل محله لما يكون موجود لأنه أدق.
+  const remotePoster = (v && typeof v.poster === 'string' && /^https?:/i.test(v.poster)) ? v.poster : '';
   useEffect(() => {
     let alive = true;
-    if (!pick) { setPoster(''); return undefined; }
+    setPoster(remotePoster);
+    setPosterUp(true);
+    if (!pick) return () => { alive = false; };
     Promise.resolve(posterResolver(pick)).then((p) => { if (alive && p) setPoster(p); }).catch(() => {});
     return () => { alive = false; };
-  }, [pick, rev]);
+  }, [pick, rev, remotePoster]);
 
   useEffect(() => {
     let alive = true;
@@ -531,6 +538,7 @@ function VideoStage({ video, playing, box, controls = false, onState = null, cro
             if (onState) onState({ error: code, blocked: false, playing: false });
           }}
           onPlaying={() => onState && onState({ playing: true, blocked: false })}
+          onTimeUpdate={(e) => { if (posterUp && e.currentTarget.currentTime >= 0.3) setPosterUp(false); }}
           onPause={() => onState && onState({ playing: false })}
           muted={v.muted !== false}
           loop={v.loop !== false}
@@ -540,6 +548,23 @@ function VideoStage({ video, playing, box, controls = false, onState = null, cro
           disablePictureInPicture
           disableRemotePlayback
         />
+        ) : null}
+        {poster ? (
+          <div
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              zIndex: 2,
+              backgroundImage: `url(${poster})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              backgroundRepeat: 'no-repeat',
+              opacity: posterUp ? 1 : 0,
+              transition: 'opacity 220ms linear',
+              pointerEvents: 'none',
+            }}
+          />
         ) : null}
       </div>
       {failed ? <div className="ar-vfail">الفيديو مش بيتحمّل (كود {failed})</div> : null}

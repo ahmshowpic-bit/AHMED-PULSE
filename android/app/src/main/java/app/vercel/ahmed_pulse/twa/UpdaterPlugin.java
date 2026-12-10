@@ -13,6 +13,13 @@ import android.os.Build;
 import android.provider.Settings;
 
 import androidx.core.content.FileProvider;
+import androidx.work.BackoffPolicy;
+import androidx.work.Constraints;
+import androidx.work.Data;
+import androidx.work.ExistingWorkPolicy;
+import androidx.work.NetworkType;
+import androidx.work.OneTimeWorkRequest;
+import androidx.work.WorkManager;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -28,6 +35,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.concurrent.TimeUnit;
 
 // تحديث التطبيق من GitHub: فحص ملف الإصدار، تنزيل الـ APK، وفتح شاشة التثبيت بتاعة أندرويد.
 // مفيش سيرفر: الملفين على GitHub. أندرويد نفسه بيرفض أي APK مش موقّع بنفس المفتاح.
@@ -69,6 +77,7 @@ public class UpdaterPlugin extends Plugin {
             if (id >= 0) dm().remove(id);
         } catch (Exception e) { /* تجاهل */ }
         try { getContext().stopService(new Intent(getContext(), UpdateDownloadService.class)); } catch (Exception e) { /* تجاهل */ }
+        try { WorkManager.getInstance(getContext()).cancelUniqueWork("app-patch"); } catch (Exception e) { /* تجاهل */ }
         prefs().edit().remove("dl_id").remove("dl_code").remove("dl_min").remove("dl_sha")
                 .remove("dl_mode").remove("dl_state").remove("dl_pct").remove("dl_got").remove("dl_tot").remove("dl_err").apply();
         try { File f = apkFile(); if (f.exists()) f.delete(); } catch (Exception e) { /* تجاهل */ }
@@ -140,7 +149,36 @@ public class UpdaterPlugin extends Plugin {
         final String url = call.getString("url", "");
         final long minCode = call.getLong("minVersionCode", 0L);
         final String wantSha = call.getString("sha256", "");
+        final String patchUrl = call.getString("patchUrl", "");
+        final String patchSha = call.getString("patchSha", "");
         try {
+            // 1) التحديث الفرقي: ننزّل الفرق بس ونطبّقه على الـAPK المثبّت.
+            //    لو أي خطوة فشلت، الشغل نفسه بيرجع للـAPK الكامل من غير تدخّل.
+            if (patchUrl != null && patchUrl.length() > 0) {
+                try {
+                    Constraints cons = new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build();
+                    Data data = new Data.Builder()
+                            .putString(PatchWorker.K_URL, patchUrl)
+                            .putString(PatchWorker.K_SHA, patchSha == null ? "" : patchSha)
+                            .putString(PatchWorker.K_APK_SHA, wantSha == null ? "" : wantSha)
+                            .putLong(PatchWorker.K_CODE, minCode)
+                            .putString(PatchWorker.K_FULL_URL, url)
+                            .build();
+                    OneTimeWorkRequest req = new OneTimeWorkRequest.Builder(PatchWorker.class)
+                            .setConstraints(cons)
+                            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+                            .setInputData(data)
+                            .build();
+                    WorkManager.getInstance(getContext()).enqueueUniqueWork("app-patch", ExistingWorkPolicy.REPLACE, req);
+                    prefs().edit().putString("dl_mode", "patch").putString("dl_state", "running").putInt("dl_pct", 0)
+                            .putLong("dl_code", minCode).putLong("dl_min", minCode)
+                            .putString("dl_sha", wantSha == null ? "" : wantSha).apply();
+                    JSObject r1 = new JSObject();
+                    r1.put("started", true); r1.put("code", minCode); r1.put("mode", "patch");
+                    call.resolve(r1);
+                    return;
+                } catch (Throwable t) { /* مفيش WorkManager؟ نكمل بالكامل */ }
+            }
             // الطريقة الأساسية: خدمة تنزيل بأربع أجزاء (بتكمل في الخلفية ومن غير ما تضيع الأجزاء)
             boolean svc = false;
             try {
@@ -187,7 +225,8 @@ public class UpdaterPlugin extends Plugin {
         long id = sp.getLong("dl_id", -1);
         r.put("code", sp.getLong("dl_code", 0));
         // وضع الخدمة: الحالة متسجلة في الـprefs من الخدمة نفسها
-        if ("svc".equals(sp.getString("dl_mode", ""))) {
+        String mode = sp.getString("dl_mode", "");
+        if ("svc".equals(mode) || "patch".equals(mode)) {
             String st = sp.getString("dl_state", "none");
             int pct = sp.getInt("dl_pct", -1);
             String er = sp.getString("dl_err", "");
@@ -259,6 +298,7 @@ public class UpdaterPlugin extends Plugin {
             long code2 = Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode;
             if (!getContext().getPackageName().equals(pi.packageName)) return "wrong-package";
             if (code2 < minCode || code2 <= installedCode()) return "stale:" + code2;
+            if (!PatchWorker.sameSigner(getContext(), out.getAbsolutePath())) return "signer";
             return null;
         } catch (Exception e) { return "bad-apk"; }
     }

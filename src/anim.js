@@ -139,7 +139,10 @@ export function useLiveAnimations() {
       }
       const last = await metaGet('lastGood2').catch(() => null);
       if (last && usable(last) && videoReady(adVideoUrl(last))) show(withFreshLook(last, first));
-      else show(BUNDLED_AD); // مفيش حاجة متحفظة: الإعلان المدمج في التطبيق يظهر لحد ما الجديد يكمل
+      else if (first.video && typeof first.video.poster === 'string' && /^https?:/i.test(first.video.poster)) {
+        // جهاز جديد: الكارت يظهر فورًا ببوستر السيرفر (مش كارت فاضي) والفيديو يكمل تنزيل في الخلفية
+        show(first);
+      } else show(BUNDLED_AD); // مفيش بوستر على السيرفر: الإعلان المدمج يظهر لحد ما الجديد يكمل
       const ok = await ensureVideo(url, (f) => setState((s) => ({ ...s, progress: f })));
       if (ok) {
         bumpDl();
