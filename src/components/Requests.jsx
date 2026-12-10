@@ -172,7 +172,6 @@ export default function Requests({ visitorId, name, settings }) {
       ) : failed && list.length === 0 ? (
         <div className="empty">
           مقدرناش نجيب طلباتك دلوقتي
-          <br />اتأكد من النت وجرّب تاني
           <br />
           <button className="retrybtn" onClick={retry}>جرّب تاني</button>
         </div>
@@ -181,12 +180,6 @@ export default function Requests({ visitorId, name, settings }) {
           <br />اطلب منتج من الأقسام أو خدمة من خدماتي</div>
       ) : (
         <div style={{ paddingTop: 10 }}>
-          {failed ? (
-            <div className="offlinehint">
-              مفيش اتصال — دي آخر نسخة محفوظة عندك
-              <button className="retrybtn small" onClick={retry}>تحديث</button>
-            </div>
-          ) : null}
           {paged.items.map((r) => {
             const fresh = isNewReply(r);
             const open = openId === r.id;

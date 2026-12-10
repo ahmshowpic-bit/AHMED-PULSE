@@ -25,7 +25,6 @@ import { bannerImage } from './defaults';
 import { visibleProducts, isSold } from './productState';
 import { useNotifications } from './notifs';
 import Notifications from './components/Notifications';
-import OfflineBar from './components/OfflineBar';
 
 export default function App() {
   const { visitorId, name, phone, saveName, savePhone } = useVisitor();
@@ -182,7 +181,6 @@ export default function App() {
 
   return (
     <div className={`app shell${typing ? ' typing' : ''}`}>
-      <OfflineBar />
       {orderSent && (
         <div className="apptoast" role="status" aria-live="polite">
           <span className="atic"><Icon name="check" size={14} /></span>
