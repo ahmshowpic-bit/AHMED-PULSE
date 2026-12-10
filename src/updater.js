@@ -17,7 +17,6 @@ export const getInfo = () => P().info();
 export const openInstallSettings = () => P().openInstallSettings();
 export const cleanup = () => P().cleanup().catch(() => {});
 export const installApk = () => P().install();
-export const openInBrowser = (url) => P().openUrl({ url });
 export const onProgress = (fn) => P().addListener('progress', fn);
 
 // بيرجع { versionCode, versionName, notes, apk, force } لو فيه إصدار أحدث، وإلا null.
@@ -45,6 +44,5 @@ export async function checkForUpdate() {
 }
 
 export const downloadStatus = () => P().status();
-export const apkUrl = (u) => UPDATE_BASE + u.apk;
 export const downloadApk = (u) => P().download({ url: UPDATE_BASE + u.apk + '?t=' + Date.now(), minVersionCode: u.versionCode, sha256: u.sha256 || '' });
 export const canInstallNow = async () => { try { return !!(await getInfo()).canInstall; } catch (e) { return false; } };

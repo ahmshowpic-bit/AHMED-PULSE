@@ -216,18 +216,6 @@ public class UpdaterPlugin extends Plugin {
         } catch (Exception e) { return "bad-apk"; }
     }
 
-    // فتح رابط بره التطبيق (متصفح) — للتحميل اليدوي لو مدير التنزيل وقف
-    @PluginMethod
-    public void openUrl(PluginCall call) {
-        final String url = call.getString("url", "");
-        try {
-            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            getContext().startActivity(i);
-            call.resolve();
-        } catch (Exception e) { call.reject("url: " + e.getMessage()); }
-    }
-
     @PluginMethod
     public void install(PluginCall call) {
         try {

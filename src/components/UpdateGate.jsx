@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { checkForUpdate, downloadApk, downloadStatus, installApk, openInstallSettings, canInstallNow, updaterAvailable, openInBrowser, apkUrl } from '../updater';
+import { checkForUpdate, downloadApk, downloadStatus, installApk, openInstallSettings, canInstallNow, updaterAvailable } from '../updater';
 
 // شاشة التحديث الإجباري (من غير أي زرار تخطي): بتفتح فوق كل حاجة لو فيه إصدار أحدث.
 // من غير نت أو لو الفحص فشل: مفيش قفل (التطبيق يفتح عادي).
@@ -73,7 +73,7 @@ export default function UpdateGate() {
           if (!pausedFrom) pausedFrom = Date.now();
           setWaiting(true);
           setWhy(st.reason || '');
-          // واقف أكتر من دقيقة: منسيبوش واقف — نعرض إعادة المحاولة وفتح اللينك في المتصفح
+          // واقف أكتر من دقيقة: منسيبوش واقف — نعرض زرار إعادة المحاولة (التحديث جوّه التطبيق بس)
           if (Date.now() - pausedFrom > 60000) setStuck(true);
         } else {
           pausedFrom = 0; setWaiting(false); setWhy(''); setStuck(false);
@@ -122,7 +122,6 @@ export default function UpdateGate() {
     setStuck(false); setWaiting(false); setWhy(''); setErr(''); setPct(0);
     await go();
   };
-  const openBrowser = () => { try { openInBrowser(apkUrl(u)); } catch (e) { setErr('مقدرناش نفتح المتصفح.'); } };
   const WAIT_TEXT = {
     'waiting-network': 'التنزيل مستني شبكة يسمح بيها الجهاز (ممكن Data Saver شغال أو النت فصل).',
     'queued-wifi': 'الجهاز مستني شبكة Wi-Fi عشان يكمل التنزيل.',
@@ -141,17 +140,14 @@ export default function UpdateGate() {
           {u.notes && <div className="ug-notes">{u.notes}</div>}
           {phase === 'ready' && <p>لازم تحدّث التطبيق عشان تكمل. بياخد دقيقة.</p>}
           {phase === 'perm' && <p>أندرويد محتاج تسمح للتطبيق بالتثبيت مرة واحدة. دوس الزرار، وفعّل «السماح من هذا المصدر»، وارجع للتطبيق.</p>}
-          {phase === 'down' && (<><p>{waiting ? (stuck ? 'التنزيل واقف. جرّب إعادة المحاولة، أو نزّل التحديث من المتصفح.' : (WAIT_TEXT[why] || 'في انتظار الإنترنت… التنزيل هيكمل لوحده.')) : 'جاري تنزيل التحديث… ' + (pct > 0 ? pct + '%' : '')}</p><div className="ug-bar"><i style={{ width: Math.max(4, pct) + '%' }} /></div></>)}
+          {phase === 'down' && (<><p>{waiting ? (stuck ? 'التنزيل واقف. دوس إعادة المحاولة.' : (WAIT_TEXT[why] || 'في انتظار الإنترنت… التنزيل هيكمل لوحده.')) : 'جاري تنزيل التحديث… ' + (pct > 0 ? pct + '%' : '')}</p><div className="ug-bar"><i style={{ width: Math.max(4, pct) + '%' }} /></div></>)}
           {phase === 'installing' && <p>دوس «تثبيت» في الشاشة اللي ظهرت. لو اتقفلت، دوس الزرار تحت.</p>}
           {phase === 'error' && <p className="ug-err">{err}</p>}
         </div>
       </div>
       <div className="ug-foot">
         {phase === 'down' && stuck ? (
-          <div style={{ display: 'flex', gap: 8, flexDirection: 'column' }}>
-            <button className="wl-btn" onClick={retry}>إعادة المحاولة</button>
-            <button className="wl-btn" style={{ background: '#0F1419', color: '#fff' }} onClick={openBrowser}>افتح اللينك في المتصفح</button>
-          </div>
+          <button className="wl-btn" onClick={retry}>إعادة المحاولة</button>
         ) : (
           <button className="wl-btn" disabled={phase === 'down'} onClick={onBtn}>{label}</button>
         )}
