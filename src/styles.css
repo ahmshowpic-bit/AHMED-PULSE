@@ -457,7 +457,11 @@ textarea.finput { resize: none; }
 .app { padding-bottom: 0; }
 
 /* شريحة عرض بصورة: نفس مقاس البانر 1080×660 */
-.slide.img { background-color: #EDEBE7; background-size: cover; background-position: center; background-repeat: no-repeat; padding: 0; cursor: pointer; aspect-ratio: 1080 / 660; min-height: 0; }
+.slide.img { background-color: #EDEBE7; background-size: cover; background-position: center; background-repeat: no-repeat; padding: 0; cursor: pointer; aspect-ratio: 16 / 9; min-height: 0; }
+/* سلايد إعلان الفيديو: نفس مقاس سلايد الصورة بالظبط، والفيديو مالي المكان من غير قص ولا شرايط */
+.slide.vid { padding: 0; aspect-ratio: 16 / 9; min-height: 0; background: #0F1419; }
+.slide.vid::after { display: none; }
+.slide.vid .ar-stage { border-radius: 0; height: 100%; }
 .slide.img::after { display: none; }
 .scap { position: absolute; inset: auto 0 0 0; background: linear-gradient(to top, rgba(8,10,12,.72), rgba(8,10,12,.32) 55%, rgba(8,10,12,0)); color: #fff; padding: 26px 18px 16px; padding: 7.4286cqw 5.1429cqw 4.5714cqw; }
 .scap span { font-weight: 700; line-height: 1.5; display: block; text-shadow: 0 1px 6px rgba(0,0,0,.35); font-size: 15px; font-size: 4.2857cqw; }

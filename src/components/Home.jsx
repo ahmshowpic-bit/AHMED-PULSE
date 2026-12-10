@@ -31,14 +31,17 @@ export default function Home({ settings, products, offers, offersPending = false
   };
   const latest = useMemo(() => products.slice(0, 4), [products]);
   // كل العروض اللي الأدمن علّمها "هيرو" بتظهر كشرائح بتتسحب. لو مفيش، أحدث عرض. لو مفيش عروض خالص، البطاقة الافتراضية من الإعدادات.
+  // إعلان الفيديو بيقعد سلايد جوه نفس كاروسيل العروض (مكان صور العروض) مش كارت لوحده
+  const videoAd = animCard && animCard.video && animCard.video.src ? animCard : null;
   const slides = useMemo(() => {
     const carousel = offers; // مفيش خلفية كاملة خلاص — كل العروض شرائح
     const heroes = carousel.filter((o) => o.hero);
     const list = heroes.length ? heroes : carousel.slice(0, 1);
+    const videoSlide = videoAd ? [{ id: `vid-${videoAd.id || 'ad'}`, type: 'video' }] : [];
     if (list.length === 0) {
-      return [{ id: 'default', badge: settings.heroBadge, title: settings.heroTitle, text: settings.heroText, btn: 'اطلب صيانة', dest: 'tab:fix' }];
+      return [...videoSlide, { id: 'default', badge: settings.heroBadge, title: settings.heroTitle, text: settings.heroText, btn: 'اطلب صيانة', dest: 'tab:fix' }];
     }
-    return list.map((o) => ({
+    return [...videoSlide, ...list.map((o) => ({
       id: o.id,
       type: o.type === 'image' ? 'image' : 'text',
       image: o.image || '',
@@ -48,8 +51,8 @@ export default function Home({ settings, products, offers, offersPending = false
       text: o.text,
       btn: o.btnLabel || 'شوف العرض',
       dest: o.dest || '',
-    }));
-  }, [offers, settings]);
+    }))];
+  }, [offers, settings, videoAd]);
 
   const [idx, setIdx] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -145,7 +148,11 @@ export default function Home({ settings, products, offers, offersPending = false
         onTouchStart={hold} onTouchMove={hold} onPointerDown={hold}
         onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
         {slides.map((sl, i) => (
-          sl.type === 'image' && sl.image ? (
+          sl.type === 'video' ? (
+            <div key={sl.id} className="slide vid">
+              <AnimSwap anim={videoAd} prev={null} fading={false} onCycle={animCycle} />
+            </div>
+          ) : sl.type === 'image' && sl.image ? (
             <SlideImg key={sl.id} src={bannerImage(sl.image)} onClick={() => (sl.dest ? openDest(sl.dest) : goTab('cats'))}>
               {sl.caption ? <div className="scap"><span>{sl.caption}</span></div> : null}
             </SlideImg>
@@ -166,7 +173,7 @@ export default function Home({ settings, products, offers, offersPending = false
         </div>
       )}
 
-      {animCard ? (
+      {animCard && !videoAd ? (
         <div className="animhero">
           <AnimSwap anim={animCard} prev={animCardPrev} fading={animFading} onCycle={animCycle} heightPx={Number(animCard.bannerH) || 220} />
         </div>

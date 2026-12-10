@@ -555,7 +555,9 @@ export default function AnimeCard({ anim, playing = true, className = '', height
     setCi(0);
   }, [anim && anim.id, clips.length]);
 
-  const aspect = anim && (anim.aspect === 'auto' || ASPECTS.includes(anim.aspect)) ? anim.aspect : '3:2';
+  // إعلان الفيديو بيمشي بنسبة 16:9 بعرض الكارت (مش بارتفاع ثابت) والفريم كله بيبان
+  const isVideoAd = animeAsset(anim) === 'video';
+  const aspect = isVideoAd ? '16:9' : (anim && (anim.aspect === 'auto' || ASPECTS.includes(anim.aspect)) ? anim.aspect : '3:2');
   const AR = { '1:1': 1, '4:5': 4 / 5, '9:16': 9 / 16, '3:2': 3 / 2, '16:9': 16 / 9 };
   // auto = نسبة الفيديو نفسه (أفقي ولا رأسي) بدل نسبة ثابتة للبوكس
   const ar = (aspect === 'auto' && vidAR > 0) ? vidAR : (AR[aspect] || 3 / 2);
@@ -630,8 +632,8 @@ export default function AnimeCard({ anim, playing = true, className = '', height
     <div
       ref={ref}
       dir="rtl"
-      className={`ar-stage ${heightPx ? 'ar-hfix' : `ar-${aspect.replace(':', 'x')}`} ${active ? '' : 'ar-paused'} ${className}`.trim()}
-      style={heightPx ? { ...bgStyle, height: `${Math.round(heightPx)}px` } : bgStyle}
+      className={`ar-stage ${heightPx && !isVideoAd ? 'ar-hfix' : `ar-${aspect.replace(':', 'x')}`} ${active ? '' : 'ar-paused'} ${className}`.trim()}
+      style={heightPx && !isVideoAd ? { ...bgStyle, height: `${Math.round(heightPx)}px` } : bgStyle}
     >
       <div className="ar-frame" style={frameStyle}>
         {animeAsset(anim) === 'video' ? (
