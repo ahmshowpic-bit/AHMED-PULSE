@@ -20,7 +20,24 @@ const base = {
   source: { author: 'المتخصص', license: 'ملك المتجر', url: '' },
 };
 
+// فيديو مدمج في التطبيق (mp4 حقيقي جوه الأصول) — بيشتغل من غير نت، وبيبان في المسا
+const VIDEO = {
+  ...base,
+  id: 'bundled-video-evening',
+  name: 'فيديو المتخصص (مسا)',
+  role: 'idle',
+  asset: 'video',
+  timeSlot: 'evening',
+  lottie: { src: '', bytes: 0, w: 0, h: 0, fps: 30, durationMs: 0, loop: true, speed: 1, transparent: true, assetsEmbedded: true, data: null },
+  video: { src: 'anime/default.mp4', fallbackSrc: '', bytes: 35460, w: 480, h: 480, durationMs: 3000, loop: true, muted: true, transparent: false },
+  lottieBox: { x: 6, y: 6, w: 44, h: 88, anchor: 'center' },
+  overlay: { ...base.overlay, title: 'المتخصص', subtitle: 'كل جديد في مكان واحد' },
+  placement: { surface: 'home-hero', order: 3 },
+  source: { author: 'المتخصص', license: 'ملك المتجر', url: '' },
+};
+
 export const BUNDLED_ANIMES = [
   { ...base, id: 'bundled-greeting', name: 'ترحيب المتخصص', role: 'greeting', placement: { surface: 'home-hero', order: 1 }, lottie: { ...base.lottie, loop: false }, overlay: { ...base.overlay, bubble: 'أهلًا بيك' } },
   { ...base, id: 'bundled-idle', name: 'شخصية المتخصص', role: 'idle', placement: { surface: 'home-hero', order: 2 } },
+  VIDEO,
 ];

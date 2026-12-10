@@ -19,6 +19,7 @@ import { Icon } from './icons';
 import { autoPush, syncPush, initNotificationTap } from './push';
 import AnimSwap from './components/AnimSwap';
 import { useLiveAnimations, cardAnimOf } from './anim';
+import { pickForHour } from './anim-renderer';
 import { useLiveOffers } from './offers-live';
 import { bannerImage } from './defaults';
 import { visibleProducts, isSold } from './productState';
@@ -52,16 +53,22 @@ export default function App() {
 
   // الحركات: اللي حالتها live بس. واحدة كارت في أول الرئيسية، وواحدة (اختياري) خلفية الشاشة كلها.
   const { list: liveAnims, prev: animsPrev, fading: animsFading, onCycle: animCycle } = useLiveAnimations();
-  // شخصية البانر: greeting (ترحيب مرة واحدة كل فتحة تطبيق) وبعدها idle (لفة مستمرة)
-  const pickRole = (list, role) => (list || []).find((a) => (a.role || 'idle') === role) || null;
-  const greetingAnim = useMemo(() => pickRole(liveAnims, 'greeting'), [liveAnims]);
-  const idleAnim = useMemo(() => pickRole(liveAnims, 'idle'), [liveAnims]);
+  // شخصية البانر بتحيا اليوم: الترحيب مرة واحدة كل فتحة تطبيق، وبعده لوب الوقت الحالي — كله من ساعة الجهاز
+  const [hourNow, setHourNow] = useState(() => new Date().getHours());
+  useEffect(() => {
+    const tick = () => setHourNow(new Date().getHours());
+    const t = setInterval(tick, 30000); // لو الساعة عدّت حدود الوقت والتطبيق مفتوح، الحركة بتتغير لوحدها
+    document.addEventListener('visibilitychange', tick);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', tick); };
+  }, []);
+  const greetingAnim = useMemo(() => pickForHour(liveAnims, 'greeting', hourNow), [liveAnims, hourNow]);
+  const idleAnim = useMemo(() => pickForHour(liveAnims, 'idle', hourNow), [liveAnims, hourNow]);
   const [greeted, setGreeted] = useState(() => { try { return sessionStorage.getItem('anim:greeted') === '1'; } catch (e) { return false; } });
   const greetingOn = !!greetingAnim && !greeted;
   const animCardRaw = greetingOn ? greetingAnim : (idleAnim || greetingAnim);
   // الترحيب بيتشغّل مرة واحدة: بنقفل التكرار عليه في التطبيق حتى لو الملف متكرر
   const animCard = useMemo(() => (animCardRaw && animCardRaw.role === 'greeting' ? { ...animCardRaw, lottie: { ...(animCardRaw.lottie || {}), loop: false } } : animCardRaw), [animCardRaw]);
-  const animCardPrev = useMemo(() => (greetingOn ? pickRole(animsPrev, 'greeting') : (pickRole(animsPrev, 'idle') || pickRole(animsPrev, 'greeting'))), [animsPrev, greetingOn]);
+  const animCardPrev = useMemo(() => (greetingOn ? pickForHour(animsPrev, 'greeting', hourNow) : (pickForHour(animsPrev, 'idle', hourNow) || pickForHour(animsPrev, 'greeting', hourNow))), [animsPrev, greetingOn, hourNow]);
   // آخر لفة للترحيب = خلص: نقفل الفتحة دي ونكمّل على الـidle
   const onAnimCycle = () => {
     if (greetingOn) {

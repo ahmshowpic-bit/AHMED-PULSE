@@ -4,11 +4,14 @@
 // - لو مفيش كاش ولا سيرفر (أول فتحة من غير إنترنت) بيظهر الأنمي المدمج في التطبيق.
 import { useEffect, useRef, useState } from 'react';
 import { db, ref, onValue, query, orderByChild, equalTo } from './firebase';
-import { animeTotalMs } from './anim-renderer';
+import { animeTotalMs, setVideoResolver } from './anim-renderer';
 import { BUNDLED_ANIMES } from './bundled-anime';
-import { idbGet, idbSet } from './anim-cache';
+import { idbGet, idbSet, cachedVideoUrl } from './anim-cache';
 
-const CACHE_KEY = 'anim:v3';
+const CACHE_KEY = 'anim:v4';
+
+// فيديو البانر بيتقرا من كاش الجهاز الأول (وبيتحمل ويُحفظ أول مرة)
+setVideoResolver(cachedVideoUrl);
 const FADE_MS = 460;
 
 const norm = (v) => {
