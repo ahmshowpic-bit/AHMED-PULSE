@@ -45,6 +45,23 @@ export default function App() {
 
   // سكلتون الإقلاع: بيفضل ظاهر لحد ما الداتا توصل، وبعد ٤ ثواني بالكتير بيسيب الشاشة
   // تكمل عادي (مثلاً لو النت واقف) عشان العميل ميقعدش على بلكات رمادية للأبد.
+  // منع التحديد والقائمة الطويلة في كل التطبيق، ماعدا خانات الإدخال
+  useEffect(() => {
+    const isField = (el) => {
+      const t = el && el.tagName ? String(el.tagName).toLowerCase() : '';
+      return t === 'input' || t === 'textarea' || t === 'select' || !!(el && el.isContentEditable);
+    };
+    const block = (e) => { if (!isField(e.target)) e.preventDefault(); };
+    document.addEventListener('contextmenu', block);
+    document.addEventListener('selectstart', block);
+    document.addEventListener('copy', block);
+    return () => {
+      document.removeEventListener('contextmenu', block);
+      document.removeEventListener('selectstart', block);
+      document.removeEventListener('copy', block);
+    };
+  }, []);
+
   const [bootOver, setBootOver] = useState(false);
   useEffect(() => { const t = setTimeout(() => setBootOver(true), 4000); return () => clearTimeout(t); }, []);
 
