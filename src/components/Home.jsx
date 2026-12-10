@@ -177,7 +177,7 @@ export default function Home({ settings, products, offers, offersPending = false
         </div>
       )}
 
-      {animCard && !videoAd ? (
+      {animCard && !videoAd && animCard.video && animCard.video.src ? (
         <div className="animhero">
           <AnimSwap anim={animCard} prev={animCardPrev} fading={animFading} onCycle={animCycle} heightPx={Number(animCard.bannerH) || 220} />
         </div>
