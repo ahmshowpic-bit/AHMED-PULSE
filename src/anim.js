@@ -1,16 +1,18 @@
-// الحركات اللي في التطبيق: بنقرا بس اللي حالتها live، بنفس الاستعلام اللي القواعد بتسمح بيه.
+// الأنمي اللي في التطبيق (Lottie): بنقرا بس اللي حالتها live، بنفس الاستعلام اللي القواعد بتسمح بيه.
 // البيانات صغيرة (كام حركة) والاشتراك واحد للتطبيق كله.
 // v43: النسخة الأخيرة بتتخزن على الجهاز، فتظهر على طول من غير نت، والتحديث بيتنقل
 // في آخر لفة الحركة بتدريج (cross-fade) — مفيش قفزة ولا شاشة فاضية ولا إعادة layout.
 import { useEffect, useRef, useState } from 'react';
 import { db, ref, onValue, query, orderByChild, equalTo } from './firebase';
+import { animeTotalMs } from './anim-renderer';
 
-const CACHE_KEY = 'anim:v1';
+const CACHE_KEY = 'anim:v2';
 const FADE_MS = 460;
 
 const norm = (v) => {
   const rows = Object.entries(v || {}).map(([id, a]) => ({ id, ...a }));
-  rows.sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+  // ترتيب الظهور: placement.order الأول (1 بيظهر قبل 2)، وبعدين الأحدث تعديلًا
+  rows.sort((a, b) => (Number(a.placement && a.placement.order) || 99) - (Number(b.placement && b.placement.order) || 99) || (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
   return rows;
 };
 
@@ -36,11 +38,13 @@ function writeCache(list) {
   try { localStorage.setItem(CACHE_KEY, JSON.stringify({ v: 1, at: Date.now(), list })); } catch (e) { /* المساحة مليانة */ }
 }
 
+// ملفات Lottie اللي بترجع من الشبكة (src) بنحمّلها قبل التبديل عشان مفيش إطار فاضي
 const imageUrls = (list) => {
   const out = [];
-  (list || []).forEach((a) => (a.layers || []).forEach((l) => {
-    if (l && l.type === 'image' && l.url) out.push(l.url);
-  }));
+  (list || []).forEach((a) => {
+    const lt = a && a.lottie;
+    if (lt && lt.src && !lt.data) out.push(lt.src);
+  });
   return out;
 };
 
@@ -59,7 +63,8 @@ function preload(urls) {
   })));
 }
 
-const validAnim = (a) => !!a && Array.isArray(a.layers) && a.layers.length > 0;
+// الأنمي الجديد لازم يكون معاه ملف Lottie. السجلات القديمة (طبقات) بتتجاهل — سجلاتها لسه في قاعدة البيانات
+const validAnim = (a) => !!(a && a.lottie && (a.lottie.data || a.lottie.src));
 
 export function useLiveAnimations() {
   const [state, setState] = useState(() => {
@@ -105,7 +110,7 @@ export function useLiveAnimations() {
       preload(imageUrls(rows)).then(() => {
         if (!alive || !pendingRef.current) return;
         // لو الحركة مش بتتكرر مفيش «آخر لفة» — نبدّل بعد مدة الحركة + هامش
-        const d = Math.max(1200, ...rows.map((r) => Number(r.durationMs) || 0));
+        const d = Math.max(1200, ...rows.map((r) => animeTotalMs(r) || 0));
         clearTimeout(fallbackRef.current);
         fallbackRef.current = setTimeout(() => { if (alive && pendingRef.current) swapRef.current(); }, Math.min(d + 200, 20000));
       });
