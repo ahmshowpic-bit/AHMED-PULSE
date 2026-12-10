@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ref, onValue, update } from 'firebase/database';
 import { db } from '../firebase';
+import { usePaged } from '../progressive';
 
 const SEEN_KEY = (id) => 'store_reply_seen_' + id;
 const CACHE_KEY = (vid) => 'store_req_cache_' + vid;
@@ -63,7 +64,8 @@ function summary(r) {
   return `طلبت: ${r.type || 'خدمة'}`;
 }
 
-const STATUS_LABELS = { new: 'قيد المراجعة', accepted: 'تم قبول الطلب', working: 'جاري التنفيذ', done: 'اتنفذ ✓', sold: 'اتباع', waiting: 'بانتظارك في المحل' };
+// نفس حالات اللوحة: جديد ← بيتصلح ← خلص. أي حالة تانية بتظهر باسمها الافتراضي.
+const STATUS_LABELS = { new: 'جديد', accepted: 'اتقبل', working: 'بيتصلح', done: 'خلص ✓', sold: 'اتباع', waiting: 'بانتظارك في المحل' };
 const statusLabel = (st) => STATUS_LABELS[st || 'new'] || STATUS_LABELS.new;
 
 function waDigits(raw) {
@@ -81,24 +83,40 @@ export default function Requests({ visitorId, name, settings }) {
   const [data, setData] = useState(() => (visitorId ? readCache(visitorId) : null));
   const [openId, setOpenId] = useState('');
   const [seen, setSeen] = useState({}); // الردود اللي اتفتحت في الجلسة دي
+  const [loaded, setLoaded] = useState(false);   // وصل رد من السيرفر مرة واحدة على الأقل
+  const [failed, setFailed] = useState(false);   // القراءة فشلت (نت أو قواعد)
+  const [tries, setTries] = useState(0);         // زرار «جرّب تاني» بيزوّد الرقم فيعيد الاشتراك
 
   // اشتراك حيّ على طلبات العميل: أول ما المحل يحفظ رد، الرد بيظهر في نفس اللحظة.
   // الاشتراك بيتقفل أول ما العميل يخرج من الشاشة.
   useEffect(() => {
     if (!visitorId) return undefined;
     let alive = true;
+    setFailed(false);
+    // مهلة: لو مفيش رد خالص في ٨ ثواني بنطلع للعميل إن فيه مشكلة وزرار «جرّب تاني»
+    const t = setTimeout(() => { if (alive) setFailed(true); }, 8000);
     const off = onValue(
       ref(db, `requests/${visitorId}`),
       (snap) => {
         if (!alive) return;
+        clearTimeout(t);
         const v = snap.exists() ? snap.val() : null;
         setData(v);
+        setLoaded(true);
+        setFailed(false);
         writeCache(visitorId, v);
       },
-      () => { /* لو القراءة فشلت (مفيش نت) بنسيب اللي عندنا من الكاش */ }
+      () => {
+        if (!alive) return;
+        clearTimeout(t);
+        // لو القراءة فشلت (مفيش نت) بنسيب اللي عندنا من الكاش ونعرض زرار المحاولة
+        setFailed(true);
+      }
     );
-    return () => { alive = false; try { off(); } catch (e) { /* تجاهل */ } };
-  }, [visitorId]);
+    return () => { alive = false; clearTimeout(t); try { off(); } catch (e) { /* تجاهل */ } };
+  }, [visitorId, tries]);
+
+  const retry = () => { setFailed(false); setLoaded(false); setTries((n) => n + 1); };
 
   const list = useMemo(() => {
     if (!data) return [];
@@ -106,6 +124,9 @@ export default function Requests({ visitorId, name, settings }) {
       .map(([id, v]) => ({ id, ...v }))
       .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   }, [data]);
+
+  // تحميل تدريجي: ١٠ طلبات أول مرة، والباقي بينزل لما العميل يوصل لآخر القايمة
+  const paged = usePaged(list, 10, visitorId);
 
   const seenAtOf = (r) => Math.max(Number(r.replySeenAt || 0) || 0, Number(seen[r.id] || 0) || 0, readSeen(r.id));
   const isNewReply = (r) => !!r.reply && replyAtOf(r) > seenAtOf(r);
@@ -132,12 +153,41 @@ export default function Requests({ visitorId, name, settings }) {
         <h3>طلباتي</h3>
       </div>
 
-      {list.length === 0 ? (
+      {!loaded && !data && !failed ? (
+        <div style={{ paddingTop: 10 }} aria-busy="true">
+          <div className="reqcard skelreq" aria-hidden="true">
+            <div className="skelline w60" />
+            <div className="skelline w30" />
+          </div>
+          <div className="reqcard skelreq" aria-hidden="true">
+            <div className="skelline w50" />
+            <div className="skelline w25" />
+          </div>
+          <div className="reqcard skelreq" aria-hidden="true">
+            <div className="skelline w65" />
+            <div className="skelline w35" />
+          </div>
+          <div className="loadingtxt">بنجيب طلباتك…</div>
+        </div>
+      ) : failed && list.length === 0 ? (
+        <div className="empty">
+          مقدرناش نجيب طلباتك دلوقتي
+          <br />اتأكد من النت وجرّب تاني
+          <br />
+          <button className="retrybtn" onClick={retry}>جرّب تاني</button>
+        </div>
+      ) : list.length === 0 ? (
         <div className="empty">لسه مابعتش طلبات
           <br />اطلب منتج من الأقسام أو خدمة من خدماتي</div>
       ) : (
         <div style={{ paddingTop: 10 }}>
-          {list.map((r) => {
+          {failed ? (
+            <div className="offlinehint">
+              مفيش اتصال — دي آخر نسخة محفوظة عندك
+              <button className="retrybtn small" onClick={retry}>تحديث</button>
+            </div>
+          ) : null}
+          {paged.items.map((r) => {
             const fresh = isNewReply(r);
             const open = openId === r.id;
             return (
@@ -185,6 +235,8 @@ export default function Requests({ visitorId, name, settings }) {
               </div>
             );
           })}
+          <div ref={paged.sentinelRef} style={{ height: 1 }} />
+          {paged.hasMore ? <div className="loadingtxt">بنحمّل اللي بعده…</div> : null}
         </div>
       )}
     </>

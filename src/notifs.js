@@ -7,9 +7,11 @@ const CACHE_KEY = 'notifs:v1';
 const SEEN_KEY = 'notifs:seen';
 const MAX = 30;
 
-const norm = (v) => Object.entries(v || {})
+// الإشعار ممكن يكون موجّه لعميل واحد (target = visitorId) زي «طلبك جاهز»،
+// أو عام لكل العملاء (من غير target) زي إشعارات العروض.
+const norm = (v, visitorId) => Object.entries(v || {})
   .map(([id, n]) => ({ id, ...n }))
-  .filter((n) => n && (n.title || n.body))
+  .filter((n) => n && (n.title || n.body) && (!n.target || n.target === visitorId))
   .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0))
   .slice(0, MAX);
 
@@ -34,7 +36,7 @@ export function writeSeen(ts) {
   try { localStorage.setItem(SEEN_KEY, String(ts)); } catch (e) { /* تجاهل */ }
 }
 
-export function useNotifications() {
+export function useNotifications(visitorId = '') {
   const [items, setItems] = useState(readCache);
   const [seen, setSeen] = useState(readSeen);
   const itemsRef = useRef(items);
@@ -47,13 +49,13 @@ export function useNotifications() {
       const q = query(ref(db, 'notifications'), orderByChild('createdAt'), limitToLast(MAX));
       unsub = onValue(q, (snap) => {
         if (!alive) return;
-        const rows = norm(snap.val());
+        const rows = norm(snap.val(), visitorId);
         setItems(rows);
         if (rows.length) writeCache(rows);
       }, () => { /* نت أو قواعد: بنكمل بالمتخزن */ });
     } catch (e) { /* تجاهل */ }
     return () => { alive = false; try { if (unsub) unsub(); } catch (e) { /* تجاهل */ } };
-  }, []);
+  }, [visitorId]);
 
   // غير المقروء = اللي createdAt بتاعه أحدث من آخر مرة فتح القايمة، ومحدود بعدد اللي في القايمة نفسها
   const unread = useMemo(() => items.filter((n) => (Number(n.createdAt) || 0) > seen).length, [items, seen]);

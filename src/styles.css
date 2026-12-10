@@ -59,7 +59,7 @@ a { color: inherit; }
   pointer-events: none;
 }
 .hero .badge {
-  display: inline-block; font-size: 11px; font-weight: 700;
+  display: inline-block; font-size: 12px; font-weight: 700;
   background: var(--acc); color: #fff; padding: 4px 12px; border-radius: 99px; margin-bottom: 12px;
 }
 .hero h3 { font-size: 22px; font-weight: 700; line-height: 1.45; position: relative; }
@@ -84,7 +84,7 @@ a { color: inherit; }
 /* ─── عناوين الأقسام ─── */
 .sect { display: flex; justify-content: space-between; align-items: baseline; padding: 24px 20px 12px; }
 .sect h4 { font-size: 17px; font-weight: 700; }
-.sect a { font-size: 12px; color: var(--acc); font-weight: 700; text-decoration: none; }
+.sect a { font-size: 12.5px; color: var(--acc); font-weight: 700; text-decoration: none; }
 
 /* ─── الأقسام ─── */
 .cats { display: flex; gap: 12px; padding: 4px 20px; overflow-x: auto; }
@@ -94,7 +94,7 @@ a { color: inherit; }
   display: flex; align-items: center; justify-content: center;
   background: var(--card); box-shadow: var(--shadow-sm); font-size: 22px;
 }
-.cat span { font-size: 11px; color: var(--sub); font-weight: 700; }
+.cat span { font-size: 12px; color: var(--sub); font-weight: 700; }
 
 /* ─── كروت المنتجات ─── */
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 4px 20px; }
@@ -108,14 +108,14 @@ a { color: inherit; }
   background: #EDECE8;
   background-size: cover; background-position: center;
 }
-.card .cond { position: absolute; top: 10px; right: 10px; font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; }
+.card .cond { position: absolute; top: 10px; right: 10px; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; }
 .cond.new { background: rgba(20,22,25,.06); color: var(--sub); }
 .cond.used { background: var(--acc-soft); color: var(--acc); }
 .card h5 { font-size: 13.5px; font-weight: 700; padding: 11px 12px 0; }
 .card .spec { font-size: 11.5px; color: var(--mut); padding: 3px 12px 0; }
 .card .prow { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px 12px; }
 .card .price { font-size: 15px; font-weight: 700; }
-.card .price small { font-size: 10.5px; color: var(--mut); font-weight: 400; }
+.card .price small { font-size: 11.5px; color: var(--mut); font-weight: 400; }
 .card .addbtn {
   width: 32px; height: 32px; border-radius: 50%; background: var(--acc); color: #fff;
   border: none; font-size: 18px; font-weight: 700; line-height: 1;
@@ -137,19 +137,19 @@ a { color: inherit; }
 }
 .row .rinfo { flex: 1; min-width: 0; }
 .row h5 { font-size: 14px; font-weight: 700; }
-.row .spec { font-size: 11px; color: var(--mut); margin-top: 3px; }
+.row .spec { font-size: 12px; color: var(--mut); margin-top: 3px; }
 .row .rprice { font-size: 15px; font-weight: 700; margin-top: 5px; }
-.row .rprice small { font-size: 10.5px; color: var(--mut); font-weight: 400; }
+.row .rprice small { font-size: 11.5px; color: var(--mut); font-weight: 400; }
 .orderbtn {
   background: var(--acc); color: #fff;
-  font-weight: 700; font-size: 12px; padding: 10px 16px;
+  font-weight: 700; font-size: 12.5px; padding: 10px 16px;
   border-radius: 99px; border: none; white-space: nowrap;
 }
 
 /* ─── الرقائق ─── */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 20px 6px; overflow-x: auto; }
 .chip {
-  font-size: 12px; font-weight: 700; padding: 7px 14px; border-radius: 99px;
+  font-size: 12.5px; font-weight: 700; padding: 7px 14px; border-radius: 99px;
   background: var(--card); box-shadow: var(--shadow-sm);
   color: var(--sub); white-space: nowrap; border: none;
   display: inline-flex; align-items: center; gap: 6px;
@@ -161,8 +161,9 @@ a { color: inherit; }
 .chip.on { background: var(--acc); color: #fff; }
 
 /* ─── هيدر الصفحات الداخلية ─── */
-.phead { display: flex; align-items: center; gap: 12px; padding: 20px 20px 4px; }
-.phead h3 { font-size: 18px; font-weight: 700; flex: 1; text-align: center; margin-left: 52px; }
+/* عنوان الصفحة في النص بالظبط: عمود للزرار وعمود فاضي في المقابل، فالعنوان ميتزحلقش يمين ولا شمال */
+.phead { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; gap: 12px; padding: 20px 20px 4px; }
+.phead h3 { font-size: 18px; font-weight: 700; text-align: center; margin: 0; }
 .backbtn {
   width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
   background: var(--card); box-shadow: var(--shadow-sm); border: none;
@@ -200,7 +201,7 @@ textarea.finput { resize: none; }
   background: var(--bg);
 }
 .svc h5 { font-size: 14px; font-weight: 700; }
-.svc p { font-size: 11px; color: var(--mut); margin-top: 3px; line-height: 1.6; }
+.svc p { font-size: 12px; color: var(--mut); margin-top: 3px; line-height: 1.6; }
 .svc .grow { flex: 1; }
 
 /* ─── طرق الدفع ─── */
@@ -215,7 +216,7 @@ textarea.finput { resize: none; }
   display: flex; align-items: center; justify-content: center; font-size: 16px;
 }
 .payrow b { font-size: 12.5px; font-weight: 700; display: block; }
-.payrow span { font-size: 11px; color: var(--mut); }
+.payrow span { font-size: 12px; color: var(--mut); }
 .paynum { direction: ltr; unicode-bidi: isolate; font-family: 'IBM Plex Mono', monospace; color: var(--acc); font-weight: 700; }
 
 /* اختيار طريقة الدفع (راديو) */
@@ -233,7 +234,7 @@ textarea.finput { resize: none; }
 .radio.on .rdot { border-color: var(--acc); }
 .radio.on .rdot::after { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--acc); }
 .radio b { font-size: 13px; font-weight: 700; display: block; }
-.radio small { font-size: 11px; color: var(--mut); }
+.radio small { font-size: 12px; color: var(--mut); }
 
 /* مبالغ سريعة */
 .amts { display: flex; gap: 10px; }
@@ -283,11 +284,11 @@ textarea.finput { resize: none; }
   margin: 0 20px 12px; background: var(--card);
   border-radius: 18px; box-shadow: var(--shadow-sm); padding: 16px;
 }
-.reqcard .rtype { font-size: 10.5px; font-weight: 700; color: var(--acc); background: var(--acc-soft); padding: 3px 10px; border-radius: 99px; }
+.reqcard .rtype { font-size: 11.5px; font-weight: 700; color: var(--acc); background: var(--acc-soft); padding: 3px 10px; border-radius: 99px; }
 .reqcard h5 { font-size: 13.5px; font-weight: 700; margin-top: 8px; }
-.reqcard p { font-size: 12px; color: var(--sub); margin-top: 5px; line-height: 1.7; white-space: pre-wrap; }
-.reqcard .when { font-size: 10.5px; color: var(--mut); margin-top: 10px; }
-.reqcard .status { font-size: 10.5px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: rgba(20,22,25,.06); color: var(--sub); }
+.reqcard p { font-size: 12.5px; color: var(--sub); margin-top: 5px; line-height: 1.7; white-space: pre-wrap; }
+.reqcard .when { font-size: 11.5px; color: var(--mut); margin-top: 10px; }
+.reqcard .status { font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: rgba(20,22,25,.06); color: var(--sub); }
 .reqcard .status.done { background: rgba(22,163,74,.12); color: #16A34A; }
 
 /* ─── شاشة الاسم ─── */
@@ -321,7 +322,7 @@ textarea.finput { resize: none; }
   background-size: cover; background-position: center;
 }
 .sumcard h5 { font-size: 14px; font-weight: 700; }
-.sumcard .spec { font-size: 11px; color: var(--mut); margin-top: 3px; }
+.sumcard .spec { font-size: 12px; color: var(--mut); margin-top: 3px; }
 .sumcard .p { font-size: 14.5px; font-weight: 700; margin-top: 5px; }
 
 /* ─── شريط التنقل العائم ─── */
@@ -334,7 +335,7 @@ textarea.finput { resize: none; }
 }
 .nitem {
   display: flex; flex-direction: column; align-items: center; gap: 3px;
-  color: var(--mut); font-size: 11px; font-weight: 700;
+  color: var(--mut); font-size: 12px; font-weight: 700;
   background: none; border: none; min-width: 58px; padding: 6px 4px; border-radius: 99px;
 }
 .nitem svg { width: 21px; height: 21px; }
@@ -343,7 +344,7 @@ textarea.finput { resize: none; }
 
 .empty { text-align: center; color: var(--mut); font-size: 13px; font-weight: 700; padding: 40px 20px; line-height: 1.8; }
 .okmsg { text-align: center; color: #16A34A; font-size: 13px; font-weight: 700; padding: 8px; }
-.errmsg { text-align: center; color: #DC2626; font-size: 12px; font-weight: 700; padding: 6px; }
+.errmsg { text-align: center; color: #DC2626; font-size: 12.5px; font-weight: 700; padding: 6px; }
 
 /* ─── زر الإشعارات ─── */
 .bellbtn {
@@ -363,14 +364,14 @@ textarea.finput { resize: none; }
 /* ═══ النسخة الجديدة ═══ */
 .nitem.on { background: var(--tint, var(--acc-soft)); padding: 6px 12px; }
 .greeting p, .spec, .svc p { font-weight: 500; }
-.card .spec, .row .spec { font-size: 12px; }
+.card .spec, .row .spec { font-size: 12.5px; }
 .when { font-size: 11.5px !important; }
 
 .itile { border-radius: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .svclist { padding-top: 2px; }
 .svc h5 { font-size: 15px; }
-.svc p { font-size: 12px; }
-.svcgo { font-size: 12px; font-weight: 700; color: var(--acc); background: var(--acc-soft); padding: 7px 14px; border-radius: 99px; }
+.svc p { font-size: 12.5px; }
+.svcgo { font-size: 12.5px; font-weight: 700; color: var(--acc); background: var(--acc-soft); padding: 7px 14px; border-radius: 99px; }
 
 /* هيرو متعدد الشرائح */
 .car { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 12px 20px 4px; scrollbar-width: none; container-type: inline-size; }
@@ -393,7 +394,7 @@ textarea.finput { resize: none; }
 .cat .cic { color: var(--acc); }
 .cat.pink .cic { color: #DB2777; background: #DB27771A; }
 .cat.teal .cic { color: #0D9488; background: #0D94881A; }
-.cat span { font-size: 12px; max-width: 76px; text-align: center; line-height: 1.4; }
+.cat span { font-size: 12.5px; max-width: 76px; text-align: center; line-height: 1.4; }
 
 /* صيانة */
 .fixbanner { margin: 10px 20px 4px; border-radius: 24px; padding: 20px; background: linear-gradient(145deg, #0B1B1E, #123A3D); color: #fff; }
@@ -402,7 +403,7 @@ textarea.finput { resize: none; }
 .fbstats { display: flex; gap: 8px; }
 .fbs { flex: 1; background: rgba(255,255,255,.08); border-radius: 14px; padding: 10px 6px; text-align: center; }
 .fbs b { display: block; font-size: 18px; color: #5EEAD4; }
-.fbs span { font-size: 11px; opacity: .9; }
+.fbs span { font-size: 12px; opacity: .9; }
 .fbline { font-size: 12.5px; margin-top: 12px; opacity: .92; line-height: 1.7; }
 .fbwa { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; background: #1FA855; color: #fff; text-decoration: none; font-weight: 700; font-size: 13px; padding: 9px 16px; border-radius: 99px; }
 .fixacts { display: flex; gap: 12px; padding: 14px 20px 0; }
@@ -415,7 +416,7 @@ textarea.finput { resize: none; }
 .step + .step { border-top: 1px solid var(--line); }
 .snum { width: 28px; height: 28px; border-radius: 50%; background: #0D94881F; color: #0D9488; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 13px; }
 .step b { display: block; font-size: 13.5px; }
-.step span { font-size: 12px; color: var(--mut); line-height: 1.6; }
+.step span { font-size: 12.5px; color: var(--mut); line-height: 1.6; }
 .chips.wrap { flex-wrap: wrap; overflow: visible; }
 
 /* تواصل */
@@ -431,10 +432,10 @@ textarea.finput { resize: none; }
 /* تفاصيل المنتج */
 .pdetail { padding: 8px 20px 0; }
 .pdimg { height: 240px; border-radius: 22px; background: #fff center/contain no-repeat; box-shadow: var(--shadow-sm); position: relative; display: flex; align-items: center; justify-content: center; }
-.pdimg .cond { position: absolute; top: 12px; right: 12px; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 99px; }
+.pdimg .cond { position: absolute; top: 12px; right: 12px; font-size: 12.5px; font-weight: 700; padding: 4px 12px; border-radius: 99px; }
 .pdetail h2 { font-size: 20px; margin-top: 14px; line-height: 1.5; }
 .pdprice { font-size: 22px; font-weight: 700; color: var(--acc); margin-top: 4px; }
-.pdprice small { font-size: 12px; color: var(--mut); font-weight: 500; }
+.pdprice small { font-size: 12.5px; color: var(--mut); font-weight: 500; }
 .pddesc { font-size: 13px; color: var(--sub); line-height: 1.8; margin-top: 10px; }
 .batt { margin-top: 14px; background: var(--card); border-radius: 16px; padding: 12px 14px; box-shadow: var(--shadow-sm); }
 .battline { display: flex; justify-content: space-between; font-size: 13px; }
@@ -450,7 +451,7 @@ textarea.finput { resize: none; }
 
 /* رد المحل */
 .reply { margin-top: 10px; background: #0D94881A; color: #0B5F58; border-radius: 12px; padding: 9px 12px; font-size: 13px; line-height: 1.7; white-space: pre-line; }
-.rlabel { display: block; font-size: 11px; font-weight: 700; margin-bottom: 2px; }
+.rlabel { display: block; font-size: 12px; font-weight: 700; margin-bottom: 2px; }
 
 /* مساحة أسفل كل الصفحات */
 .app { padding-bottom: 0; }
@@ -578,15 +579,15 @@ html, body { height: 100%; overflow: hidden; }
 .dcring::after { content: ''; position: absolute; inset: 0; background: conic-gradient(from 0deg, transparent 0 300deg, rgba(255,255,255,.65) 360deg); animation: dcspin 2.4s linear infinite; }
 .dctxt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .dctxt b { font-size: 16px; }
-.dctxt b em { font-style: normal; font-size: 11px; background: var(--acc); color: #fff; padding: 2px 9px; border-radius: 99px; margin-right: 6px; }
-.dctxt small { font-size: 12px; color: var(--mut); line-height: 1.6; }
+.dctxt b em { font-style: normal; font-size: 12px; background: var(--acc); color: #fff; padding: 2px 9px; border-radius: 99px; margin-right: 6px; }
+.dctxt small { font-size: 12.5px; color: var(--mut); line-height: 1.6; }
 .dcgo { font-size: 24px; color: var(--acc); }
 @keyframes dcspin { to { transform: rotate(360deg); } }
 
 .dchero { position: relative; margin: 14px 20px 0; padding: 20px; border-radius: 26px; background: linear-gradient(135deg, #D64F0A, #F2781E); color: #fff; overflow: hidden; box-shadow: 0 16px 34px rgba(214,79,10,.3); }
 .dchero .c1 { position: absolute; width: 190px; height: 190px; border-radius: 50%; background: rgba(255,255,255,.12); left: -60px; top: -60px; }
 .dchero .c2 { position: absolute; width: 120px; height: 120px; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); left: 20px; bottom: -40px; }
-.dctag { position: relative; display: inline-block; font-size: 12px; background: rgba(255,255,255,.25); padding: 3px 12px; border-radius: 99px; }
+.dctag { position: relative; display: inline-block; font-size: 12.5px; background: rgba(255,255,255,.25); padding: 3px 12px; border-radius: 99px; }
 .dchero h3 { position: relative; font-size: 22px; margin: 10px 0 6px; }
 .dchero p { position: relative; font-size: 13.5px; line-height: 1.8; }
 .dcstart { position: relative; margin-top: 14px; background: #fff; color: #15181B; border: 0; font: inherit; font-size: 16px; padding: 12px 30px; border-radius: 16px; box-shadow: 0 8px 18px rgba(0,0,0,.18); }
@@ -619,7 +620,7 @@ html, body { height: 100%; overflow: hidden; }
 .radar .b1 { left: 62%; top: 22%; background: #F2781E; } .radar .b2 { left: 24%; top: 34%; animation-delay: .5s; } .radar .b3 { left: 70%; top: 66%; animation-delay: 1s; background: #fff; } .radar .b4 { left: 34%; top: 72%; animation-delay: 1.5s; background: #F2781E; } .radar .b5 { left: 50%; top: 12%; animation-delay: 1.8s; }
 @keyframes dcblip { 0% { box-shadow: 0 0 0 0 rgba(255,200,87,.7); } 70%,100% { box-shadow: 0 0 0 16px rgba(255,200,87,0); } }
 .rcenter { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 120px; height: 120px; border-radius: 50%; background: rgba(10,10,16,.82); border: 1px solid rgba(255,255,255,.2); display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.rcenter b { font-size: 34px; line-height: 1; direction: ltr; } .rcenter span { font-size: 11px; color: #D5D8DE; margin-top: 4px; }
+.rcenter b { font-size: 34px; line-height: 1; direction: ltr; } .rcenter span { font-size: 12px; color: #D5D8DE; margin-top: 4px; }
 .dcsteps { display: flex; flex-direction: column; gap: 8px; }
 .dcstep { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 16px; background: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.05)); border: 1px solid rgba(255,255,255,.18); font-size: 14.5px; color: #F2F3F6; text-align: right; }
 .dcstep .tick { width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); display: flex; align-items: center; justify-content: center; font-size: 13px; transition: all .3s; }
@@ -636,7 +637,7 @@ html, body { height: 100%; overflow: hidden; }
 .dcsum { display: flex; align-items: center; gap: 16px; margin: 14px 20px 0; padding: 16px; background: var(--card); border-radius: 24px; box-shadow: var(--shadow-sm); }
 .dcring2 { position: relative; flex: none; } .dcring2 svg { display: block; }
 .dcring2c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.dcring2c b { font-size: 30px; line-height: 1; } .dcring2c small { font-size: 11px; color: var(--mut); }
+.dcring2c b { font-size: 30px; line-height: 1; } .dcring2c small { font-size: 12px; color: var(--mut); }
 .dcsumt { display: flex; flex-direction: column; gap: 6px; min-width: 0; } .dcsumt b { font-size: 16.5px; } .dcsumt span { font-size: 12.5px; color: var(--mut); line-height: 1.7; }
 .dctabs { display: flex; gap: 8px; margin: 0 20px; background: #ECE9E3; padding: 4px; border-radius: 16px; }
 .dctabs button { flex: 1; border: 0; font: inherit; font-size: 14px; padding: 10px; border-radius: 12px; background: transparent; color: var(--sub); }
@@ -671,7 +672,7 @@ html, body { height: 100%; overflow: hidden; }
 .techlist { margin: 0 20px; display: flex; flex-direction: column; gap: 10px; }
 .tech { display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 18px; padding: 12px; box-shadow: var(--shadow-sm); }
 .tav { width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #D64F0A, #F2781E); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; flex: none; }
-.tinfo { flex: 1; min-width: 0; display: flex; flex-direction: column; } .tinfo b { font-size: 15px; } .tinfo span { font-size: 12px; color: var(--mut); }
+.tinfo { flex: 1; min-width: 0; display: flex; flex-direction: column; } .tinfo b { font-size: 15px; } .tinfo span { font-size: 12.5px; color: var(--mut); }
 .tbtn { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 20px; flex: none; }
 .tbtn.call { background: #E8F0FE; } .tbtn.wa { background: #E3F4EA; }
 
@@ -680,12 +681,12 @@ html, body { height: 100%; overflow: hidden; }
 .cashbox { margin: 8px 20px 4px; padding: 14px; background: var(--card); border-radius: 22px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 14px; }
 .cashhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .cashname { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.cashlogo { width: 24px; height: 24px; object-fit: contain; flex: 0 0 auto; } .cashhead b { font-size: 16px; } .cashhead span { font-size: 11px; color: #12803A; background: #E3F4EA; padding: 3px 10px; border-radius: 99px; }
+.cashlogo { width: 24px; height: 24px; object-fit: contain; flex: 0 0 auto; } .cashhead b { font-size: 16px; } .cashhead span { font-size: 12px; color: #12803A; background: #E3F4EA; padding: 3px 10px; border-radius: 99px; }
 .cashrow h5 { font-size: 14px; margin-bottom: 8px; }
 .cashfields { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
 .cashbtn { display: block; width: 100%; text-align: center; border: 0; font: inherit; font-size: 14.5px; color: #fff; background: linear-gradient(135deg, #D64F0A, #F2781E); padding: 12px; border-radius: 14px; text-decoration: none; }
 .cashbtn:disabled, .cashbtn.off { opacity: .4; }
-.cashhint { margin-top: 8px; font-size: 11.5px; color: var(--mut); line-height: 1.8; } .cashnote { margin-top: 6px; font-size: 12px; color: #7A4A00; background: #FFF1D6; padding: 8px 10px; border-radius: 12px; line-height: 1.8; }
+.cashhint { margin-top: 8px; font-size: 11.5px; color: var(--mut); line-height: 1.8; } .cashnote { margin-top: 6px; font-size: 12.5px; color: #7A4A00; background: #FFF1D6; padding: 8px 10px; border-radius: 12px; line-height: 1.8; }
 .crow.col { flex-direction: column; align-items: stretch; gap: 10px; } .crow-top { display: flex; align-items: center; gap: 10px; }
 .pfields { display: flex; flex-direction: column; gap: 8px; }
 .shopcard.col { flex-direction: column; align-items: stretch; gap: 10px; } .shoprow { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -759,11 +760,11 @@ html, body { height: 100%; overflow: hidden; }
 .soldtag {
   position: absolute; inset-inline-start: 6px; top: 6px;
   background: rgba(15, 20, 25, .78); color: #fff;
-  font-size: 10px; font-weight: 800; letter-spacing: .2px;
+  font-size: 11px; font-weight: 800; letter-spacing: .2px;
   padding: 3px 8px; border-radius: 99px; pointer-events: none;
 }
 .soldlbl {
-  font-size: 12px; font-weight: 800; color: var(--mut);
+  font-size: 12.5px; font-weight: 800; color: var(--mut);
   background: #F1EEE9; border-radius: 99px; padding: 7px 12px; white-space: nowrap;
 }
 .soldband {
@@ -777,7 +778,7 @@ html, body { height: 100%; overflow: hidden; }
   position: absolute; top: -3px; inset-inline-end: -3px;
   min-width: 18px; height: 18px; padding: 0 5px;
   border-radius: 99px; background: #B91C1C; color: #fff;
-  font-size: 10.5px; font-weight: 800; line-height: 18px; text-align: center;
+  font-size: 11.5px; font-weight: 800; line-height: 18px; text-align: center;
   border: 2px solid var(--card); box-sizing: content-box;
   pointer-events: none;
 }
@@ -801,7 +802,7 @@ html, body { height: 100%; overflow: hidden; }
 .notifbody { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .notifbody b { font-size: 14px; font-weight: 800; }
 .notifbody span { font-size: 12.5px; color: var(--mut); line-height: 1.7; }
-.notifbody i { font-style: normal; font-size: 11px; color: var(--mut); opacity: .85; margin-top: 2px; }
+.notifbody i { font-style: normal; font-size: 12px; color: var(--mut); opacity: .85; margin-top: 2px; }
 
 /* ─── v45: إصلاحات المراجعة ─── */
 /* اسم القسم الطويل يلف سطرين من غير ما يطوّل المربع عن اللي جنبه */
@@ -829,3 +830,47 @@ html, body { height: 100%; overflow: hidden; }
 @keyframes carfade { from { opacity: 0; } to { opacity: 1; } }
 .car { animation: carfade .45s ease both; }
 @media (prefers-reduced-motion: reduce) { .car { animation: none; } }
+
+
+/* ─── شريط «مفيش اتصال» ─── */
+.offbar {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 7px 14px; background: #1F2937; color: #fff;
+  font-size: 12px; font-weight: 700;
+}
+.offbar .offdot { width: 8px; height: 8px; border-radius: 50%; background: #F87171; flex-shrink: 0; }
+
+/* ─── سكلتون الإقلاع ─── */
+.skelbanner { border-radius: 24px; }
+.skelcard { background: var(--card); border-radius: 18px; box-shadow: var(--shadow-sm); padding: 10px; }
+.skelbox { width: 100%; aspect-ratio: 1 / 1; border-radius: 14px; }
+.skelline { height: 11px; border-radius: 6px; margin-top: 9px; }
+.skelline.w70 { width: 70%; }
+.skelline.w65 { width: 65%; }
+.skelline.w60 { width: 60%; }
+.skelline.w50 { width: 50%; }
+.skelline.w40 { width: 40%; }
+.skelline.w35 { width: 35%; }
+.skelline.w30 { width: 30%; }
+.skelline.w25 { width: 25%; }
+.skelbox, .skelline { background: linear-gradient(90deg, rgba(20,22,25,.07) 25%, rgba(20,22,25,.13) 37%, rgba(20,22,25,.07) 63%); background-size: 400% 100%; animation: skelslide 1.25s ease-in-out infinite; }
+@keyframes skelslide { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .skelbox, .skelline { animation: none; } }
+.skelreq { margin-bottom: 12px; }
+.skelreq .skelline { margin-top: 0; margin-bottom: 10px; }
+.skelreq .skelline:last-child { margin-bottom: 0; }
+
+/* ─── نصوص الحالة في «طلباتي» ─── */
+.loadingtxt { text-align: center; color: var(--mut); font-size: 12px; font-weight: 700; padding: 10px 0 18px; }
+.retrybtn {
+  margin-top: 14px; border: none; border-radius: 99px; padding: 11px 22px;
+  background: var(--acc); color: #fff; font-weight: 700; font-size: 13px;
+  font-family: inherit; cursor: pointer;
+}
+.retrybtn.small { margin: 0; padding: 7px 14px; font-size: 12px; }
+.offlinehint {
+  margin: 0 20px 12px; padding: 9px 12px; border-radius: 12px;
+  background: rgba(31,41,55,.08); color: var(--sub); font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}

@@ -25,6 +25,7 @@ import { bannerImage } from './defaults';
 import { visibleProducts, isSold } from './productState';
 import { useNotifications } from './notifs';
 import Notifications from './components/Notifications';
+import OfflineBar from './components/OfflineBar';
 
 export default function App() {
   const { visitorId, name, phone, saveName, savePhone } = useVisitor();
@@ -39,14 +40,20 @@ export default function App() {
   const [refreshNonce, setRefreshNonce] = useState(0);
   const scrollerRef = React.useRef(null);
   const doRefresh = React.useCallback(() => new Promise((res) => { setRefreshNonce((n) => n + 1); setTimeout(res, 700); }), []);
-  const { items: notifs, unread, markRead } = useNotifications();
+  const { items: notifs, unread, markRead } = useNotifications(visitorId);
   // فتح قايمة الإشعارات = مقروءة على طول، والعداد يختفي ويفضل مخفي بعد قفل التطبيق
   const openNotifs = () => { setNotifOpen(true); markRead(); };
+
+  // سكلتون الإقلاع: بيفضل ظاهر لحد ما الداتا توصل، وبعد ٤ ثواني بالكتير بيسيب الشاشة
+  // تكمل عادي (مثلاً لو النت واقف) عشان العميل ميقعدش على بلكات رمادية للأبد.
+  const [bootOver, setBootOver] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setBootOver(true), 4000); return () => clearTimeout(t); }, []);
 
   const [settingsRaw, settingsReady] = useNodeReady('settings', null);
   const versions = (settingsRaw && settingsRaw.versions) || {};
   const [pLimit, setPLimit] = useState(12);
   const productsRaw = useSyncedNode('products', versions.products ?? null, null, refreshNonce, pLimit);
+  const booting = !bootOver && (!settingsReady || productsRaw === null);
   const productsHasMore = productsRaw ? Object.keys(productsRaw).length >= pLimit : false;
   const loadMoreProducts = React.useCallback(() => setPLimit((n) => n + 12), []);
   const offersRaw = useSyncedNode('offers', versions.offers ?? null, null, refreshNonce);
@@ -163,6 +170,7 @@ export default function App() {
 
   return (
     <div className={`app shell${typing ? ' typing' : ''}`}>
+      <OfflineBar />
       {orderSent && (
         <div className="apptoast" role="status" aria-live="polite">
           <span className="atic"><Icon name="check" size={14} /></span>
@@ -173,7 +181,7 @@ export default function App() {
       <main className="scroll" id="scroller" ref={scrollerRef}>
       <PullToRefresh scrollRef={scrollerRef} onRefresh={doRefresh}>
       {openProduct && <ProductDetails p={openProduct} settings={settings} onBack={() => setOpenProduct(null)} onOrder={orderIfAvailable} />}
-      {!openProduct && tab === 'home' && <Home settings={settings} products={products} offers={offers} name={name} visitorId={visitorId} goTab={goTab} openDest={openDest} onOrder={orderIfAvailable} onOpen={setOpenProduct} animCard={animCard} animCardPrev={animCardPrev} animFading={animsFading} animCycle={onAnimCycle} offersPending={offersPending} offersPlaceholder={offersPlaceholder} unread={unread} onBell={openNotifs} />}
+      {!openProduct && tab === 'home' && <Home settings={settings} products={products} offers={offers} name={name} visitorId={visitorId} goTab={goTab} openDest={openDest} onOrder={orderIfAvailable} onOpen={setOpenProduct} animCard={animCard} animCardPrev={animCardPrev} animFading={animsFading} animCycle={onAnimCycle} offersPending={offersPending} offersPlaceholder={offersPlaceholder} unread={unread} onBell={openNotifs} booting={booting} />}
       {!openProduct && tab === 'cats' && <Categories key={initialCat} products={products} initialCat={initialCat} onOrder={orderIfAvailable} onOpen={setOpenProduct} hasMore={productsHasMore} onLoadMore={loadMoreProducts} />}
       {!openProduct && tab === 'services' && <Services visitorId={visitorId} name={name} settings={settings} goTab={goTab} savedPhone={phone} />}
       {!openProduct && tab === 'fix' && <Fix settings={settings} visitorId={visitorId} name={name} savedPhone={phone} />}

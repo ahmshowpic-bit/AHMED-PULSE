@@ -4,8 +4,20 @@ import { Icon } from '../icons';
 import { optimizedImage, bannerImage } from '../defaults';
 import { enablePush, pushEnabled, pushState, isNative } from '../push';
 import AnimSwap from './AnimSwap';
+import { useLazyBg } from '../progressive';
+import HomeSkeleton from './Skeleton';
 
-export default function Home({ settings, products, offers, offersPending = false, offersPlaceholder = false, name, visitorId, goTab, openDest, onOrder, onOpen, animCard, animCardPrev, animFading, animCycle, unread = 0, onBell = null }) {
+// صورة الشريحة بتتحمّل لما تقرب من الشاشة، مش كل الشرائح مرة واحدة على نت ضعيف
+function SlideImg({ src, children, onClick }) {
+  const lazy = useLazyBg(src);
+  return (
+    <div ref={lazy.ref} className="slide img" style={lazy.style} role="button" tabIndex={0} onClick={onClick}>
+      {children}
+    </div>
+  );
+}
+
+export default function Home({ settings, products, offers, offersPending = false, offersPlaceholder = false, name, visitorId, goTab, openDest, onOrder, onOpen, animCard, animCardPrev, animFading, animCycle, unread = 0, onBell = null, booting = false }) {
   const [pushOn, setPushOn] = useState(pushEnabled());
   const [pushBusy, setPushBusy] = useState(false);
   useEffect(() => { const f = () => setPushOn(pushEnabled()); window.addEventListener('pushchange', f); return () => window.removeEventListener('pushchange', f); }, []);
@@ -112,7 +124,7 @@ export default function Home({ settings, products, offers, offersPending = false
       <div className={`topbar${scrolled ? ' scrolled' : ''}`}>
         <div className="logo">{(settings.storeName || 'المتخصص').split(' ')[0]} <span className="store">{(settings.storeName || 'Store').split(' ').slice(1).join(' ') || 'Store'}</span></div>
         <button className="bellbtn" onClick={onBell || askPush} aria-label={unread > 0 ? `الإشعارات (${unread} غير مقروء)` : 'الإشعارات'} title="الإشعارات">
-          🔔{!pushOn && <span className="doton" />}
+          <Icon name="bell" size={20} />{!pushOn && <span className="doton" />}
           {unread > 0 && <span className="nbadge">{unread > 9 ? '9+' : unread}</span>}
         </button>
       </div>
@@ -122,6 +134,7 @@ export default function Home({ settings, products, offers, offersPending = false
         <p>{settings.welcome}</p>
       </div>
 
+      {booting ? <HomeSkeleton /> : (<>
       <div className="carwrap">
       {offersPending && (
         <div className="car" aria-hidden="true">
@@ -133,10 +146,9 @@ export default function Home({ settings, products, offers, offersPending = false
         onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
         {slides.map((sl, i) => (
           sl.type === 'image' && sl.image ? (
-            <div key={sl.id} className="slide img" style={{ backgroundImage: `url(${bannerImage(sl.image)})` }}
-              role="button" tabIndex={0} onClick={() => (sl.dest ? openDest(sl.dest) : goTab('cats'))}>
+            <SlideImg key={sl.id} src={bannerImage(sl.image)} onClick={() => (sl.dest ? openDest(sl.dest) : goTab('cats'))}>
               {sl.caption ? <div className="scap"><span>{sl.caption}</span></div> : null}
-            </div>
+            </SlideImg>
           ) : (
             <div key={sl.id} className={`slide ${COLORS[i % COLORS.length]}`}>
               {sl.badge ? <span className="sbadge">{sl.badge}</span> : null}
@@ -179,6 +191,7 @@ export default function Home({ settings, products, offers, offersPending = false
           {latest.map((p) => <ProductCard key={p.id} p={p} onOrder={onOrder} onOpen={onOpen} />)}
         </div>
       )}
+      </>)}
     </>
   );
 }
