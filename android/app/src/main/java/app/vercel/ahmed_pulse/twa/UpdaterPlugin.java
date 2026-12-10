@@ -303,6 +303,14 @@ public class UpdaterPlugin extends Plugin {
         } catch (Exception e) { return "bad-apk"; }
     }
 
+    // وجهة الإشعار اللي فتح التطبيق وهو مقفول (بتتقرا مرة واحدة وبعدها بتتمسح)
+    @PluginMethod
+    public void launchDest(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("dest", LaunchDest.take());
+        call.resolve(r);
+    }
+
     @PluginMethod
     public void install(PluginCall call) {
         try {

@@ -43,7 +43,7 @@ export default function Notifications({ open, items, onClose, onOpenDest, visito
             <button
               key={n.id}
               className="notifrow"
-              onClick={() => { onOpenDest(n.dest || ''); onClose(); }}
+              onClick={() => { onOpenDest(n.dest || (n.kind === 'order' ? 'tab:requests' : '')); onClose(); }}
             >
               <span className="notific"><Icon name="bell" size={16} /></span>
               <span className="notifbody">

@@ -1,6 +1,6 @@
 // تسجيل إشعارات العروض (FCM Web Push) — التوكن بيتخزن في pushTokens في قاعدة البيانات
 // واللوحة بتبعت من خلال فانكشن على Vercel فيها سر الخدمة (مش في كود التطبيق).
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { PushNotifications } from '@capacitor/push-notifications';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { db, ref, set, get, messaging, getToken } from './firebase';
@@ -169,5 +169,10 @@ export function initNotificationTap(cb) {
     LocalNotifications.addListener('localNotificationActionPerformed', (a) => {
       try { const d = a && a.notification && a.notification.extra && a.notification.extra.dest; if (d) cb(String(d)); } catch (e) { /* تجاهل */ }
     });
+  } catch (e) { /* تجاهل */ }
+  // التطبيق كان مقفول: البلجن مابيشوفش الـlaunch intent، فبناخد الوجهة من الأب دوت نت
+  try {
+    const Updater = registerPlugin('Updater');
+    Promise.resolve(Updater.launchDest()).then((r) => { const d = r && r.dest; if (d) cb(String(d)); }).catch(() => {});
   } catch (e) { /* تجاهل */ }
 }

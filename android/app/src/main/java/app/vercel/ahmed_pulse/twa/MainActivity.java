@@ -6,6 +6,7 @@ import android.media.AudioAttributes;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.content.Intent;
 
 import com.getcapacitor.BridgeActivity;
 
@@ -37,8 +38,26 @@ public class MainActivity extends BridgeActivity {
         nm.createNotificationChannel(ch);
     }
 
+    // التطبيق كان مقفول والعميل دوس على إشعار: الوجهة بتتحفظ هنا والجافاسكربت بياخدها بعد التحميل
+    private void captureLaunchDest() {
+        try {
+            Intent it = getIntent();
+            if (it == null) return;
+            Bundle b = it.getExtras();
+            if (b == null) return;
+            // extras الإشعار بتيجي من FCM؛ أي فتحة عادية ملهاش الوجهة دي
+            String dest = b.getString("dest");
+            if (dest == null || dest.isEmpty()) return;
+            if (!b.containsKey("google.message_id")) return;
+            LaunchDest.set(dest);
+        } catch (Exception e) {
+            // أي فشل هنا مش هيوقف فتح التطبيق
+        }
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        captureLaunchDest();
         registerPlugin(UpdaterPlugin.class);
         registerPlugin(DeviceCheckPlugin.class);
         super.onCreate(savedInstanceState);
