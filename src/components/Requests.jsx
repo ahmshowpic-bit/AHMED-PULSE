@@ -65,7 +65,11 @@ function summary(r) {
 }
 
 // نفس حالات اللوحة: جديد ← بيتصلح ← خلص. أي حالة تانية بتظهر باسمها الافتراضي.
-const STATUS_LABELS = { new: 'جديد', accepted: 'اتقبل', working: 'بيتصلح', done: 'خلص ✓', sold: 'اتباع', waiting: 'بانتظارك في المحل' };
+// الحالات حسب القسم: صيانة (جديد/بيتصلح/خلص)، اكسسوار وجهاز (جديد/متجهّز/اتسلّم)، خدمات (جديد/خلص)
+const STATUS_LABELS = {
+  new: 'جديد', preparing: 'متجهّز', working: 'بيتصلح', done: 'خلص ✓', delivered: 'اتسلّم',
+  accepted: 'اتقبل', sold: 'اتباع', waiting: 'بانتظارك في المحل',
+};
 const statusLabel = (st) => STATUS_LABELS[st || 'new'] || STATUS_LABELS.new;
 
 function waDigits(raw) {
@@ -195,7 +199,7 @@ export default function Requests({ visitorId, name, settings }) {
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                   <span className="rtype" style={{ maxWidth: '66%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{summary(r)}</span>
-                  <span className={`status ${r.status === 'done' || r.status === 'sold' ? 'done' : ''}`}>{statusLabel(r.status)}</span>
+                  <span className={`status ${r.status === 'done' || r.status === 'delivered' || r.status === 'sold' ? 'done' : ''}`}>{statusLabel(r.status)}</span>
                 </div>
 
                 {fresh ? (
