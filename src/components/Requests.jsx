@@ -1,18 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ref, onValue, update, push, set } from 'firebase/database';
+import { ref, onValue } from 'firebase/database';
 import { db } from '../firebase';
 import { usePaged } from '../progressive';
 import { ORDER_RECEIVED } from '../copy';
 
-const SEEN_KEY = (id) => 'store_reply_seen_' + id;
 const CACHE_KEY = (vid) => 'store_req_cache_' + vid;
 
-function readSeen(id) {
-  try { return Number(localStorage.getItem(SEEN_KEY(id)) || 0) || 0; } catch (e) { return 0; }
-}
-function writeSeen(id, t) {
-  try { localStorage.setItem(SEEN_KEY(id), String(t)); } catch (e) { /* تجاهل */ }
-}
 // آخر نسخة من الطلبات على الجهاز: أول شكل بيظهر بسرعة ولو النت قطع
 function readCache(vid) {
   try {
@@ -21,7 +14,6 @@ function readCache(vid) {
   } catch (e) { return null; }
 }
 function writeCache(vid, v) {
-  if (typeof window !== 'undefined' && window.__RQKEEP) return; // TEST-ONLY
   try { localStorage.setItem(CACHE_KEY(vid), JSON.stringify(v || null)); } catch (e) { /* تجاهل */ }
 }
 
@@ -82,27 +74,13 @@ function waDigits(raw) {
   return d;
 }
 
-// محادثة الطلب: رسايل العميل والمحل متخزنة في requests/<visitorId>/<id>/msgs
-// كل رسالة {from:'c'|'s', text, at} — ورد المحل القديم (reply) بيتحسب أول رسالة في المحادثة
-const msgsOf = (r) => Object.entries((r && r.msgs) || {})
-  .map(([id, v]) => ({ id, ...v }))
-  .sort((a, b) => (Number(a.at) || 0) - (Number(b.at) || 0));
-const storeMsgsCount = (r) => msgsOf(r).filter((m) => m.from === 's').length;
-const custMsgsCount = (r) => msgsOf(r).filter((m) => m.from === 'c').length;
-const MAX_CUST = 5;
-const orderNo = (id) => String(id || '').slice(-5).toUpperCase();
-
 // وقت الرد: replyAt اللي بيكتبه المحل، ولو مش موجود (ردود قديمة) بنستخدم updatedAt
 const replyAtOf = (r) => Number(r.replyAt || 0) || (r.reply ? Number(r.updatedAt || 0) || Number(r.createdAt || 0) : 0);
 
 export default function Requests({ visitorId, name, settings }) {
   const wa = waDigits(settings && settings.whatsappNumber);
-  const [data, setData] = useState(() => (typeof window !== 'undefined' && window.__RQD ? window.__RQD : (visitorId ? readCache(visitorId) : null)));
+  const [data, setData] = useState(() => (visitorId ? readCache(visitorId) : null));
   const [openId, setOpenId] = useState('');
-  const [draft, setDraft] = useState('');
-  const [sending, setSending] = useState(false);
-  const [chatErr, setChatErr] = useState('');
-  const [seen, setSeen] = useState({}); // الردود اللي اتفتحت في الجلسة دي
   const [loaded, setLoaded] = useState(false);   // وصل رد من السيرفر مرة واحدة على الأقل
   const [failed, setFailed] = useState(false);   // القراءة فشلت (نت أو قواعد)
   const [tries, setTries] = useState(0);         // زرار «جرّب تاني» بيزوّد الرقم فيعيد الاشتراك
@@ -121,7 +99,7 @@ export default function Requests({ visitorId, name, settings }) {
         if (!alive) return;
         clearTimeout(t);
         const v = snap.exists() ? snap.val() : null;
-        if (!(typeof window !== 'undefined' && window.__RQD)) setData(v); // TEST-ONLY
+        setData(v);
         setLoaded(true);
         setFailed(false);
         writeCache(visitorId, v);
@@ -148,47 +126,9 @@ export default function Requests({ visitorId, name, settings }) {
   // تحميل تدريجي: ١٠ طلبات أول مرة، والباقي بينزل لما العميل يوصل لآخر القايمة
   const paged = usePaged(list, 10, visitorId);
 
-  const seenAtOf = (r) => Math.max(Number(r.replySeenAt || 0) || 0, Number(seen[r.id] || 0) || 0, readSeen(r.id));
-  const isNewReply = (r) => !!r.reply && replyAtOf(r) > seenAtOf(r);
-
-  // فتح الطلب = الرد اتقرأ: بنسجّل الوقت عند العميل فورًا (والمحل كمان لو القواعد سامحة)
-  const markSeen = (r) => {
-    const t = Date.now();
-    setSeen((s) => ({ ...s, [r.id]: t }));
-    writeSeen(r.id, t);
-    if (!visitorId) return;
-    try { update(ref(db, `requests/${visitorId}/${r.id}`), { replySeenAt: t }).catch(() => {}); } catch (e) { /* تجاهل */ }
-  };
-
+  // الطلب بيتفتح ويبان فيه التفاصيل + الحالة. مفيش أي كتابة من التطبيق على مسار الطلب.
   const toggle = (r) => {
-    const next = openId === r.id ? '' : r.id;
-    setOpenId(next);
-    setDraft('');
-    setChatErr('');
-    if (next && isNewReply(r)) markSeen(r);
-  };
-
-  // رد العميل جوه الطلب: بحد أقصى ٥ ردود من العميل لكل طلب
-  const sendMsg = async (r) => {
-    const text = draft.trim().slice(0, 300);
-    if (!text || sending || !visitorId) return;
-    if (custMsgsCount(r) >= MAX_CUST) return;
-    setSending(true);
-    setChatErr('');
-    try {
-      const key = push(ref(db, `requests/${visitorId}/${r.id}/msgs`)).key;
-      await set(ref(db, `requests/${visitorId}/${r.id}/msgs/${key}`), { from: 'c', text, at: Date.now() });
-      setDraft('');
-    } catch (e) {
-      setChatErr('مش قادر أبعت دلوقتي، جرّب تاني');
-    }
-    setSending(false);
-  };
-
-  // رسالة واتساب جاهزة في سياق الطلب: النوع + الجهاز + رقم الطلب
-  const waOrder = (r) => {
-    const dev = summary(r).replace(/^طلبت: /, '');
-    return `أهلًا، بخصوص طلبي (${r.type || 'خدمة'}) — ${dev} — رقم الطلب ${orderNo(r.id)}${name ? ` — باسم ${name}` : ''}`;
+    setOpenId(openId === r.id ? '' : r.id);
   };
 
   return (
@@ -226,17 +166,13 @@ export default function Requests({ visitorId, name, settings }) {
       ) : (
         <div style={{ paddingTop: 10 }}>
           {paged.items.map((r) => {
-            const fresh = isNewReply(r);
             const open = openId === r.id;
             return (
               <div
                 key={r.id}
                 className="reqcard"
                 onClick={() => toggle(r)}
-                style={{
-                  cursor: 'pointer',
-                  boxShadow: fresh ? '0 0 0 1.5px #0D9488, 0 2px 8px rgba(20,22,25,.08)' : undefined,
-                }}
+                style={{ cursor: 'pointer' }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                   <span className="rtype" style={{ maxWidth: '66%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{summary(r)}</span>
@@ -244,14 +180,6 @@ export default function Requests({ visitorId, name, settings }) {
                 </div>
 
                 {!r.reply ? <div className="reqwait">{ORDER_RECEIVED}</div> : null}
-
-                {fresh ? (
-                  <div style={{ marginTop: 9 }}>
-                    <span style={{ display: 'inline-block', fontSize: 10.5, fontWeight: 800, padding: '4px 11px', borderRadius: 99, background: '#EA580C', color: '#fff', whiteSpace: 'nowrap' }}>
-                      رد جديد من المتخصص ستور
-                    </span>
-                  </div>
-                ) : null}
 
                 {open && r.details ? (
                   <p style={{ background: 'rgba(20,22,25,.04)', borderRadius: 12, padding: '9px 12px', marginTop: 10 }}>{r.details}</p>
@@ -264,38 +192,10 @@ export default function Requests({ visitorId, name, settings }) {
                   </div>
                 ) : null}
 
-                {open && msgsOf(r).length ? (
-                  <div className="chat">
-                    {msgsOf(r).map((m) => (
-                      <div key={m.id} className={`cmsg ${m.from === 's' ? 'them' : 'me'}`}>
-                        <span>{m.text}</span>
-                        <i>{timeAgo(m.at)}</i>
-                      </div>
-                    ))}
-                  </div>
-                ) : null}
-
-                {open && custMsgsCount(r) < MAX_CUST ? (
-                  <div className="chatbox" onClick={(e) => e.stopPropagation()}>
-                    <textarea value={draft} maxLength={300} rows={2} placeholder="اكتب ردك هنا" onChange={(e) => setDraft(e.target.value)} />
-                    <button className="chatbtn" disabled={sending || !draft.trim()} onClick={() => sendMsg(r)}>{sending ? 'بيتبعت…' : 'ابعت'}</button>
-                  </div>
-                ) : null}
-
-                {open && custMsgsCount(r) >= MAX_CUST ? (
-                  <div className="chatlimit">
-                    <b>كمّل المتابعة على واتساب</b>
-                    {wa ? (
-                      <a className="wabtn" target="_blank" rel="noreferrer" href={`https://wa.me/${wa}?text=${encodeURIComponent(waOrder(r))}`}>افتح واتساب</a>
-                    ) : null}
-                  </div>
-                ) : null}
-
-                {open && chatErr ? <div className="chaterr">{chatErr}</div> : null}
 
                 <div className="when">{timeAgo(r.createdAt)}</div>
 
-                {open && wa && (
+                {wa && (
                   <a className="wabtn" target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}
                     href={`https://wa.me/${wa}?text=${encodeURIComponent(`أهلًا، بسأل عن طلبي${name ? ` (باسم ${name})` : ''}: ${summary(r).replace(/^طلبت: /, '')}`)}`}>
                     تابع حالة الطلب على واتساب
