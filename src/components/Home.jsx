@@ -100,9 +100,11 @@ export default function Home({ settings, products, offers, offersPending = false
     tgt.addEventListener('scroll', onWin, { passive: true });
     return () => { tgt.removeEventListener('scroll', onWin); clearTimeout(tm); };
   }, []);
+  // لو السلايد الظاهر فيديو: الدوران التلقائي بيقف خالص لحد ما المستخدم يسحب لسلايد تاني
+  const videoOn = !!(slides[idx] && slides[idx].type === 'video');
   // دوران تلقائي كل 4 ثواني ولفّ على الأول
   useEffect(() => {
-    if (slides.length < 2 || paused) return undefined;
+    if (slides.length < 2 || paused || videoOn) return undefined;
     const t = setInterval(() => {
       const el = carRef.current;
       if (!el || !el.firstChild) return;
@@ -112,7 +114,7 @@ export default function Home({ settings, products, offers, offersPending = false
       goTo((cur + 1) % slides.length);
     }, 4000);
     return () => clearInterval(t);
-  }, [slides.length, paused, idx]);
+  }, [slides.length, paused, idx, videoOn]);
   const COLORS = ['hs1', 'hs2', 'hs3', 'hs4'];
   const CATS = [
     { k: 'موبايلات جديدة', label: 'جديدة', icon: 'phoneNew', go: () => goTab('cats', 'موبايلات جديدة') },
