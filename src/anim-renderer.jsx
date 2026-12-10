@@ -356,6 +356,10 @@ export const animeReady = (a) => !!(a && a.video && a.video.src);
 // التطبيق بيسجّل هنا دالة تجيب الفيديو من الكاش المحلي؛ اللوحة بتسيبها زي ما هي
 let videoResolver = (src) => Promise.resolve(src);
 export function setVideoResolver(fn) { if (typeof fn === 'function') videoResolver = fn; }
+// بوستر محلي (أول فريم متحفظ على الجهاز): بيتعرض فورًا مكان الكارت الأسود
+let posterResolver = () => Promise.resolve('');
+export function setPosterResolver(fn) { if (typeof fn === 'function') posterResolver = fn; }
+const BRAND = '#D64F0A';
 
 const webmAlphaOk = () => {
   try {
@@ -379,6 +383,7 @@ function VideoStage({ video, playing, box, controls = false, onState = null, cro
   const dragRef = useRef(null);
   const [dim, setDim] = useState({ w: 0, h: 0 });
   const [url, setUrl] = useState('');
+  const [poster, setPoster] = useState('');
   const [failed, setFailed] = useState(0); // كود خطأ الوسائط: الملف مش بيتحمّل من الرابط
   const v = video || {};
   const px = clamp01(Number(crop && crop.x));
@@ -412,6 +417,14 @@ function VideoStage({ video, playing, box, controls = false, onState = null, cro
     window.addEventListener('advideo-ready', onReady);
     return () => window.removeEventListener('advideo-ready', onReady);
   }, [pick]);
+
+  // البوستر المحلي الأول، وبعده بوستر المستند من النت لو موجود
+  useEffect(() => {
+    let alive = true;
+    if (!pick) { setPoster(''); return undefined; }
+    Promise.resolve(posterResolver(pick)).then((p) => { if (alive && p) setPoster(p); }).catch(() => {});
+    return () => { alive = false; };
+  }, [pick, rev]);
 
   useEffect(() => {
     let alive = true;
@@ -486,12 +499,35 @@ function VideoStage({ video, playing, box, controls = false, onState = null, cro
           transform: rot ? `rotate(${rot}deg)` : undefined,
           transformOrigin: '50% 50%',
           overflow: 'hidden',
+          // مفيش بوستر لسه: لون الهوية بدل الأسود
+          backgroundColor: (poster || v.poster) ? undefined : BRAND,
         }}
       >
+        {(poster || v.poster) ? (
+          <img
+            className="ar-vposter"
+            src={poster || v.poster}
+            alt=""
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              objectPosition: `${px * 100}% ${py * 100}%`,
+              transform: pz > 1 ? `scale(${pz})` : undefined,
+              transformOrigin: `${px * 100}% ${py * 100}%`,
+              pointerEvents: 'none',
+              zIndex: 0,
+            }}
+          />
+        ) : null}
         <video
           ref={ref}
           className="ar-video"
           style={{
+            position: 'relative',
+            zIndex: 1,
             objectFit: 'cover',
             objectPosition: `${px * 100}% ${py * 100}%`,
             transform: pz > 1 ? `scale(${pz})` : undefined,
@@ -499,7 +535,6 @@ function VideoStage({ video, playing, box, controls = false, onState = null, cro
             pointerEvents: 'none',
           }}
           src={url || undefined}
-          poster={v.poster || undefined}
           controls={controls && !onCrop}
           onLoadedMetadata={report}
           onLoadedData={() => { setFailed(0); report(); }}

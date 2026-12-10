@@ -10,8 +10,21 @@ import HomeSkeleton from './Skeleton';
 // صورة الشريحة بتتحمّل لما تقرب من الشاشة، مش كل الشرائح مرة واحدة على نت ضعيف
 function SlideImg({ src, children, onClick }) {
   const lazy = useLazyBg(src);
+  // إطار الصورة بنسبة الصورة نفسها (مش نسبة ثابتة) عشان النص مايتقصّش أبدًا
+  const [ar, setAr] = useState(0);
+  useEffect(() => {
+    if (!src) return undefined;
+    let alive = true;
+    const im = new Image();
+    im.onload = () => {
+      if (alive && im.naturalWidth > 0 && im.naturalHeight > 0) setAr(im.naturalWidth / im.naturalHeight);
+    };
+    im.src = src;
+    return () => { alive = false; };
+  }, [src]);
+  const st = ar ? { ...(lazy.style || {}), aspectRatio: String(ar) } : lazy.style;
   return (
-    <div ref={lazy.ref} className="slide img" style={lazy.style} role="button" tabIndex={0} onClick={onClick}>
+    <div ref={lazy.ref} className="slide img" style={st} role="button" tabIndex={0} onClick={onClick}>
       {children}
     </div>
   );

@@ -64,11 +64,18 @@ export default function UpdateGate() {
     busy.current = true; setPhase('down');
     try {
       let pausedFrom = 0;
+      let lastPct = -2;
+      let lastMove = Date.now();
       for (;;) {
         const st = await downloadStatus();
         if (!st || st.state === 'none') throw new Error('net');
         if (st.state === 'error') throw new Error(st.error || 'net');
-        if (st.pct >= 0) setPct(st.pct);
+        if (st.pct >= 0) {
+          setPct(st.pct);
+          if (st.pct !== lastPct) { lastPct = st.pct; lastMove = Date.now(); }
+        }
+        // مفيش أي تقدّم خالص لمدة دقيقتين: نعرض إعادة المحاولة بدل ما الشاشة تفضل واقفة
+        if (Date.now() - lastMove > 120000) setStuck(true);
         if (st.state === 'paused') {
           if (!pausedFrom) pausedFrom = Date.now();
           setWaiting(true);
@@ -76,7 +83,8 @@ export default function UpdateGate() {
           // واقف أكتر من دقيقة: منسيبوش واقف — نعرض زرار إعادة المحاولة (التحديث جوّه التطبيق بس)
           if (Date.now() - pausedFrom > 60000) setStuck(true);
         } else {
-          pausedFrom = 0; setWaiting(false); setWhy(''); setStuck(false);
+          pausedFrom = 0; setWaiting(false); setWhy('');
+          if (Date.now() - lastMove < 120000) setStuck(false);
         }
         if (st.state === 'ready') break;
         await sleep(1000);

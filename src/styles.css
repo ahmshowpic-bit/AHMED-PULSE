@@ -374,7 +374,7 @@ textarea.finput { resize: none; }
 .svcgo { font-size: 12.5px; font-weight: 700; color: var(--acc); background: var(--acc-soft); padding: 7px 14px; border-radius: 99px; }
 
 /* هيرو متعدد الشرائح */
-.car { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 12px 20px 4px; scrollbar-width: none; container-type: inline-size; }
+.car { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 12px 20px 4px; scrollbar-width: none; container-type: inline-size; scroll-padding-inline: 20px; }
 .car::-webkit-scrollbar { display: none; }
 .slide { flex: 0 0 100%; scroll-snap-align: center; color: #fff; position: relative; overflow: hidden; border-radius: 24px; padding: 22px 20px 20px; min-height: 168px; border-radius: 6.8571cqw; padding: 6.2857cqw 5.7143cqw 5.7143cqw; min-height: 48cqw; }
 .slide::after { content: ''; position: absolute; border-radius: 50%; background: rgba(255,255,255,.10); width: 160px; height: 160px; left: -50px; top: -50px; width: 45.7143cqw; height: 45.7143cqw; left: -14.2857cqw; top: -14.2857cqw; }

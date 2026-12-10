@@ -4,10 +4,10 @@
 // - طول ما هو بينزل: الإعلان القديم اللي متحفظ بيفضل ظاهر، ولو مفيش، البانر بيتشال من غير أي شاشة تحميل.
 import { useEffect, useRef, useState } from 'react';
 import { db, ref, set, onValue, query, orderByChild, equalTo } from './firebase';
-import { setVideoResolver } from './anim-renderer';
+import { setVideoResolver, setPosterResolver } from './anim-renderer';
 import { BUNDLED_AD } from './bundled-anime';
 import {
-  idbGet, idbSet, idbClear, loadReady, videoReady, ensureVideo, cachedVideoUrl, metaGet, metaSet, videoId,
+  idbGet, idbSet, idbClear, loadReady, videoReady, ensureVideo, cachedVideoUrl, metaGet, metaSet, videoId, posterOf,
 } from './anim-cache';
 
 const CACHE_KEY = 'ad:v2'; // v2: النسخ القديمة من مستند الإعلان تتشال
@@ -16,6 +16,7 @@ const DEVICE_KEY = 'ad:device';
 
 // الفيديو بيتقرا من كاش الجهاز بس — لو مش متحفظ بيرجع فاضي (مفيش تشغيل من السيرفر)
 setVideoResolver(cachedVideoUrl);
+setPosterResolver(posterOf);
 
 const norm = (v) => {
   const rows = Object.entries(v || {}).map(([id, a]) => ({ id, ...a }));
@@ -84,13 +85,14 @@ const reportCached = (ad, bytes) => {
   try {
     const d = deviceId();
     if (!d || !ad || !ad.id) return;
-    set(ref(db, `adCache/${ad.id}/${d}`), {
+    const payload = {
       at: Date.now(),
       bytes: Number(bytes) || 0,
       n: dlCount(),
       key: videoId((ad.video && (ad.video.playSrc || ad.video.src)) || ''),
       persisted: persistState(),
-    }).catch(() => {});
+    };
+    set(ref(db, `adCache/${ad.id}/${d}`), payload).catch(() => {});
   } catch (e) { /* القواعد مانعة: مش مشكلة */ }
 };
 

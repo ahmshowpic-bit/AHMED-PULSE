@@ -252,6 +252,8 @@ export async function ensureVideo(src, onProgress) {
   await clearChunks(src);
   readySet.add(id);
   if (onProgress) onProgress(1, total, total);
+  // البوستر (أول فريم) بيتعمل بعد ما الفيديو يتحفظ، من غير ما يعطّل التشغيل
+  makePoster(blob, id).catch(() => {});
   // بلّغ الكروت إن الفيديو بقى متحفظ: تعيد قراءة الرابط المحلي من غير إعادة تشغيل
   try { window.dispatchEvent(new CustomEvent('advideo-ready', { detail: { src } })); } catch (e) { /* مش مشكلة */ }
   return true;
@@ -269,6 +271,55 @@ export async function cachedVideoUrl(src) {
   urlCache.set(id, u);
   readySet.add(id);
   return u;
+}
+
+/* ── بوستر محلي: أول فريم من الفيديو نفسه، بيتحفظ على الجهاز ──────
+   عشان الكارت ما يفضلش أسود ولا يستنى صورة من النت قبل ما الفيديو يشتغل. */
+async function makePoster(blob, id) {
+  try {
+    const u = URL.createObjectURL(blob);
+    const vid = document.createElement('video');
+    vid.muted = true;
+    vid.playsInline = true;
+    vid.preload = 'auto';
+    vid.src = u;
+    await new Promise((res) => {
+      let done = false;
+      const fin = () => { if (!done) { done = true; res(true); } };
+      vid.onloadeddata = fin;
+      vid.onerror = fin;
+      setTimeout(fin, 4000);
+    });
+    try { vid.currentTime = 0.12; } catch (e) { /* تجاهل */ }
+    await new Promise((res) => {
+      let done = false;
+      const fin = () => { if (!done) { done = true; res(true); } };
+      vid.onseeked = fin;
+      setTimeout(fin, 900);
+    });
+    const w = vid.videoWidth || 0;
+    const h = vid.videoHeight || 0;
+    if (!w || !h) { URL.revokeObjectURL(u); return ''; }
+    const k = Math.min(1, 720 / Math.max(w, h));
+    const c = document.createElement('canvas');
+    c.width = Math.max(2, Math.round(w * k));
+    c.height = Math.max(2, Math.round(h * k));
+    const ctx = c.getContext('2d');
+    ctx.drawImage(vid, 0, 0, c.width, c.height);
+    const dataUrl = c.toDataURL('image/jpeg', 0.72);
+    URL.revokeObjectURL(u);
+    if (!dataUrl || dataUrl.length < 1500) return '';
+    await metaSet('poster:' + id, dataUrl);
+    return dataUrl;
+  } catch (e) { return ''; }
+}
+
+export async function posterOf(src) {
+  if (!src) return '';
+  try {
+    const v = await metaGet('poster:' + videoId(src));
+    return typeof v === 'string' && v.startsWith('data:image') ? v : '';
+  } catch (e) { return ''; }
 }
 
 /* ── آخر إعلان شغال (عشان القديم يفضل ظاهر لحد ما الجديد يكمل) ── */
