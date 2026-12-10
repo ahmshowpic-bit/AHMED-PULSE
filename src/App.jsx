@@ -73,7 +73,8 @@ export default function App() {
   const legacyRaw = useSyncedNode('products', versions.products ?? null, null, refreshNonce, 0, !indexRaw);
   const indexSource = indexRaw || legacyRaw;
   const booting = !bootOver && (!settingsReady || !indexSource);
-  const offersRaw = useSyncedNode('offers', versions.offers ?? null, null, refreshNonce);
+  const [offersLoaded, setOffersLoaded] = useState(false);
+  const offersRaw = useSyncedNode('offers', versions.offers ?? null, null, refreshNonce, undefined, true, () => setOffersLoaded(true));
 
   // الإعلان: أول إعلان حالته live بالترتيب. لو مفيش إعلان ظاهر، البانر بيتشال من الرئيسية خالص.
   const { list: liveAnims, prev: animsPrev, fading: animsFading, onCycle: animCycle } = useLiveAnimations();
@@ -109,7 +110,7 @@ export default function App() {
   const orderIfAvailable = (p) => { if (!isSold(p)) setOrderProduct(p); };
 
   // العروض: بتترسم من الكاش فورًا، وأي تغيير بييجي cross-fade بنفس مدة الحركات
-  const { list: offers, pending: offersPending, placeholder: offersPlaceholder } = useLiveOffers(offersRaw);
+  const { list: offers, pending: offersPending, placeholder: offersPlaceholder } = useLiveOffers(offersRaw, offersLoaded);
 
   // شاشة البداية بتتقفل لما بيانات المتجر توصل وأول شاشة تترسم فعلاً (مش بعد وقت ثابت)
   useEffect(() => {

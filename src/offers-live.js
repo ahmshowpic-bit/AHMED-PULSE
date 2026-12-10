@@ -71,8 +71,10 @@ export function preload(urls) {
  * بلوك داكن بمقاس الشريحة، ولما الداتا توصل بيعمل fade للبانر الحقيقي.
  * الكاش بقى fallback للأوفلاين بس (لو مفيش قراءة خلال ٦ ثواني).
  */
-export function useLiveOffers(raw) {
+export function useLiveOffers(raw, loaded = false) {
   const [state, setState] = useState({ list: [], pending: true, placeholder: false, offline: false });
+  // عشان نفرّق بين «لسه مستنيين» و«السيرفر قال مفيش عروض»
+  const seenRef = useRef(false);
 
   // بعد ثانيتين من غير داتا: بلوك داكن هادي بمقاس الشريحة
   useEffect(() => {
@@ -94,10 +96,28 @@ export function useLiveOffers(raw) {
     return () => clearTimeout(t);
   }, []);
 
+  // السيرفر خلّص قراءة وقال «مفيش عروض» = قايمة فاضية، والكاش يتمسح (مش fallback)
   useEffect(() => {
-    if (!raw) return undefined;
+    if (!loaded || raw) return;
+    seenRef.current = false;
+    setState({ list: [], pending: false, placeholder: false, offline: false });
+    writeCache([]);
+  }, [loaded, raw]);
+
+  useEffect(() => {
+    if (!raw) {
+      // السيرفر رجّع فاضي بعد ما كانت فيه قراءة حقيقية = العروض اتشالت:
+      // الشرائح تتشال فورًا والكاش يتمسح، مش تفضل ظاهرة من الكاش.
+      if (seenRef.current) {
+        seenRef.current = false;
+        setState({ list: [], pending: false, placeholder: false, offline: false });
+        writeCache([]);
+      }
+      return undefined;
+    }
     let alive = true;
     const rows = normOffers(raw);
+    seenRef.current = true;
     preload(imageUrls(rows)).then(() => {
       if (!alive) return;
       setState({ list: rows, pending: false, placeholder: false, offline: false });

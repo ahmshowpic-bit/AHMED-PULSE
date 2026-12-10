@@ -220,7 +220,7 @@ export function useLiveNode(path, fallback) {
 
 // قراءة بتوفير في التحميل: بيسمع رقم نسخة الجدول من settings/versions (نود صغير جدًا متقروش أصلًا)
 // ومبيسحبش الجدول كله غير لما النسخة تتغير — التبويبات الكبيرة بقت صفر تحميل لو مفيش جديد
-export function useSyncedNode(path, version, fallback, nonce, limit, enabled = true) {
+export function useSyncedNode(path, version, fallback, nonce, limit, enabled = true, onLoaded = null) {
   const cacheKey = `cache:${path}`;
   const verKey = `ver:${path}`;
   const [value, setValue] = useState(fallback);
@@ -231,7 +231,7 @@ export function useSyncedNode(path, version, fallback, nonce, limit, enabled = t
     (async () => {
       const [cached, cachedVer] = await Promise.all([idbGet(cacheKey), idbGet(verKey)]);
       if (alive && cached !== undefined) setValue(cached);
-      if (cached !== undefined && cachedVer === version) return; // مفيش تغيير — مفيش أي تحميل
+      if (cached !== undefined && cachedVer === version) { if (onLoaded) onLoaded(); return; } // مفيش تغيير — مفيش أي تحميل
       // limit: بنجيب آخر N مفتاح بس (orderByKey + limitToLast). مفاتيح Firebase بترتيب زمني،
       // فآخر N مفتاح = أحدث N عنصر، والداتا اللي بتتنزّل من السيرفر على قد اللي معروض.
       if (limit) {
@@ -240,6 +240,7 @@ export function useSyncedNode(path, version, fallback, nonce, limit, enabled = t
           if (alive) setValue(v);
           idbSet(cacheKey, v);
           idbSet(verKey, version ?? null);
+          if (alive && onLoaded) onLoaded();
         });
         return;
       }
@@ -248,6 +249,7 @@ export function useSyncedNode(path, version, fallback, nonce, limit, enabled = t
       if (alive) setValue(v);
       idbSet(cacheKey, v);
       idbSet(verKey, version ?? null);
+      if (alive && onLoaded) onLoaded();
     })().catch((e) => { console.warn('[sync]', path, (e && e.message) || e); });
     return () => { alive = false; if (off) off(); };
   }, [path, version, nonce, limit, enabled]);
