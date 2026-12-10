@@ -60,9 +60,7 @@ export default function App() {
 
   // الإعلان: أول إعلان حالته live بالترتيب. لو مفيش إعلان ظاهر، البانر بيتشال من الرئيسية خالص.
   const { list: liveAnims, prev: animsPrev, fading: animsFading, onCycle: animCycle } = useLiveAnimations();
-  const adList = useMemo(() => (liveAnims || []).filter((a) => a && (a.asset === 'video'
-    ? !!(a.video && a.video.src)
-    : !!(a.lottie && (a.lottie.data || a.lottie.src)))), [liveAnims]);
+  const adList = useMemo(() => (liveAnims || []).filter((a) => !!(a && a.video && a.video.src)), [liveAnims]);
   const animCard = adList.length ? adList[0] : null;
   const animCardPrev = animsPrev && animsPrev.length ? animsPrev[0] : null;
   const onAnimCycle = animCycle;
