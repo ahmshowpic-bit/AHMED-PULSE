@@ -10,7 +10,7 @@ import {
   idbGet, idbSet, idbClear, loadReady, videoReady, ensureVideo, cachedVideoUrl, metaGet, metaSet,
 } from './anim-cache';
 
-const CACHE_KEY = 'ad:v1';
+const CACHE_KEY = 'ad:v2'; // v2: النسخ القديمة من مستند الإعلان تتشال
 const FADE_MS = 460;
 const DEVICE_KEY = 'ad:device';
 
@@ -57,6 +57,22 @@ const deviceId = () => {
 };
 
 // بلاغ للوحة: الجهاز ده بقى عنده الإعلان كامل (مؤشر «مستقر على الأجهزة»)
+// نسخة الكاش بتدّي رابط الفيديو المحفوظ بس. أي حقل عرض (قص/دوران/ارتفاع/نص)
+// لازم ييجي من مستند السيرفر، وإلا تعديل اللوحة يبان في اللوحة وميظهرش في التطبيق.
+const sameVideo = (a, b) => {
+  const u = (x) => (x && x.video && (x.video.src || x.video.playSrc)) || '';
+  return !!u(a) && u(a) === u(b);
+};
+const withFreshLook = (cached, fresh) => {
+  if (!cached) return fresh || null;
+  if (!fresh || !sameVideo(cached, fresh)) return cached;
+  return {
+    ...cached,
+    ...fresh,
+    video: cached.video, // الملف المحفوظ هو اللي بيتشغل
+  };
+};
+
 const reportCached = (ad, bytes) => {
   try {
     const d = deviceId();
@@ -93,16 +109,16 @@ export function useLiveAnimations() {
       const url = adVideoUrl(first);
       if (isLocal(url) || videoReady(url)) {
         show(first);
-        metaSet('lastGood', first).catch(() => {});
+        metaSet('lastGood2', first).catch(() => {});
         return;
       }
-      const last = await metaGet('lastGood').catch(() => null);
-      if (last && usable(last) && videoReady(adVideoUrl(last))) show(last);
+      const last = await metaGet('lastGood2').catch(() => null);
+      if (last && usable(last) && videoReady(adVideoUrl(last))) show(withFreshLook(last, first));
       else show(BUNDLED_AD); // مفيش حاجة متحفظة: الإعلان المدمج في التطبيق يظهر لحد ما الجديد يكمل
       const ok = await ensureVideo(url, (f) => setState((s) => ({ ...s, progress: f })));
       if (ok) {
         show(first);
-        metaSet('lastGood', first).catch(() => {});
+        metaSet('lastGood2', first).catch(() => {});
         reportCached(first, first.video && first.video.bytes);
       }
     } finally {
