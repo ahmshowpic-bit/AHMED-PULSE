@@ -32,12 +32,15 @@ export default function Home({ settings, products, offers, offersPending = false
   const latest = useMemo(() => products.slice(0, 4), [products]);
   // كل العروض اللي الأدمن علّمها "هيرو" بتظهر كشرائح بتتسحب. لو مفيش، أحدث عرض. لو مفيش عروض خالص، البطاقة الافتراضية من الإعدادات.
   // إعلان الفيديو بيقعد سلايد جوه نفس كاروسيل العروض (مكان صور العروض) مش كارت لوحده
-  const videoAd = animCard && animCard.video && animCard.video.src ? animCard : null;
+  const adIsLottie = !!(animCard && animCard.asset === 'lottie' && animCard.lottie && (animCard.lottie.data || animCard.lottie.src));
+  const adIsVideo = !!(animCard && !adIsLottie && animCard.video && animCard.video.src);
+  const videoAd = adIsVideo || adIsLottie ? animCard : null;
+  const adSlideType = adIsVideo ? 'video' : (adIsLottie ? 'lottie' : '');
   const slides = useMemo(() => {
     const carousel = offers; // مفيش خلفية كاملة خلاص — كل العروض شرائح
     const heroes = carousel.filter((o) => o.hero);
     const list = heroes.length ? heroes : carousel.slice(0, 1);
-    const videoSlide = videoAd ? [{ id: `vid-${videoAd.id || 'ad'}`, type: 'video' }] : [];
+    const videoSlide = videoAd ? [{ id: `ad-${videoAd.id || 'ad'}`, type: adSlideType }] : [];
     if (list.length === 0) {
       return [...videoSlide, { id: 'default', badge: settings.heroBadge, title: settings.heroTitle, text: settings.heroText, btn: 'اطلب صيانة', dest: 'tab:fix' }];
     }
@@ -52,7 +55,7 @@ export default function Home({ settings, products, offers, offersPending = false
       btn: o.btnLabel || 'شوف العرض',
       dest: o.dest || '',
     }))];
-  }, [offers, settings, videoAd]);
+  }, [offers, settings, videoAd, adSlideType]);
 
   const [idx, setIdx] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -150,9 +153,9 @@ export default function Home({ settings, products, offers, offersPending = false
         onTouchStart={hold} onTouchMove={hold} onPointerDown={hold}
         onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
         {slides.map((sl, i) => (
-          sl.type === 'video' ? (
-            <div key={sl.id} className="slide vid">
-              <AnimSwap anim={videoAd} prev={null} fading={false} onCycle={animCycle} />
+          sl.type === 'video' || sl.type === 'lottie' ? (
+            <div key={sl.id} className={`slide ${sl.type === 'video' ? 'vid' : 'lot'}`}>
+              <AnimSwap anim={adIsLottie ? { ...videoAd, overlay: { ...(videoAd.overlay || {}), enabled: false } } : videoAd} prev={null} fading={false} onCycle={animCycle} />
             </div>
           ) : sl.type === 'image' && sl.image ? (
             <SlideImg key={sl.id} src={bannerImage(sl.image)} onClick={() => (sl.dest ? openDest(sl.dest) : goTab('cats'))}>

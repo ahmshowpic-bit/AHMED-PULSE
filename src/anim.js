@@ -31,7 +31,8 @@ export const adVideoUrl = (a) => {
 };
 
 const isLocal = (u) => !!u && !/^https?:/i.test(u);
-const usable = (a) => !!(a && a.video && adVideoUrl(a));
+const isLottieAd = (a) => !!(a && a.asset === 'lottie' && a.lottie && (a.lottie.data || a.lottie.src));
+const usable = (a) => !!(a && ((a.video && adVideoUrl(a)) || isLottieAd(a)));
 
 function readCache() {
   try {
@@ -90,6 +91,8 @@ export function useLiveAnimations() {
       await loadReady();
       const first = (rows || []).find(usable) || null;
       if (!first) { show(null); return; }
+      // إعلان Lottie مدمج في البيانات: مفيش ملف يتنزّل، بيتعرض على طول
+      if (isLottieAd(first)) { show(first); metaSet('lastGood', first).catch(() => {}); return; }
       const url = adVideoUrl(first);
       if (isLocal(url) || videoReady(url)) {
         show(first);
