@@ -19,7 +19,7 @@ import { Icon } from './icons';
 import { autoPush, syncPush, initNotificationTap } from './push';
 import AnimSwap from './components/AnimSwap';
 import { useLiveAnimations, cardAnimOf } from './anim';
-import { pickForHour, normalizeSlots } from './anim-renderer';
+
 import { useLiveOffers } from './offers-live';
 import { bannerImage } from './defaults';
 import { visibleProducts, isSold } from './productState';
@@ -51,35 +51,14 @@ export default function App() {
   const loadMoreProducts = React.useCallback(() => setPLimit((n) => n + 12), []);
   const offersRaw = useSyncedNode('offers', versions.offers ?? null, null, refreshNonce);
 
-  // الحركات: اللي حالتها live بس. واحدة كارت في أول الرئيسية، وواحدة (اختياري) خلفية الشاشة كلها.
+  // الإعلان: أول إعلان حالته live بالترتيب. لو مفيش إعلان ظاهر، البانر بيتشال من الرئيسية خالص.
   const { list: liveAnims, prev: animsPrev, fading: animsFading, onCycle: animCycle } = useLiveAnimations();
-  // شخصية البانر بتحيا اليوم: الترحيب مرة واحدة كل فتحة تطبيق، وبعده لوب الوقت الحالي — كله من ساعة الجهاز
-  const [hourNow, setHourNow] = useState(() => new Date().getHours());
-  useEffect(() => {
-    const tick = () => setHourNow(new Date().getHours());
-    const t = setInterval(tick, 30000); // لو الساعة عدّت حدود الوقت والتطبيق مفتوح، الحركة بتتغير لوحدها
-    document.addEventListener('visibilitychange', tick);
-    return () => { clearInterval(t); document.removeEventListener('visibilitychange', tick); };
-  }, []);
-  // جدول أوقات اليوم: من إعدادات المتجر (settings/animeSlots)، ولو مش موجود أو بايظ بيرجع للجدول المدمج
-  const slots = useMemo(() => normalizeSlots(settingsRaw && settingsRaw.animeSlots).slots, [settingsRaw]);
-  const greetingAnim = useMemo(() => pickForHour(liveAnims, 'greeting', hourNow, slots), [liveAnims, hourNow, slots]);
-  const idleAnim = useMemo(() => pickForHour(liveAnims, 'idle', hourNow, slots), [liveAnims, hourNow, slots]);
-  const [greeted, setGreeted] = useState(() => { try { return sessionStorage.getItem('anim:greeted') === '1'; } catch (e) { return false; } });
-  const greetingOn = !!greetingAnim && !greeted;
-  const animCardRaw = greetingOn ? greetingAnim : (idleAnim || greetingAnim);
-  // الترحيب بيتشغّل مرة واحدة: بنقفل التكرار عليه في التطبيق حتى لو الملف متكرر
-  const animCard = useMemo(() => (animCardRaw && animCardRaw.role === 'greeting' ? { ...animCardRaw, lottie: { ...(animCardRaw.lottie || {}), loop: false } } : animCardRaw), [animCardRaw]);
-  const animCardPrev = useMemo(() => (greetingOn ? pickForHour(animsPrev, 'greeting', hourNow, slots) : (pickForHour(animsPrev, 'idle', hourNow, slots) || pickForHour(animsPrev, 'greeting', hourNow, slots))), [animsPrev, greetingOn, hourNow, slots]);
-  // آخر لفة للترحيب = خلص: نقفل الفتحة دي ونكمّل على الـidle
-  const onAnimCycle = () => {
-    if (greetingOn) {
-      setGreeted(true);
-      try { sessionStorage.setItem('anim:greeted', '1'); } catch (e) { /* الويب فيو قافل التخزين */ }
-      return;
-    }
-    animCycle();
-  };
+  const adList = useMemo(() => (liveAnims || []).filter((a) => a && (a.asset === 'video'
+    ? !!(a.video && a.video.src)
+    : !!(a.lottie && (a.lottie.data || a.lottie.src)))), [liveAnims]);
+  const animCard = adList.length ? adList[0] : null;
+  const animCardPrev = animsPrev && animsPrev.length ? animsPrev[0] : null;
+  const onAnimCycle = animCycle;
 
   const settings = useMemo(() => ({ ...DEFAULT_SETTINGS, ...(settingsRaw || {}) }), [settingsRaw]);
 

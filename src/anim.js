@@ -5,7 +5,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { db, ref, onValue, query, orderByChild, equalTo } from './firebase';
 import { animeTotalMs, setVideoResolver } from './anim-renderer';
-import { BUNDLED_ANIMES } from './bundled-anime';
 import { idbGet, idbSet, cachedVideoUrl } from './anim-cache';
 
 const CACHE_KEY = 'anim:v4';
@@ -36,6 +35,11 @@ function readCache() {
     if (!o || !Array.isArray(o.list) || !o.list.length) return null;
     return o.list;
   } catch (e) { return null; }
+}
+
+function clearCache() {
+  try { localStorage.removeItem(CACHE_KEY); } catch (e) { /* تجاهل */ }
+  try { idbSet([]); } catch (e) { /* تجاهل */ }
 }
 
 function writeCache(list) {
@@ -77,7 +81,7 @@ const validAnim = (a) => !!(a && (a.asset === 'video' ? (a.video && a.video.src)
 
 export function useLiveAnimations() {
   const cached = useRef(readCache());
-  const [state, setState] = useState(() => ({ list: cached.current || BUNDLED_ANIMES, prev: null, fading: false }));
+  const [state, setState] = useState(() => ({ list: cached.current || [], prev: null, fading: false }));
   const stateRef = useRef(state);
   stateRef.current = state;
   const pendingRef = useRef(null);
@@ -127,8 +131,13 @@ export function useLiveAnimations() {
       const live = all.filter(validAnim);
       // بيانات بايظة أو ناقصة: نسيب اللي شغال زي ما هو
       if (all.length && !live.length) return;
-      // مفيش أنمي live على السيرفر: الشخصية المدمجة في التطبيق هي اللي بتظهر
-      const rows = live.length ? live : BUNDLED_ANIMES;
+      // مفيش إعلان ظاهر على السيرفر: البانر بيتشال خالص والكاش يتمسح
+      if (!live.length) {
+        clearCache();
+        if (stateRef.current.list.length) setState({ list: [], prev: null, fading: false });
+        return;
+      }
+      const rows = live;
       if (hashOf(rows) === hashOf(stateRef.current.list)) return;
       pendingRef.current = rows;
       Promise.all([
