@@ -61,8 +61,28 @@ const urlCache = new Map(); // src → objectURL
 const readySet = new Set(); // src متأكد إنه متحفظ
 let readyLoaded = false;
 
-const videoKey = (src) => `v:${src}`;
-const chunkKey = (src, i) => `c:${src}#${i}`;
+// هوية المحتوى: المفتاح هو ملف الفيديو نفسه مش الرابط بالحرف.
+// Cloudinary: /video/upload/<تحويلات>/v<رقم النسخة>/<publicId>.<امتداد>
+// المفتاح = <الاستضافة>/<publicId>@v<رقم النسخة> — رقم النسخة بيتغير بس لما الملف نفسه يترفع تاني.
+// أي تحويل أو باراميتر في الرابط (f_mp4, w_800, ?v=…) مبيأثرش على المفتاح.
+export function videoId(src) {
+  if (!src) return '';
+  if (!/^https?:/i.test(src)) return src;
+  try {
+    const u = new URL(src);
+    const m = /\/video\/upload\/(?:[^/]+\/)*?(v\d+)\/(.+)$/.exec(u.pathname);
+    if (m) {
+      const pub = m[2].replace(/\.[a-z0-9]+$/i, '');
+      return `${u.host}/${pub}@${m[1]}`;
+    }
+    const m2 = /\/video\/upload\/(?:[^/]+\/)*?(.+)$/.exec(u.pathname);
+    if (m2) return `${u.host}/${m2[1].replace(/\.[a-z0-9]+$/i, '')}`;
+  } catch (e) { /* مش رابط عادي: نستخدمه زي ما هو */ }
+  return src;
+}
+
+const videoKey = (src) => `v:${videoId(src)}`;
+const chunkKey = (src, i) => `c:${videoId(src)}#${i}`;
 
 export async function loadReady() {
   if (readyLoaded) return readySet;
@@ -75,13 +95,33 @@ export async function loadReady() {
       rq.onerror = () => resolve([]);
     });
     keys.forEach((k) => { if (String(k).startsWith('v:')) readySet.add(String(k).slice(2)); });
+    // ترحيل: النسخ القديمة كانت متخزنة بالرابط الكامل. بننقلها للمفتاح الجديد
+    // عشان الجهاز اللي عنده الفيديو ما ينزّلهوش تاني بعد التحديث.
+    for (let i = 0; i < keys.length; i += 1) {
+      const k = String(keys[i]);
+      if (!k.startsWith('v:')) continue;
+      const oldSrc = k.slice(2);
+      if (!/^https?:/i.test(oldSrc)) continue;
+      const nid = videoId(oldSrc);
+      if (nid === oldSrc) continue;
+      if (readySet.has(nid)) { await tx(VSTORE, 'readwrite', (st) => { st.delete(k); return true; }); continue; }
+      const rec = await tx(VSTORE, 'readonly', (st) => reqOf(st.get(k)));
+      if (rec && rec.ok && rec.blob) {
+        await tx(VSTORE, 'readwrite', (st) => {
+          st.put({ ...rec, id: nid, src: oldSrc }, `v:${nid}`);
+          st.delete(k);
+          return true;
+        });
+        readySet.add(nid);
+      }
+    }
     readyLoaded = true;
   } catch (e) { readyLoaded = true; }
   return readySet;
 }
 
 // متزامنة بعد loadReady: هل الفيديو ده متحفظ ومتأكد؟
-export const videoReady = (src) => !!src && readySet.has(src);
+export const videoReady = (src) => !!src && readySet.has(videoId(src));
 
 async function metaOf(src) {
   const v = await tx(VSTORE, 'readonly', (s) => reqOf(s.get(videoKey(src))));
@@ -89,8 +129,9 @@ async function metaOf(src) {
 }
 
 export async function dropVideo(src) {
-  urlCache.forEach((u, k) => { if (k === src) { try { URL.revokeObjectURL(u); } catch (e) { /* تجاهل */ } urlCache.delete(k); } });
-  readySet.delete(src);
+  const id = videoId(src);
+  urlCache.forEach((u, k) => { if (k === id) { try { URL.revokeObjectURL(u); } catch (e) { /* تجاهل */ } urlCache.delete(k); } });
+  readySet.delete(id);
   await tx(VSTORE, 'readwrite', (s) => { s.delete(videoKey(src)); return true; });
   await clearChunks(src);
 }
@@ -105,7 +146,7 @@ async function clearChunks(src) {
       rq.onsuccess = () => {
         const c = rq.result;
         if (!c) { resolve(true); return; }
-        if (String(c.key).startsWith(`c:${src}#`)) c.delete();
+        if (String(c.key).startsWith(`c:${videoId(src)}#`)) c.delete();
         c.continue();
       };
       rq.onerror = () => resolve(false);
@@ -125,7 +166,7 @@ async function chunkIndex(src) {
         const c = rq.result;
         if (!c) { resolve(true); return; }
         const k = String(c.key);
-        const pre = `c:${src}#`;
+        const pre = `c:${videoId(src)}#`;
         if (k.startsWith(pre)) out.add(Number(k.slice(pre.length)));
         c.continue();
       };
@@ -170,7 +211,8 @@ async function fetchRange(src, start, end) {
 export async function ensureVideo(src, onProgress) {
   if (!src || !/^https?:/i.test(src)) return !!src;
   await loadReady();
-  if (readySet.has(src)) return true;
+  const id = videoId(src);
+  if (readySet.has(id)) return true;
   const total = await totalBytesOf(src);
   if (!total) return false;
   const count = Math.ceil(total / CHUNK_BYTES);
@@ -198,9 +240,17 @@ export async function ensureVideo(src, onProgress) {
   }
   const blob = new Blob(parts, { type: 'video/mp4' });
   if (blob.size !== total) { await clearChunks(src); return false; }
-  await tx(VSTORE, 'readwrite', (s) => { s.put({ blob, bytes: total, at: Date.now(), ok: true }, videoKey(src)); return true; });
+  let sha = '';
+  try {
+    if (window.crypto && window.crypto.subtle && blob.arrayBuffer) {
+      const buf = await blob.arrayBuffer();
+      const h = await window.crypto.subtle.digest('SHA-256', buf);
+      sha = Array.prototype.map.call(new Uint8Array(h), (b) => (`0${b.toString(16)}`).slice(-2)).join('');
+    }
+  } catch (e) { /* مش مشكلة: المفتاح مش معتمد على الهاش */ }
+  await tx(VSTORE, 'readwrite', (st) => { st.put({ blob, bytes: total, at: Date.now(), ok: true, id, src, sha }, videoKey(src)); return true; });
   await clearChunks(src);
-  readySet.add(src);
+  readySet.add(id);
   if (onProgress) onProgress(1, total, total);
   // بلّغ الكروت إن الفيديو بقى متحفظ: تعيد قراءة الرابط المحلي من غير إعادة تشغيل
   try { window.dispatchEvent(new CustomEvent('advideo-ready', { detail: { src } })); } catch (e) { /* مش مشكلة */ }
@@ -211,12 +261,13 @@ export async function ensureVideo(src, onProgress) {
 export async function cachedVideoUrl(src) {
   if (!src) return '';
   if (!/^https?:/i.test(src)) return src; // ملف مدمج جوه التطبيق
-  if (urlCache.has(src)) return urlCache.get(src);
+  const id = videoId(src);
+  if (urlCache.has(id)) return urlCache.get(id);
   const meta = await metaOf(src);
   if (!meta) return '';
   const u = URL.createObjectURL(meta.blob);
-  urlCache.set(src, u);
-  readySet.add(src);
+  urlCache.set(id, u);
+  readySet.add(id);
   return u;
 }
 

@@ -7,7 +7,7 @@ import { db, ref, set, onValue, query, orderByChild, equalTo } from './firebase'
 import { setVideoResolver } from './anim-renderer';
 import { BUNDLED_AD } from './bundled-anime';
 import {
-  idbGet, idbSet, idbClear, loadReady, videoReady, ensureVideo, cachedVideoUrl, metaGet, metaSet,
+  idbGet, idbSet, idbClear, loadReady, videoReady, ensureVideo, cachedVideoUrl, metaGet, metaSet, videoId,
 } from './anim-cache';
 
 const CACHE_KEY = 'ad:v2'; // v2: النسخ القديمة من مستند الإعلان تتشال
@@ -73,11 +73,24 @@ const withFreshLook = (cached, fresh) => {
   };
 };
 
+// عدّاد التنزيلات على الجهاز: كل مرة الفيديو ينزل ويكتمل بيتزود واحد،
+// وبيتبعت مع التقرير عشان نعرف من الأرقام إن الفيديو بينزل مرة واحدة بس.
+const DL_KEY = 'ad:dl';
+const dlCount = () => { try { return Number(localStorage.getItem(DL_KEY)) || 0; } catch (e) { return 0; } };
+const bumpDl = () => { const n = dlCount() + 1; try { localStorage.setItem(DL_KEY, String(n)); } catch (e) { /* تجاهل */ } return n; };
+const persistState = () => { try { return localStorage.getItem('ad:persist') === '1'; } catch (e) { return false; } };
+
 const reportCached = (ad, bytes) => {
   try {
     const d = deviceId();
     if (!d || !ad || !ad.id) return;
-    set(ref(db, `adCache/${ad.id}/${d}`), { at: Date.now(), bytes: Number(bytes) || 0 }).catch(() => {});
+    set(ref(db, `adCache/${ad.id}/${d}`), {
+      at: Date.now(),
+      bytes: Number(bytes) || 0,
+      n: dlCount(),
+      key: videoId((ad.video && (ad.video.playSrc || ad.video.src)) || ''),
+      persisted: persistState(),
+    }).catch(() => {});
   } catch (e) { /* القواعد مانعة: مش مشكلة */ }
 };
 
@@ -126,6 +139,7 @@ export function useLiveAnimations() {
       else show(BUNDLED_AD); // مفيش حاجة متحفظة: الإعلان المدمج في التطبيق يظهر لحد ما الجديد يكمل
       const ok = await ensureVideo(url, (f) => setState((s) => ({ ...s, progress: f })));
       if (ok) {
+        bumpDl();
         show(first, true); // الملف بقى على الجهاز: لازم الرسم يتحدث فورًا
         metaSet('lastGood2', first).catch(() => {});
         reportCached(first, first.video && first.video.bytes);
@@ -136,6 +150,16 @@ export function useLiveAnimations() {
   };
   const prepareRef = useRef(prepare);
   prepareRef.current = prepare;
+
+  // النت رجع بعد ما كان قاطع: نكمّل التنزيل من غير ما نستنى فتحة جديدة للتطبيق.
+  useEffect(() => {
+    const onOnline = () => {
+      const ad = stateRef.current.list[0];
+      if (ad && !videoReady(adVideoUrl(ad))) prepareRef.current([ad]);
+    };
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, []);
 
   useEffect(() => {
     let alive = true;

@@ -11,9 +11,12 @@ createRoot(document.getElementById('root')).render(
   </React.StrictMode>
 );
 
-// طلب تخزين دائم: يخلي المتصفح ميمسحش الكاش ولا الصور تلقائيًا (زي فيسبوك)
+// طلب تخزين دائم: يخلي المتصفح ميمسحش الكاش ولا الصور تلقائيًا (زي فيسبوك).
+// بنسجّل النتيجة (ad:persist) عشان التقرير يوضح إذا كان التخزين محمي فعلاً على الجهاز.
 if (navigator.storage && navigator.storage.persist) {
-  navigator.storage.persist().catch(() => {});
+  navigator.storage.persist().then((ok) => {
+    try { localStorage.setItem('ad:persist', ok ? '1' : '0'); } catch (e) { /* تجاهل */ }
+  }).catch((e) => { console.warn('persist', e); });
 }
 
 initNativeForeground();
