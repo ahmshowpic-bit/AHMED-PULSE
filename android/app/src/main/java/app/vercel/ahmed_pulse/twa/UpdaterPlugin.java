@@ -142,6 +142,9 @@ public class UpdaterPlugin extends Plugin {
             rq.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
             rq.setAllowedOverMetered(true);
             rq.setAllowedOverRoaming(true);
+            // مش Wi-Fi بس: واي فاي أو موبايل، ومن غير ما يستنى الجهاز يبقى فاضي
+            rq.setAllowedNetworkTypes(DownloadManager.Request.NETWORK_WIFI | DownloadManager.Request.NETWORK_MOBILE);
+            rq.setRequiresDeviceIdle(false);
             rq.setDestinationUri(Uri.fromFile(out));
             long id = dm().enqueue(rq);
             prefs().edit().putLong("dl_id", id).putLong("dl_code", minCode).putLong("dl_min", minCode).putString("dl_sha", wantSha == null ? "" : wantSha).apply();
@@ -173,7 +176,11 @@ public class UpdaterPlugin extends Plugin {
             } else if (st == DownloadManager.STATUS_FAILED) {
                 clearDownload(); r.put("state", "error"); r.put("error", "net");
             } else if (st == DownloadManager.STATUS_PAUSED) {
+                int reason = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON));
                 r.put("state", "paused");
+                r.put("reason", reason == DownloadManager.PAUSED_WAITING_FOR_NETWORK ? "waiting-network"
+                        : reason == DownloadManager.PAUSED_QUEUED_FOR_WIFI ? "queued-wifi"
+                        : reason == DownloadManager.PAUSED_WAITING_TO_RETRY ? "retry" : "unknown");
             } else {
                 r.put("state", "running");
             }
@@ -207,6 +214,18 @@ public class UpdaterPlugin extends Plugin {
             if (code2 < minCode || code2 <= installedCode()) return "stale:" + code2;
             return null;
         } catch (Exception e) { return "bad-apk"; }
+    }
+
+    // فتح رابط بره التطبيق (متصفح) — للتحميل اليدوي لو مدير التنزيل وقف
+    @PluginMethod
+    public void openUrl(PluginCall call) {
+        final String url = call.getString("url", "");
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (Exception e) { call.reject("url: " + e.getMessage()); }
     }
 
     @PluginMethod

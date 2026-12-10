@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { checkForUpdate, downloadApk, downloadStatus, installApk, openInstallSettings, canInstallNow, updaterAvailable } from '../updater';
+import { checkForUpdate, downloadApk, downloadStatus, installApk, openInstallSettings, canInstallNow, updaterAvailable, openInBrowser, apkUrl } from '../updater';
 
 // شاشة التحديث الإجباري (من غير أي زرار تخطي): بتفتح فوق كل حاجة لو فيه إصدار أحدث.
 // من غير نت أو لو الفحص فشل: مفيش قفل (التطبيق يفتح عادي).
@@ -25,6 +25,8 @@ export default function UpdateGate() {
   const snoozed = useRef(0);
   const [fails, setFails] = useState(0);
   const [waiting, setWaiting] = useState(false);
+  const [stuck, setStuck] = useState(false); // التنزيل واقف أكتر من دقيقة
+  const [why, setWhy] = useState('');
   const lastCheck = useRef(0);
   const uRef = useRef(null);
   uRef.current = u;
@@ -61,12 +63,21 @@ export default function UpdateGate() {
   const follow = async (info) => {
     busy.current = true; setPhase('down');
     try {
+      let pausedFrom = 0;
       for (;;) {
         const st = await downloadStatus();
         if (!st || st.state === 'none') throw new Error('net');
         if (st.state === 'error') throw new Error(st.error || 'net');
         if (st.pct >= 0) setPct(st.pct);
-        setWaiting(st.state === 'paused');
+        if (st.state === 'paused') {
+          if (!pausedFrom) pausedFrom = Date.now();
+          setWaiting(true);
+          setWhy(st.reason || '');
+          // واقف أكتر من دقيقة: منسيبوش واقف — نعرض إعادة المحاولة وفتح اللينك في المتصفح
+          if (Date.now() - pausedFrom > 60000) setStuck(true);
+        } else {
+          pausedFrom = 0; setWaiting(false); setWhy(''); setStuck(false);
+        }
         if (st.state === 'ready') break;
         await sleep(1000);
       }
@@ -105,6 +116,18 @@ export default function UpdateGate() {
   if (!u) return null;
   const label = { ready: 'حدّث الآن', perm: 'السماح بالتثبيت', down: 'جاري التنزيل…', installing: 'كمّل التثبيت', error: 'جرّب تاني' }[phase];
   const onBtn = () => { if (phase === 'down') return; if (phase === 'installing') { installApk().catch(() => setPhase('ready')); return; } go(); };
+  // إعادة المحاولة: بنلغي الطلب الواقف ونبدأ تنزيل جديد
+  const retry = async () => {
+    if (!u || busy.current) return;
+    setStuck(false); setWaiting(false); setWhy(''); setErr(''); setPct(0);
+    await go();
+  };
+  const openBrowser = () => { try { openInBrowser(apkUrl(u)); } catch (e) { setErr('مقدرناش نفتح المتصفح.'); } };
+  const WAIT_TEXT = {
+    'waiting-network': 'التنزيل مستني شبكة يسمح بيها الجهاز (ممكن Data Saver شغال أو النت فصل).',
+    'queued-wifi': 'الجهاز مستني شبكة Wi-Fi عشان يكمل التنزيل.',
+    retry: 'الشبكة قطعت والتنزيل بيحاول تاني.',
+  };
 
   return (
     <div className="ug" dir="rtl" role="dialog">
@@ -118,13 +141,20 @@ export default function UpdateGate() {
           {u.notes && <div className="ug-notes">{u.notes}</div>}
           {phase === 'ready' && <p>لازم تحدّث التطبيق عشان تكمل. بياخد دقيقة.</p>}
           {phase === 'perm' && <p>أندرويد محتاج تسمح للتطبيق بالتثبيت مرة واحدة. دوس الزرار، وفعّل «السماح من هذا المصدر»، وارجع للتطبيق.</p>}
-          {phase === 'down' && (<><p>{waiting ? 'في انتظار الإنترنت… التنزيل هيكمل لوحده.' : 'جاري تنزيل التحديث… ' + (pct > 0 ? pct + '%' : '')}</p><div className="ug-bar"><i style={{ width: Math.max(4, pct) + '%' }} /></div></>)}
+          {phase === 'down' && (<><p>{waiting ? (stuck ? 'التنزيل واقف. جرّب إعادة المحاولة، أو نزّل التحديث من المتصفح.' : (WAIT_TEXT[why] || 'في انتظار الإنترنت… التنزيل هيكمل لوحده.')) : 'جاري تنزيل التحديث… ' + (pct > 0 ? pct + '%' : '')}</p><div className="ug-bar"><i style={{ width: Math.max(4, pct) + '%' }} /></div></>)}
           {phase === 'installing' && <p>دوس «تثبيت» في الشاشة اللي ظهرت. لو اتقفلت، دوس الزرار تحت.</p>}
           {phase === 'error' && <p className="ug-err">{err}</p>}
         </div>
       </div>
       <div className="ug-foot">
-        <button className="wl-btn" disabled={phase === 'down'} onClick={onBtn}>{label}</button>
+        {phase === 'down' && stuck ? (
+          <div style={{ display: 'flex', gap: 8, flexDirection: 'column' }}>
+            <button className="wl-btn" onClick={retry}>إعادة المحاولة</button>
+            <button className="wl-btn" style={{ background: '#0F1419', color: '#fff' }} onClick={openBrowser}>افتح اللينك في المتصفح</button>
+          </div>
+        ) : (
+          <button className="wl-btn" disabled={phase === 'down'} onClick={onBtn}>{label}</button>
+        )}
       </div>
     </div>
   );
