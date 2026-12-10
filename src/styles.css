@@ -457,9 +457,9 @@ textarea.finput { resize: none; }
 .app { padding-bottom: 0; }
 
 /* شريحة عرض بصورة: نفس مقاس البانر 1080×660 */
-.slide.img { background-color: #EDEBE7; background-size: cover; background-position: center; background-repeat: no-repeat; padding: 0; cursor: pointer; aspect-ratio: 16 / 9; min-height: 0; }
+.slide.img { background-color: #EDEBE7; background-size: cover; background-position: center; background-repeat: no-repeat; padding: 0; cursor: pointer; aspect-ratio: 1080 / 660; min-height: 0; }
 /* سلايد إعلان الفيديو: نفس مقاس سلايد الصورة بالظبط، والفيديو مالي المكان من غير قص ولا شرايط */
-.slide.vid { padding: 0; aspect-ratio: 16 / 9; min-height: 0; background: #0F1419; }
+.slide.vid { padding: 0; aspect-ratio: 16 / 9; min-height: 0; background: #0F1419; align-self: flex-start; }
 .slide.vid::after { display: none; }
 .slide.vid .ar-stage { border-radius: 0; height: 100%; }
 .slide.img::after { display: none; }
