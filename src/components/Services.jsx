@@ -15,7 +15,6 @@ const LOGOS = {
   'وي': weLogo
 };
 import { Icon, IconTile } from '../icons';
-import { ORDER_RECEIVED } from '../copy';
 function sendRequest(visitorId, name, type, details) {
   return submitRequest(visitorId, {
     type,
@@ -568,6 +567,38 @@ function PayNumbers() {
       </div>
     </>;
 }
+function waDigitsOf(raw) {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2);else if (d.startsWith('0')) d = '20' + d.slice(1);
+  return d;
+}
+function PayScreen({
+  settings,
+  goTab,
+  onBack,
+  onOpenCodes,
+  type
+}) {
+  const wa = waDigitsOf(settings && settings.whatsappNumber);
+  const waText = encodeURIComponent(`أهلًا، حوّلت مبلغ طلب ${type || 'الخدمة'}. رقم محفظتي: ... ووقت التحويل: ...`);
+  return <>
+      <div className="phead"><button className="backbtn" onClick={onBack}>→</button><h3>الدفع</h3></div>
+      <div style={{
+      padding: '0 14px'
+    }}>
+        <div className="okmsg">طلبك وصل ✓<span className="oksub">هننفذه أول ما نتأكد من التحويل</span></div>
+      </div>
+
+      <PayNumbers />
+
+      <div className="form">
+        <div className="note"><span className="nic">!</span>حوّل المبلغ على الرقم اللي فوق، وبعد التحويل اكتب في تفاصيل الطلب رقم محفظتك ووقت التحويل، وابعت صورة التحويل على واتساب.</div>
+        {onOpenCodes ? <button className="btn ghost" onClick={onOpenCodes}>أكواد التحويل الجاهزة</button> : null}
+        {wa ? <a className="btn ghost" target="_blank" rel="noreferrer" href={`https://wa.me/${wa}?text=${waText}`}>ابعت بيانات التحويل على واتساب</a> : null}
+        <button className="btn big" onClick={() => goTab && goTab('requests')}>تابع طلبك</button>
+      </div>
+    </>;
+}
 export default function Services({
   visitorId,
   name,
@@ -576,13 +607,16 @@ export default function Services({
   savedPhone
 }) {
   const [view, setView] = useState('menu');
-  const [sent, setSent] = useState('');
-  const done = what => {
-    setSent(what);
-    setView('menu');
-  };
-  if (view === 'topup') return <TopUp visitorId={visitorId} name={name} settings={settings} savedPhone={savedPhone} onBack={() => setView('menu')} onDone={() => done('طلب الشحن وصل للمحل')} />;
-  if (view === 'renew') return <Renew visitorId={visitorId} name={name} settings={settings} savedPhone={savedPhone} onBack={() => setView('menu')} onDone={() => done('طلب التجديد وصل للمحل')} />;
+  const [payFor, setPayFor] = useState('');
+  if (view === 'pay') return <PayScreen settings={settings} goTab={goTab} type={payFor} onBack={() => setView('menu')} onOpenCodes={() => setView('codes')} />;
+  if (view === 'topup') return <TopUp visitorId={visitorId} name={name} settings={settings} savedPhone={savedPhone} onBack={() => setView('menu')} onDone={() => {
+    setPayFor('شحن رصيد');
+    setView('pay');
+  }} />;
+  if (view === 'renew') return <Renew visitorId={visitorId} name={name} settings={settings} savedPhone={savedPhone} onBack={() => setView('menu')} onDone={() => {
+    setPayFor('تجديد باقة');
+    setView('pay');
+  }} />;
   if (view === 'codes') return <Codes settings={settings} onBack={() => setView('menu')} />;
   return <>
       <div className="phead">
@@ -597,7 +631,6 @@ export default function Services({
         <p>اطلب الخدمة من التطبيق، والمحل ينفذها في الحال</p>
       </div>
 
-      {sent && <div className="okmsg">{sent} ✓<span className="oksub">{ORDER_RECEIVED}</span></div>}
 
       <div className="svclist">
         <button className="svc" onClick={() => setView('codes')}>
@@ -653,8 +686,6 @@ export default function Services({
             <div><b>رقم محفظة المحل</b><span className="paynum">{settings.walletNumber}</span></div>
           </div> : null}
       </div>
-
-      <PayNumbers />
 
       <div className="form" style={{
       paddingTop: 12,

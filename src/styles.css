@@ -73,6 +73,9 @@ a { color: inherit; }
 }
 .btn.big { width: calc(100% - 40px); margin: 14px 20px; padding: 15px; font-size: 15.5px; justify-content: center; }
 .btn:disabled { opacity: .4; box-shadow: none; }
+.btn.ghost { background: #fff; color: #3B3F45; border: 1px solid #E6E1D8; box-shadow: none; }
+.btn.ghost:active { background: #F7F5F1; }
+
 
 .ghostbtn {
   background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-sm);

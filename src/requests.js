@@ -6,11 +6,22 @@ const DAY = 86400000;
 const MAX_DAY = 30;
 const LAST_KEY = 'req_last_sent';
 let serverOffset = 0;
+let connected = null;
 try {
   onValue(ref(db, '.info/serverTimeOffset'), s => {
     serverOffset = Number(s.val()) || 0;
   });
+  onValue(ref(db, '.info/connected'), s => {
+    connected = s.val() === true;
+  });
 } catch (e) {}
+const SEND_TIMEOUT_MS = 20000;
+function withTimeout(p, ms, msg) {
+  let t = 0;
+  return Promise.race([p, new Promise((_, rej) => {
+    t = setTimeout(() => rej(fail(msg, 'timeout')), ms);
+  })]).finally(() => clearTimeout(t));
+}
 function fail(msg, code) {
   const e = new Error(msg);
   e.arabic = msg;
@@ -36,6 +47,7 @@ export async function submitRequest(visitorId, p) {
   } catch (e) {}
   if (Date.now() - lastLocal < MIN_GAP) throw fail(WAIT_MSG, 'rate');
   const user = await authReady;
+  if (connected === false) throw fail('مفيش نت دلوقتي. اتأكد من الاتصال وحاول تاني.', 'net');
   const key = push(ref(db, `requests/${visitorId}`)).key;
   const data = {
     type,
@@ -113,7 +125,7 @@ export async function submitRequest(visitorId, p) {
   let sent = false;
   for (let i = 0; i < attempts.length; i++) {
     try {
-      await update(ref(db), attempts[i]);
+      await withTimeout(update(ref(db), attempts[i]), SEND_TIMEOUT_MS, 'الإرسال واخد وقت أطول من المتوقع. اتأكد من النت وحاول تاني.');
       sent = true;
       break;
     } catch (e) {
@@ -128,7 +140,7 @@ export async function submitRequest(visitorId, p) {
       }
     }
   }
-  if (!sent) throw fail(WAIT_MSG, 'rate');
+  if (!sent) throw fail('مش قادرين نبعت طلبك دلوقتي. اتأكد من النت وحاول تاني.', 'send');
   try {
     localStorage.setItem(LAST_KEY, String(Date.now()));
   } catch (e) {}
@@ -136,8 +148,8 @@ export async function submitRequest(visitorId, p) {
     noteSendForPush();
   } catch (e) {}
   try {
-    await update(ref(db), {
+    await withTimeout(update(ref(db), {
       [`requestsFeed/${key}`]: feed
-    });
+    }), 8000, 'feed-timeout');
   } catch (e) {}
 }

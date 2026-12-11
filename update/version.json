@@ -1,11 +1,18 @@
 {
- "versionCode": 74,
- "versionName": "2.57",
- "notes": "حالة طلبك في «طلباتي» بقت أبسط: «في انتظار الرد» لحد ما نرد عليك، و«تم الرد» أول ما نرد.",
+ "versionCode": 75,
+ "versionName": "2.58",
+ "notes": "بعد ما تبعت طلب شحن أو تجديد، هتلاقي على طول شاشة الدفع فيها أرقام المحل وطريقة التحويل، وزرار تتابع منه طلبك.",
  "apk": "almotakhasess-store.apk",
  "force": true,
- "sha256": "5c60530d9c2b6ce78c2e74e46b356a9bdc5045cceeb9d4406370c8aeccf7316a",
+ "sha256": "98786fb4af63d13afa478df3b916dd26469c9c0c17c62461cf93892b88c031a7",
  "patches": [
+  {
+   "from": 74,
+   "to": 75,
+   "file": "patch-74-75.patch",
+   "sha256": "012a873e10b2d3cc4d587e6d9f49098806535e5c4735b40c2267b67b3e3b847d",
+   "size": 301440
+  },
   {
    "from": 73,
    "to": 74,
