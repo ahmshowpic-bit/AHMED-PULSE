@@ -14,16 +14,7 @@ import java.security.MessageDigest;
 import java.util.zip.DataFormatException;
 import java.util.zip.Inflater;
 
-/**
- * تطبيق باتش APD1 على APK مثبّت.
- *
- * الباتش بيوصف الناتج كسلسلة «انقل مدى من الملف القديم» و«حط بايتات جديدة»،
- * فالناتج لازم يطلع نفس ملف الـAPK الجديد بايت ببايت. بعد الكتابة بنتحقق من:
- *   1) الطول   2) sha256 اللي متخزن في آخر الباتش.
- * لو أي حاجة مش مطابقة الملف الناتج بيتمسح وبيرجع خطأ — والمستدعي بيرجع للـAPK الكامل.
- *
- * كلاس جافا خالص (مفيش أي API بتاع أندرويد) عشان يختبر على الكمبيوتر بنفس الكود.
- */
+
 public final class PatchApplier {
 
     private static final byte[] MAGIC = {'A', 'P', 'D', '1'};
@@ -81,10 +72,7 @@ public final class PatchApplier {
         }
     }
 
-    /**
-     * @return sha256 للناتج (مطابق للمتوقع)
-     * @throws IOException لو الباتش مش صالح أو الناتج مش مطابق
-     */
+    
     public static String apply(File oldApk, File patch, File out) throws IOException {
         if (out.exists() && !out.delete()) throw new IOException("cannot replace " + out);
         long oldLen = oldApk.length();
@@ -97,7 +85,7 @@ public final class PatchApplier {
             for (int i = 0; i < 4; i++) if (magic[i] != MAGIC[i]) throw new IOException("not an APD1 patch");
             int format = readIntLE(in);
             if (format != FORMAT) throw new IOException("patch format " + format);
-            readIntLE(in); // محجوز
+            readIntLE(in); 
             long patchOldSize = readLongLE(in);
             long newSize = readLongLE(in);
             int opCount = readIntLE(in);

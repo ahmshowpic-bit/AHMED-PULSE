@@ -3,27 +3,26 @@ import { ref, onValue } from 'firebase/database';
 import { db } from '../firebase';
 import { usePaged } from '../progressive';
 import { ORDER_RECEIVED } from '../copy';
-
-const CACHE_KEY = (vid) => 'store_req_cache_' + vid;
-
-// آخر نسخة من الطلبات على الجهاز: أول شكل بيظهر بسرعة ولو النت قطع
+const CACHE_KEY = vid => 'store_req_cache_' + vid;
 function readCache(vid) {
   try {
     const raw = localStorage.getItem(CACHE_KEY(vid));
     return raw ? JSON.parse(raw) : null;
-  } catch (e) { return null; }
+  } catch (e) {
+    return null;
+  }
 }
 function writeCache(vid, v) {
-  try { localStorage.setItem(CACHE_KEY(vid), JSON.stringify(v || null)); } catch (e) { /* تجاهل */ }
+  try {
+    localStorage.setItem(CACHE_KEY(vid), JSON.stringify(v || null));
+  } catch (e) {}
 }
-
 function plural(n, one, two, few) {
   if (n === 1) return one;
   if (n === 2) return two;
   if (n >= 3 && n <= 10) return `${n} ${few}`;
   return `${n} ${one}`;
 }
-
 function timeAgo(ts) {
   if (!ts) return '';
   const s = Math.max(0, Math.floor((Date.now() - ts) / 1000));
@@ -35,8 +34,6 @@ function timeAgo(ts) {
   const d = Math.floor(h / 24);
   return `قبل ${plural(d, 'يوم', 'يومين', 'أيام')}`;
 }
-
-// سطر بسيط للعميل بدون تفاصيل الطلب: اسم المنتج أو الخدمة بس
 function summary(r) {
   if (r.type === 'رسالة') return 'بعت رسالة للمحل';
   if (r.type === 'طلب صيانة') {
@@ -57,89 +54,89 @@ function summary(r) {
   }
   return `طلبت: ${r.type || 'خدمة'}`;
 }
-
-// نفس حالات اللوحة: جديد ← بيتصلح ← خلص. أي حالة تانية بتظهر باسمها الافتراضي.
-// الحالات حسب القسم: صيانة (جديد/بيتصلح/خلص)، اكسسوار وجهاز (جديد/متجهّز)، خدمات (جديد/خلص)
-// «delivered» اتشالت: أي طلب قديم متخزن بيها بيظهر «متجهّز» من غير migration
 const STATUS_LABELS = {
-  new: 'جديد', preparing: 'متجهّز', working: 'بيتصلح', done: 'خلص ✓', delivered: 'متجهّز',
-  accepted: 'اتقبل', sold: 'اتباع', waiting: 'بانتظارك في المحل',
+  new: 'جديد',
+  preparing: 'متجهّز',
+  working: 'بيتصلح',
+  done: 'خلص ✓',
+  delivered: 'متجهّز',
+  accepted: 'اتقبل',
+  sold: 'اتباع',
+  waiting: 'بانتظارك في المحل'
 };
-const statusLabel = (st) => STATUS_LABELS[st || 'new'] || STATUS_LABELS.new;
-
+const statusLabel = st => STATUS_LABELS[st || 'new'] || STATUS_LABELS.new;
 function waDigits(raw) {
   let d = String(raw || '').replace(/\D/g, '');
-  if (d.startsWith('00')) d = d.slice(2);
-  else if (d.startsWith('0')) d = '20' + d.slice(1);
+  if (d.startsWith('00')) d = d.slice(2);else if (d.startsWith('0')) d = '20' + d.slice(1);
   return d;
 }
-
-// وقت الرد: replyAt اللي بيكتبه المحل، ولو مش موجود (ردود قديمة) بنستخدم updatedAt
-const replyAtOf = (r) => Number(r.replyAt || 0) || (r.reply ? Number(r.updatedAt || 0) || Number(r.createdAt || 0) : 0);
-
-export default function Requests({ visitorId, name, settings }) {
+const replyAtOf = r => Number(r.replyAt || 0) || (r.reply ? Number(r.updatedAt || 0) || Number(r.createdAt || 0) : 0);
+export default function Requests({
+  visitorId,
+  name,
+  settings
+}) {
   const wa = waDigits(settings && settings.whatsappNumber);
-  const [data, setData] = useState(() => (visitorId ? readCache(visitorId) : null));
+  const [data, setData] = useState(() => visitorId ? readCache(visitorId) : null);
   const [openId, setOpenId] = useState('');
-  const [loaded, setLoaded] = useState(false);   // وصل رد من السيرفر مرة واحدة على الأقل
-  const [failed, setFailed] = useState(false);   // القراءة فشلت (نت أو قواعد)
-  const [tries, setTries] = useState(0);         // زرار «جرّب تاني» بيزوّد الرقم فيعيد الاشتراك
-
-  // اشتراك حيّ على طلبات العميل: أول ما المحل يحفظ رد، الرد بيظهر في نفس اللحظة.
-  // الاشتراك بيتقفل أول ما العميل يخرج من الشاشة.
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [tries, setTries] = useState(0);
   useEffect(() => {
     if (!visitorId) return undefined;
     let alive = true;
     setFailed(false);
-    // مهلة: لو مفيش رد خالص في ٨ ثواني بنطلع للعميل إن فيه مشكلة وزرار «جرّب تاني»
-    const t = setTimeout(() => { if (alive) setFailed(true); }, 8000);
-    const off = onValue(
-      ref(db, `requests/${visitorId}`),
-      (snap) => {
-        if (!alive) return;
-        clearTimeout(t);
-        const v = snap.exists() ? snap.val() : null;
-        setData(v);
-        setLoaded(true);
-        setFailed(false);
-        writeCache(visitorId, v);
-      },
-      () => {
-        if (!alive) return;
-        clearTimeout(t);
-        // لو القراءة فشلت (مفيش نت) بنسيب اللي عندنا من الكاش ونعرض زرار المحاولة
-        setFailed(true);
-      }
-    );
-    return () => { alive = false; clearTimeout(t); try { off(); } catch (e) { /* تجاهل */ } };
+    const t = setTimeout(() => {
+      if (alive) setFailed(true);
+    }, 8000);
+    const off = onValue(ref(db, `requests/${visitorId}`), snap => {
+      if (!alive) return;
+      clearTimeout(t);
+      const v = snap.exists() ? snap.val() : null;
+      setData(v);
+      setLoaded(true);
+      setFailed(false);
+      writeCache(visitorId, v);
+    }, () => {
+      if (!alive) return;
+      clearTimeout(t);
+      setFailed(true);
+    });
+    return () => {
+      alive = false;
+      clearTimeout(t);
+      try {
+        off();
+      } catch (e) {}
+    };
   }, [visitorId, tries]);
-
-  const retry = () => { setFailed(false); setLoaded(false); setTries((n) => n + 1); };
-
+  const retry = () => {
+    setFailed(false);
+    setLoaded(false);
+    setTries(n => n + 1);
+  };
   const list = useMemo(() => {
     if (!data) return [];
-    return Object.entries(data)
-      .map(([id, v]) => ({ id, ...v }))
-      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    return Object.entries(data).map(([id, v]) => ({
+      id,
+      ...v
+    })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   }, [data]);
-
-  // تحميل تدريجي: ١٠ طلبات أول مرة، والباقي بينزل لما العميل يوصل لآخر القايمة
   const paged = usePaged(list, 10, visitorId);
-
-  // الطلب بيتفتح ويبان فيه التفاصيل + الحالة. مفيش أي كتابة من التطبيق على مسار الطلب.
-  const toggle = (r) => {
+  const toggle = r => {
     setOpenId(openId === r.id ? '' : r.id);
   };
-
-  return (
-    <>
+  return <>
       <div className="phead">
-        <div className="backbtn" style={{ visibility: 'hidden' }}>‹</div>
+        <div className="backbtn" style={{
+        visibility: 'hidden'
+      }}>‹</div>
         <h3>طلباتي</h3>
       </div>
 
-      {!loaded && !data && !failed ? (
-        <div style={{ paddingTop: 10 }} aria-busy="true">
+      {!loaded && !data && !failed ? <div style={{
+      paddingTop: 10
+    }} aria-busy="true">
           <div className="reqcard skelreq" aria-hidden="true">
             <div className="skelline w60" />
             <div className="skelline w30" />
@@ -153,61 +150,60 @@ export default function Requests({ visitorId, name, settings }) {
             <div className="skelline w35" />
           </div>
           <div className="loadingtxt">بنجيب طلباتك…</div>
-        </div>
-      ) : failed && list.length === 0 ? (
-        <div className="empty">
+        </div> : failed && list.length === 0 ? <div className="empty">
           مقدرناش نجيب طلباتك دلوقتي
           <br />
           <button className="retrybtn" onClick={retry}>جرّب تاني</button>
-        </div>
-      ) : list.length === 0 ? (
-        <div className="empty">لسه مابعتش طلبات
-          <br />اطلب منتج من الأقسام أو خدمة من خدماتي</div>
-      ) : (
-        <div style={{ paddingTop: 10 }}>
-          {paged.items.map((r) => {
-            const open = openId === r.id;
-            return (
-              <div
-                key={r.id}
-                className="reqcard"
-                onClick={() => toggle(r)}
-                style={{ cursor: 'pointer' }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                  <span className="rtype" style={{ maxWidth: '66%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{summary(r)}</span>
+        </div> : list.length === 0 ? <div className="empty">لسه مابعتش طلبات
+          <br />اطلب منتج من الأقسام أو خدمة من خدماتي</div> : <div style={{
+      paddingTop: 10
+    }}>
+          {paged.items.map(r => {
+        const open = openId === r.id;
+        return <div key={r.id} className="reqcard" onClick={() => toggle(r)} style={{
+          cursor: 'pointer'
+        }}>
+                <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 8
+          }}>
+                  <span className="rtype" style={{
+              maxWidth: '66%',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap'
+            }}>{summary(r)}</span>
                   <span className={`status ${r.status === 'done' || r.status === 'delivered' || r.status === 'sold' ? 'done' : ''}`}>{statusLabel(r.status)}</span>
                 </div>
 
                 {!r.reply ? <div className="reqwait">{ORDER_RECEIVED}</div> : null}
 
-                {open && r.details ? (
-                  <p style={{ background: 'rgba(20,22,25,.04)', borderRadius: 12, padding: '9px 12px', marginTop: 10 }}>{r.details}</p>
-                ) : null}
+                {open && r.details ? <p style={{
+            background: 'rgba(20,22,25,.04)',
+            borderRadius: 12,
+            padding: '9px 12px',
+            marginTop: 10
+          }}>{r.details}</p> : null}
 
-                {r.reply ? (
-                  <div className="reply">
+                {r.reply ? <div className="reply">
                     <span className="rlabel">رد المتخصص ستور{replyAtOf(r) ? ` · ${timeAgo(replyAtOf(r))}` : ''}</span>
                     {r.reply}
-                  </div>
-                ) : null}
+                  </div> : null}
 
 
                 <div className="when">{timeAgo(r.createdAt)}</div>
 
-                {wa && (
-                  <a className="wabtn" target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}
-                    href={`https://wa.me/${wa}?text=${encodeURIComponent(`أهلًا، بسأل عن طلبي${name ? ` (باسم ${name})` : ''}: ${summary(r).replace(/^طلبت: /, '')}`)}`}>
+                {wa && <a className="wabtn" target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} href={`https://wa.me/${wa}?text=${encodeURIComponent(`أهلًا، بسأل عن طلبي${name ? ` (باسم ${name})` : ''}: ${summary(r).replace(/^طلبت: /, '')}`)}`}>
                     تابع حالة الطلب على واتساب
-                  </a>
-                )}
-              </div>
-            );
-          })}
-          <div ref={paged.sentinelRef} style={{ height: 1 }} />
+                  </a>}
+              </div>;
+      })}
+          <div ref={paged.sentinelRef} style={{
+        height: 1
+      }} />
           {paged.hasMore ? <div className="loadingtxt">بنحمّل اللي بعده…</div> : null}
-        </div>
-      )}
-    </>
-  );
+        </div>}
+    </>;
 }

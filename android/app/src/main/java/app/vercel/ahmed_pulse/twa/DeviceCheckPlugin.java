@@ -40,8 +40,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-// فحص الجهاز: بطارية، رام، تخزين، شبكة، واستهلاك النت لكل تطبيق (آخر أيام).
-// كله قراءة بس وبدون روت. استهلاك التطبيقات محتاج إذن "الوصول لبيانات الاستخدام" مرة واحدة من إعدادات أندرويد.
+
+
 @CapacitorPlugin(name = "DeviceCheck")
 public class DeviceCheckPlugin extends Plugin {
 
@@ -61,7 +61,7 @@ public class DeviceCheckPlugin extends Plugin {
     public void info(PluginCall call) {
         JSObject out = new JSObject();
         try {
-            // بطارية
+            
             Intent b = ctx().registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
             JSObject bat = new JSObject();
             if (b != null) {
@@ -75,7 +75,7 @@ public class DeviceCheckPlugin extends Plugin {
             }
             out.put("battery", bat);
 
-            // رام
+            
             ActivityManager am = (ActivityManager) ctx().getSystemService(Context.ACTIVITY_SERVICE);
             ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
             am.getMemoryInfo(mi);
@@ -84,14 +84,14 @@ public class DeviceCheckPlugin extends Plugin {
             ram.put("avail", (double) mi.availMem);
             out.put("ram", ram);
 
-            // تخزين
+            
             StatFs fs = new StatFs(Environment.getDataDirectory().getPath());
             JSObject sto = new JSObject();
             sto.put("total", (double) fs.getTotalBytes());
             sto.put("free", (double) fs.getAvailableBytes());
             out.put("storage", sto);
 
-            // شبكة
+            
             JSObject net = new JSObject();
             net.put("type", "none");
             net.put("signal", -1);
@@ -168,7 +168,7 @@ public class DeviceCheckPlugin extends Plugin {
         long total() { return fg + bg + all; }
     }
 
-    // تجميع الاستهلاك لكل تطبيق من NetworkStatsManager
+    
     private Map<Integer, Row> collect(NetworkStatsManager nsm, int type, long from, long to) {
         Map<Integer, Row> map = new HashMap<>();
         NetworkStats stats = null;
@@ -209,7 +209,7 @@ public class DeviceCheckPlugin extends Plugin {
 
     private JSArray toRows(Map<Integer, Row> map, int max) {
         PackageManager pm = ctx().getPackageManager();
-        // دمج الـ uid في تطبيقات (أكتر من uid ممكن يكون لنفس الحزمة نادرًا)
+        
         Map<String, Row> byPkg = new HashMap<>();
         for (Map.Entry<Integer, Row> e : map.entrySet()) {
             Row r = e.getValue();

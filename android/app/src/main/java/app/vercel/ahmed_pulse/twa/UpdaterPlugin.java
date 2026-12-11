@@ -37,8 +37,8 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.concurrent.TimeUnit;
 
-// تحديث التطبيق من GitHub: فحص ملف الإصدار، تنزيل الـ APK، وفتح شاشة التثبيت بتاعة أندرويد.
-// مفيش سيرفر: الملفين على GitHub. أندرويد نفسه بيرفض أي APK مش موقّع بنفس المفتاح.
+
+
 @CapacitorPlugin(name = "Updater")
 public class UpdaterPlugin extends Plugin {
 
@@ -75,16 +75,16 @@ public class UpdaterPlugin extends Plugin {
         try {
             long id = prefs().getLong("dl_id", -1);
             if (id >= 0) dm().remove(id);
-        } catch (Exception e) { /* تجاهل */ }
-        try { getContext().stopService(new Intent(getContext(), UpdateDownloadService.class)); } catch (Exception e) { /* تجاهل */ }
-        try { WorkManager.getInstance(getContext()).cancelUniqueWork("app-patch"); } catch (Exception e) { /* تجاهل */ }
+        } catch (Exception e) {  }
+        try { getContext().stopService(new Intent(getContext(), UpdateDownloadService.class)); } catch (Exception e) {  }
+        try { WorkManager.getInstance(getContext()).cancelUniqueWork("app-patch"); } catch (Exception e) {  }
         prefs().edit().remove("dl_id").remove("dl_code").remove("dl_min").remove("dl_sha")
                 .remove("dl_mode").remove("dl_state").remove("dl_pct").remove("dl_got").remove("dl_tot").remove("dl_err").apply();
-        try { File f = apkFile(); if (f.exists()) f.delete(); } catch (Exception e) { /* تجاهل */ }
+        try { File f = apkFile(); if (f.exists()) f.delete(); } catch (Exception e) {  }
         File d = apkFile().getParentFile();
         if (d != null) {
             for (int i = 0; i < 4; i++) {
-                try { File pf = new File(d, "update.apk.p" + i); if (pf.exists()) pf.delete(); } catch (Exception e) { /* تجاهل */ }
+                try { File pf = new File(d, "update.apk.p" + i); if (pf.exists()) pf.delete(); } catch (Exception e) {  }
             }
         }
     }
@@ -95,8 +95,8 @@ public class UpdaterPlugin extends Plugin {
         r.put("versionCode", installedCode());
         r.put("versionName", installedName());
         r.put("canInstall", canInstall());
-        // تنظيف أي APK قديم متنزل قبل كده
-        try { long dc = prefs().getLong("dl_code", 0); if (dc > 0 && installedCode() >= dc) clearDownload(); } catch (Exception e) { /* تجاهل */ }
+        
+        try { long dc = prefs().getLong("dl_code", 0); if (dc > 0 && installedCode() >= dc) clearDownload(); } catch (Exception e) {  }
         call.resolve(r);
     }
 
@@ -143,7 +143,7 @@ public class UpdaterPlugin extends Plugin {
         } catch (Exception e) { call.reject("settings: " + e.getMessage()); }
     }
 
-    // التنزيل بيتم بمدير تنزيل أندرويد نفسه: بيكمل في الخلفية وبيكمل من مكانه لو النت قطع.
+    
     @PluginMethod
     public void download(final PluginCall call) {
         final String url = call.getString("url", "");
@@ -152,8 +152,8 @@ public class UpdaterPlugin extends Plugin {
         final String patchUrl = call.getString("patchUrl", "");
         final String patchSha = call.getString("patchSha", "");
         try {
-            // 1) التحديث الفرقي: ننزّل الفرق بس ونطبّقه على الـAPK المثبّت.
-            //    لو أي خطوة فشلت، الشغل نفسه بيرجع للـAPK الكامل من غير تدخّل.
+            
+            
             if (patchUrl != null && patchUrl.length() > 0) {
                 try {
                     Constraints cons = new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build();
@@ -177,9 +177,9 @@ public class UpdaterPlugin extends Plugin {
                     r1.put("started", true); r1.put("code", minCode); r1.put("mode", "patch");
                     call.resolve(r1);
                     return;
-                } catch (Throwable t) { /* مفيش WorkManager؟ نكمل بالكامل */ }
+                } catch (Throwable t) {  }
             }
-            // الطريقة الأساسية: خدمة تنزيل بأربع أجزاء (بتكمل في الخلفية ومن غير ما تضيع الأجزاء)
+            
             boolean svc = false;
             try {
                 Intent si = new Intent(getContext(), UpdateDownloadService.class);
@@ -206,7 +206,7 @@ public class UpdaterPlugin extends Plugin {
             rq.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
             rq.setAllowedOverMetered(true);
             rq.setAllowedOverRoaming(true);
-            // مش Wi-Fi بس: واي فاي أو موبايل، ومن غير ما يستنى الجهاز يبقى فاضي
+            
             rq.setAllowedNetworkTypes(DownloadManager.Request.NETWORK_WIFI | DownloadManager.Request.NETWORK_MOBILE);
             rq.setRequiresDeviceIdle(false);
             rq.setDestinationUri(Uri.fromFile(out));
@@ -217,14 +217,14 @@ public class UpdaterPlugin extends Plugin {
         } catch (Exception e) { call.reject("net: " + e.getMessage()); }
     }
 
-    // حالة التنزيل: none | running | paused | ready | error
+    
     @PluginMethod
     public void status(PluginCall call) {
         JSObject r = new JSObject();
         SharedPreferences sp = prefs();
         long id = sp.getLong("dl_id", -1);
         r.put("code", sp.getLong("dl_code", 0));
-        // وضع الخدمة: الحالة متسجلة في الـprefs من الخدمة نفسها
+        
         String mode = sp.getString("dl_mode", "");
         if ("svc".equals(mode) || "patch".equals(mode)) {
             String st = sp.getString("dl_state", "none");
@@ -276,7 +276,7 @@ public class UpdaterPlugin extends Plugin {
         } finally { if (c != null) c.close(); }
     }
 
-    // تحقق إن الملف فعلًا APK بتاع التطبيق ده وبإصدار أحدث. بيرجع null لو سليم أو كود الخطأ.
+    
     private String verify(long minCode, String wantSha, long expectedLen) {
         try {
             File out = apkFile();
@@ -303,7 +303,7 @@ public class UpdaterPlugin extends Plugin {
         } catch (Exception e) { return "bad-apk"; }
     }
 
-    // وجهة الإشعار اللي فتح التطبيق وهو مقفول (بتتقرا مرة واحدة وبعدها بتتمسح)
+    
     @PluginMethod
     public void launchDest(PluginCall call) {
         JSObject r = new JSObject();

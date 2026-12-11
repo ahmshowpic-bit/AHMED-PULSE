@@ -2,9 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* =============================================
-   AHMED PULSE | ULTIMATE - Global Styles
-   ============================================= */
+
 
 *,
 *::before,
@@ -15,7 +13,7 @@
 }
 
 :root {
-  /* المتغيرات الأساسية (الوضع الليلي الافتراضي) */
+  
   --theme-base-black: 0 0 0;
   --theme-base-white: 255 255 255;
 
@@ -30,17 +28,15 @@
   --transition: all 0.3s ease;
 }
 
-/* =============================================
-   System Light Mode Detection (الربط التلقائي)
-   ============================================= */
+
 @media (prefers-color-scheme: light) {
   :root {
-    /* قلب الألوان بذكاء لتعمل مع كلاسات Tailwind الموجودة */
-    --theme-base-black: 240 240 245; /* رمادي فاتح جداً بديل للأسود */
-    --theme-base-white: 20 20 25;    /* رمادي داكن بديل للأبيض (للنصوص والحدود) */
+    
+    --theme-base-black: 240 240 245; 
+    --theme-base-white: 20 20 25;    
 
     --color-bg: #f3f4f6;
-    --color-primary: #009eb5; /* سماوي أغمق قليلاً ليناسب الخلفية الفاتحة */
+    --color-primary: #009eb5; 
     --color-primary-glow: rgba(0, 158, 181, 0.3);
     --color-surface: rgba(255, 255, 255, 0.8);
     --color-text: #111827;
@@ -73,9 +69,7 @@ body {
   height: 100%;
 }
 
-/* =============================================
-   Scrollbar
-   ============================================= */
+
 ::-webkit-scrollbar {
   width: 4px;
   height: 4px;
@@ -94,9 +88,7 @@ body {
   background: rgba(0, 242, 255, 0.6);
 }
 
-/* =============================================
-   Glass Effect
-   ============================================= */
+
 .glass {
   background: var(--color-surface);
   backdrop-filter: blur(20px);
@@ -111,16 +103,12 @@ body {
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
 }
 
-/* =============================================
-   Text Effects
-   ============================================= */
+
 .text-glow-cyan {
   text-shadow: 0 0 10px rgba(0, 242, 255, 0.5);
 }
 
-/* =============================================
-   Form Elements
-   ============================================= */
+
 input:focus,
 textarea:focus,
 select:focus {
@@ -135,17 +123,13 @@ textarea {
   user-select: text;
 }
 
-/* =============================================
-   Arabic Text Fix
-   ============================================= */
+
 .arabic-text-container {
   line-height: 1.6;
   padding-bottom: 0.2em;
 }
 
-/* =============================================
-   Hide Scrollbar Utility
-   ============================================= */
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -155,9 +139,7 @@ textarea {
   scrollbar-width: none;
 }
 
-/* =============================================
-   Carousel
-   ============================================= */
+
 .carousel-container {
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
@@ -167,9 +149,7 @@ textarea {
   scroll-snap-align: start;
 }
 
-/* =============================================
-   Animations
-   ============================================= */
+
 @keyframes kf-zoom-in {
   0% { transform: scale(1); }
   100% { transform: scale(1.1); }
@@ -197,11 +177,7 @@ textarea {
   animation: fade-in 0.4s ease forwards;
 }
 
-/* =============================================
-   نُقلت هنا من وسم <style> داخلي كان بيتكتب من جديد جوه App.tsx
-   مع كل عملية render — نقلها هنا معناها يتفسّر مرة واحدة بس من
-   المتصفح بدل ما يتكرر إنشاؤه في كل مرة.
-   ============================================= */
+
 @keyframes gradient-xy {
   0% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }

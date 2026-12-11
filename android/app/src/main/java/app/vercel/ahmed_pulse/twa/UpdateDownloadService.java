@@ -23,9 +23,9 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
 
-// تنزيل التحديث بأربع أجزاء متوازية بـRange، كل جزء في ملف .part لوحده.
-// الجزء اللي خلص مبيتنزّلش تاني، وإعادة المحاولة بتكمّل من اللي اتحمّل.
-// الخدمة foreground عشان أندرويد يعدّي التنزيل في الخلفية (Data Saver بيوقف تنزيل الخلفية العادي).
+
+
+
 public class UpdateDownloadService extends Service {
 
     public static final String EXTRA_URL = "url";
@@ -78,7 +78,7 @@ public class UpdateDownloadService extends Service {
             if (done) nm.notify(NOTIF_ID, n);
             else if (Build.VERSION.SDK_INT >= 29) startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
             else startForeground(NOTIF_ID, n);
-        } catch (Exception e) { /* الإشعار مش أساسي للتنزيل */ }
+        } catch (Exception e) {  }
     }
 
     @Override
@@ -89,7 +89,7 @@ public class UpdateDownloadService extends Service {
         final long code = intent.getLongExtra(EXTRA_CODE, 0L);
         if (url == null || url.length() < 10) { setState("error", 0, 0, 0, "net"); stopSelf(); return START_NOT_STICKY; }
         long prev = sp().getLong("dl_code", -1);
-        if (prev > 0 && prev != code) { // إصدار مختلف: الأجزاء القديمة مش هتنفع
+        if (prev > 0 && prev != code) { 
             for (int i = 0; i < PARTS; i++) { try { partFile(i).delete(); } catch (Exception e) { } }
             try { File o = apkFile(); if (o.exists()) o.delete(); } catch (Exception e) { }
         }
@@ -130,7 +130,7 @@ public class UpdateDownloadService extends Service {
 
     private long haveOf(File f) { return f.exists() ? f.length() : 0; }
 
-    // تنزيل جزء واحد من start لـ end. بيرجع true لو الجزء بقى كامل.
+    
     private boolean fetchPart(String url, int idx, long start, long end, long[] live, long total) {
         File pf = partFile(idx);
         long need = end - start + 1;
@@ -240,7 +240,7 @@ public class UpdateDownloadService extends Service {
                 setState("paused", (int) (sumOf(total, chunk) * 100 / total), sumOf(total, chunk), total, "retry");
                 sleep(Math.min(30000, 1500L * round));
             }
-            // الجمع بالترتيب
+            
             File out = apkFile();
             if (out.exists()) out.delete();
             FileOutputStream fo = new FileOutputStream(out);

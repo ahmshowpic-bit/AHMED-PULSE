@@ -23,14 +23,7 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
-/**
- * تنزيل الباتش وتطبيقه في الخلفية (WorkManager).
- *
- * - بيشتغل حتى لو التطبيق اتقفل، وبيكمّل بعد ريستارت الجهاز (WorkManager بيعيد الجدولة).
- * - شبكة مطلوبة (NetworkType.CONNECTED) + backoff تلقائي لو النت قطع.
- * - التنزيل بيكمّل من مكانه (Range + ملف .part).
- * - أي خطوة فشلت (تنزيل/تطبيق/هاش/توقيع/إصدار) → fallback تلقائي للـAPK الكامل.
- */
+
 public class PatchWorker extends Worker {
 
     static final String K_URL = "patchUrl";
@@ -60,7 +53,7 @@ public class PatchWorker extends Worker {
         e.apply();
     }
 
-    /** لو الباتش فشل: نكمل بالـAPK الكامل بدل ما نسيب المستخدم واقف. */
+    
     private void fallback(String reason) {
         try {
             String full = getInputData().getString(K_FULL_URL);
@@ -85,7 +78,7 @@ public class PatchWorker extends Worker {
         return PatchApplier.sha256Hex(f);
     }
 
-    /** نفس توقيع التطبيق المثبت؟ (أندرويد نفسه بيرفض غير كده، بس بنتحقق قبل ما نعرض المثبّت) */
+    
     static boolean sameSigner(Context ctx, String apkPath) {
         try {
             PackageManager pm = ctx.getPackageManager();
@@ -119,7 +112,7 @@ public class PatchWorker extends Worker {
             long total = -1;
             String cr = c.getHeaderField("Content-Range");
             if (cr != null) { int i = cr.lastIndexOf('/'); if (i > 0) try { total = Long.parseLong(cr.substring(i + 1).trim()); } catch (Exception ignore) { } }
-            if (code == 200) have = 0; // السيرفر رجّع الملف كله: نبدأ من الأول
+            if (code == 200) have = 0; 
             InputStream in = new BufferedInputStream(c.getInputStream(), 64 * 1024);
             OutputStream os = new FileOutputStream(part, have > 0);
             byte[] buf = new byte[64 * 1024];
@@ -161,7 +154,7 @@ public class PatchWorker extends Worker {
         setState("running", 0, null);
         boolean ok = download(url, patch, part);
         if (!ok) {
-            // شبكة: نسيب WorkManager يعيد المحاولة (backoff). بعد 4 محاولات نرجع للكامل.
+            
             if (getRunAttemptCount() < 4) return Result.retry();
             fallback("net");
             return Result.failure();
@@ -174,7 +167,7 @@ public class PatchWorker extends Worker {
             }
             setState("running", 99, null);
             String oldApk = getApplicationContext().getApplicationInfo().sourceDir;
-            PatchApplier.apply(new File(oldApk), patch, out); // بيرمي استثناء لو الهاش مش مطابق
+            PatchApplier.apply(new File(oldApk), patch, out); 
 
             if (apkSha != null && apkSha.length() == 64) {
                 String got = sha256(out);

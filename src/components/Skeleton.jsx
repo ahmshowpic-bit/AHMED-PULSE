@@ -1,20 +1,13 @@
 import React from 'react';
-
-// سكلتون الإقلاع: بلكات رمادية بنفس شكل الكروت الحقيقية، بتظهر لحد ما الداتا توصل.
-// الهدف إن العميل ميشوفش شاشة فاضية ولا يقفل التطبيق قبل ما يفتح.
 export function SkelCard() {
-  return (
-    <div className="skelcard" aria-hidden="true">
+  return <div className="skelcard" aria-hidden="true">
       <div className="skelbox" />
       <div className="skelline w70" />
       <div className="skelline w40" />
-    </div>
-  );
+    </div>;
 }
-
 export default function HomeSkeleton() {
-  return (
-    <div aria-hidden="true">
+  return <div aria-hidden="true">
       <div className="carwrap">
         <div className="car"><div className="slide skelbanner" /></div>
       </div>
@@ -22,6 +15,5 @@ export default function HomeSkeleton() {
       <div className="grid">
         <SkelCard /><SkelCard /><SkelCard /><SkelCard />
       </div>
-    </div>
-  );
+    </div>;
 }
