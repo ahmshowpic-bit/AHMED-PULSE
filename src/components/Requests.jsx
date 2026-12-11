@@ -54,17 +54,8 @@ function summary(r) {
   }
   return `طلبت: ${r.type || 'خدمة'}`;
 }
-const STATUS_LABELS = {
-  new: 'في انتظار الرد',
-  preparing: 'متجهّز',
-  working: 'بيتصلح',
-  done: 'تم الرد على طلبك',
-  delivered: 'متجهّز',
-  accepted: 'اتقبل',
-  sold: 'اتباع',
-  waiting: 'بانتظارك في المحل'
-};
-const statusLabel = st => STATUS_LABELS[st || 'new'] || STATUS_LABELS.new;
+const statusLabel = r => r && r.reply ? 'تم الرد' : 'في انتظار الرد';
+const isAnswered = r => !!(r && r.reply);
 function waDigits(raw) {
   let d = String(raw || '').replace(/\D/g, '');
   if (d.startsWith('00')) d = d.slice(2);else if (d.startsWith('0')) d = '20' + d.slice(1);
@@ -175,7 +166,7 @@ export default function Requests({
               textOverflow: 'ellipsis',
               whiteSpace: 'nowrap'
             }}>{summary(r)}</span>
-                  <span className={`status ${r.status === 'done' || r.status === 'delivered' || r.status === 'sold' ? 'done' : ''}`}>{statusLabel(r.status)}</span>
+                  <span className={`status ${isAnswered(r) ? 'done' : ''}`}>{statusLabel(r)}</span>
                 </div>
 
                 {!r.reply ? <div className="reqwait">{ORDER_RECEIVED}</div> : null}

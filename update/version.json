@@ -1,11 +1,18 @@
 {
- "versionCode": 73,
- "versionName": "2.56",
- "notes": "التطبيق بقى يفتح من أول مرة من غير ما يقف على شاشة البداية، وحالة طلبك في «طلباتي» بقت أوضح: «في انتظار الرد» و«تم الرد على طلبك».",
+ "versionCode": 74,
+ "versionName": "2.57",
+ "notes": "حالة طلبك في «طلباتي» بقت أبسط: «في انتظار الرد» لحد ما نرد عليك، و«تم الرد» أول ما نرد.",
  "apk": "almotakhasess-store.apk",
  "force": true,
- "sha256": "f4ef133f41456e2773eeb477f5429240fbba612e338f11c73b66b3eb356c86eb",
+ "sha256": "5c60530d9c2b6ce78c2e74e46b356a9bdc5045cceeb9d4406370c8aeccf7316a",
  "patches": [
+  {
+   "from": 73,
+   "to": 74,
+   "file": "patch-73-74.patch",
+   "sha256": "6b3e30a8e01ada10f26c73573f8eeb88449d6873bb61ecce8a46f22b96ad3eec",
+   "size": 371607
+  },
   {
    "from": 72,
    "to": 73,
