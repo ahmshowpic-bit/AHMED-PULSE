@@ -56,6 +56,7 @@ public class PatchWorker extends Worker {
     
     private void fallback(String reason) {
         try {
+            UpdateDownloadService.clearDownloads(dir());
             String full = getInputData().getString(K_FULL_URL);
             String apkSha = getInputData().getString(K_APK_SHA);
             long code = getInputData().getLong(K_CODE, 0L);
@@ -163,7 +164,12 @@ public class PatchWorker extends Worker {
         try {
             if (patchSha != null && patchSha.length() == 64) {
                 String got = sha256(patch);
-                if (!got.equalsIgnoreCase(patchSha)) { fallback("patch-sha"); return Result.failure(); }
+                if (!got.equalsIgnoreCase(patchSha)) {
+                    try { patch.delete(); } catch (Exception ignore) { }
+                    try { part.delete(); } catch (Exception ignore) { }
+                    fallback("patch-sha");
+                    return Result.failure();
+                }
             }
             setState("running", 99, null);
             String oldApk = getApplicationContext().getApplicationInfo().sourceDir;

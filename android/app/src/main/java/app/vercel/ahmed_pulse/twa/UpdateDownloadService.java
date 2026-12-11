@@ -53,6 +53,8 @@ public class UpdateDownloadService extends Service {
     private File apkFile() { return new File(dir(), "update.apk"); }
     private File partFile(int i) { return new File(dir(), "update.apk.p" + i); }
 
+    static void clearDownloads(File d) { UpdateFiles.clearDownloads(d); }
+
     private void setState(String st, int pct, long got, long tot, String err) {
         sp().edit().putString("dl_state", st).putInt("dl_pct", pct)
                 .putLong("dl_got", got).putLong("dl_tot", tot)
@@ -256,15 +258,16 @@ public class UpdateDownloadService extends Service {
             }
             fo.flush();
             fo.close();
-            if (out.length() != total) { setState("error", 0, 0, 0, "incomplete"); return; }
+            if (out.length() != total) { clearDownloads(dir()); setState("error", 0, 0, 0, "incomplete"); return; }
             if (sha != null && sha.length() == 64) {
                 String got = sha256Of(out);
-                if (!got.equalsIgnoreCase(sha)) { setState("error", 0, 0, 0, "sha-mismatch"); return; }
+                if (!got.equalsIgnoreCase(sha)) { clearDownloads(dir()); setState("error", 0, 0, 0, "sha-mismatch"); return; }
             }
             for (int i = 0; i < PARTS; i++) { try { partFile(i).delete(); } catch (Exception e) { } }
             setState("ready", 100, total, total, "");
             notify("التحديث جاهز للتثبيت", 100, true);
         } catch (Exception e) {
+            clearDownloads(dir());
             setState("error", 0, 0, 0, "net");
         } finally {
             try { if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_DETACH); else stopForeground(false); } catch (Exception e) { }

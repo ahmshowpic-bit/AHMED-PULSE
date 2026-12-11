@@ -6,6 +6,7 @@ const META = 'meta';
 const KEY = 'list';
 const DB_VERSION = 3;
 export const CHUNK_BYTES = 2 * 1024 * 1024;
+export const MAX_CACHE_BYTES = 180 * 1024 * 1024;
 const MAX_TRIES = 6;
 const RETRY_BASE_MS = 1000;
 function open() {
@@ -160,7 +161,7 @@ export async function dropVideo(src) {
   });
   await clearChunks(src);
 }
-async function clearChunks(src) {
+async function clearChunksForId(id) {
   try {
     const db = await open();
     await new Promise(resolve => {
@@ -173,13 +174,88 @@ async function clearChunks(src) {
           resolve(true);
           return;
         }
-        if (String(c.key).startsWith(`c:${videoId(src)}#`)) c.delete();
+        if (String(c.key).startsWith(`c:${id}#`)) c.delete();
         c.continue();
       };
       rq.onerror = () => resolve(false);
       t.oncomplete = () => resolve(true);
     });
   } catch (e) {}
+}
+async function clearChunks(src) {
+  return clearChunksForId(videoId(src));
+}
+async function videoRows() {
+  const rows = [];
+  try {
+    const db = await open();
+    await new Promise(resolve => {
+      const t = db.transaction(VSTORE, 'readonly');
+      const rq = t.objectStore(VSTORE).openCursor();
+      rq.onsuccess = () => {
+        const c = rq.result;
+        if (!c) {
+          resolve(true);
+          return;
+        }
+        const k = String(c.key);
+        const v = c.value || {};
+        if (k.startsWith('v:') && v.ok) {
+          rows.push({
+            key: k,
+            id: k.slice(2),
+            src: String(v.src || ''),
+            bytes: Number(v.bytes) || 0,
+            at: Number(v.at) || 0
+          });
+        }
+        c.continue();
+      };
+      rq.onerror = () => resolve(false);
+      t.oncomplete = () => resolve(true);
+    });
+  } catch (e) {}
+  return rows;
+}
+export async function cacheStats() {
+  const rows = await videoRows();
+  return {
+    count: rows.length,
+    bytes: rows.reduce((a, r) => a + r.bytes, 0),
+    cap: MAX_CACHE_BYTES
+  };
+}
+export async function enforceCap(keepId) {
+  const rows = await videoRows();
+  let total = rows.reduce((a, r) => a + r.bytes, 0);
+  if (total <= MAX_CACHE_BYTES) return {
+    bytes: total,
+    removed: 0
+  };
+  rows.sort((a, b) => (a.at || 0) - (b.at || 0));
+  let removed = 0;
+  for (let i = 0; i < rows.length; i += 1) {
+    if (total <= MAX_CACHE_BYTES) break;
+    const r = rows[i];
+    if (keepId && r.id === keepId) continue;
+    const cachedUrl = urlCache.get(r.id);
+    if (cachedUrl) {
+      try { URL.revokeObjectURL(cachedUrl); } catch (e) {}
+      urlCache.delete(r.id);
+    }
+    readySet.delete(r.id);
+    await tx(VSTORE, 'readwrite', st => {
+      st.delete(r.key);
+      return true;
+    });
+    await clearChunksForId(r.id);
+    total -= r.bytes;
+    removed += 1;
+  }
+  return {
+    bytes: total,
+    removed
+  };
 }
 async function chunkIndex(src) {
   const out = new Set();
@@ -317,6 +393,7 @@ export async function ensureVideo(src, onProgress) {
   });
   await clearChunks(src);
   readySet.add(id);
+  enforceCap(id).catch(() => {});
   if (onProgress) onProgress(1, total, total);
   makePoster(blob, id).catch(() => {});
   try {

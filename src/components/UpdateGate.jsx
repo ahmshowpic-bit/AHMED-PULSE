@@ -1,5 +1,19 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { checkForUpdate, downloadApk, downloadStatus, installApk, openInstallSettings, canInstallNow, updaterAvailable } from '../updater';
+const SKIP_MS = 6 * 60 * 60 * 1000;
+const skipKey = code => 'upd_skip_' + code;
+const skipUntil = code => {
+  try {
+    return Number(localStorage.getItem(skipKey(code)) || 0) || 0;
+  } catch (e) {
+    return 0;
+  }
+};
+const setSkip = code => {
+  try {
+    localStorage.setItem(skipKey(code), String(Date.now() + SKIP_MS));
+  } catch (e) {}
+};
 const MSG = {
   stale: 'التحديث لسه بيتجهّز. استنى دقيقة وجرّب تاني.',
   'bad-apk': 'التحديث اتنزل ناقص. جرّب تاني.',
@@ -14,6 +28,7 @@ function errText(e) {
 }
 export default function UpdateGate() {
   const [u, setU] = useState(null);
+  const [skipped, setSkipped] = useState(false);
   const [phase, setPhase] = useState('ready');
   const [pct, setPct] = useState(0);
   const pctTarget = useRef(0);
@@ -69,6 +84,7 @@ export default function UpdateGate() {
       } catch (e) {}
       setFails(f);
       setU(r);
+      setSkipped(skipUntil(r.versionCode) > Date.now());
       setPhase(r.canInstall ? 'ready' : 'perm');
       setErr('');
     }
@@ -172,6 +188,15 @@ export default function UpdateGate() {
     })();
   }, [u]);
   if (!u) return null;
+  const skipNow = () => {
+    setSkip(u.versionCode);
+    setSkipped(true);
+  };
+  if (skipped) return <div className="ug-remind" dir="rtl">
+      <span>فيه تحديث جديد ({u.versionName || u.versionCode}) — التطبيق شغال بالنسخة الحالية.</span>
+      <button onClick={() => setSkipped(false)}>حدّث الآن</button>
+    </div>;
+  const canSkip = fails >= 3;
   const label = {
     ready: 'حدّث الآن',
     perm: 'السماح بالتثبيت',
@@ -221,6 +246,7 @@ export default function UpdateGate() {
       </div>
       <div className="ug-foot">
         {phase === 'down' && stuck ? <button className="wl-btn" onClick={retry}>إعادة المحاولة</button> : <button className="wl-btn" disabled={phase === 'down'} onClick={onBtn}>{label}</button>}
+        {canSkip && phase !== 'down' ? <button className="wl-btn ghost" onClick={skipNow}>كمّل من غير تحديث</button> : null}
       </div>
     </div>;
 }
