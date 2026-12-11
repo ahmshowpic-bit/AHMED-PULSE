@@ -55,10 +55,10 @@ function summary(r) {
   return `طلبت: ${r.type || 'خدمة'}`;
 }
 const STATUS_LABELS = {
-  new: 'جديد',
+  new: 'في انتظار الرد',
   preparing: 'متجهّز',
   working: 'بيتصلح',
-  done: 'خلص ✓',
+  done: 'تم الرد على طلبك',
   delivered: 'متجهّز',
   accepted: 'اتقبل',
   sold: 'اتباع',
