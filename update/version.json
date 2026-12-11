@@ -1,11 +1,18 @@
 {
- "versionCode": 75,
- "versionName": "2.58",
- "notes": "بعد ما تبعت طلب شحن أو تجديد، هتلاقي على طول شاشة الدفع فيها أرقام المحل وطريقة التحويل، وزرار تتابع منه طلبك.",
+ "versionCode": 76,
+ "versionName": "2.59",
+ "notes": "شاشة الدفع بقت تفتح من أولها وأرقام المحل باينة على طول من غير ما تنزل بالصفحة.",
  "apk": "almotakhasess-store.apk",
  "force": true,
- "sha256": "98786fb4af63d13afa478df3b916dd26469c9c0c17c62461cf93892b88c031a7",
+ "sha256": "70dfbfd29f7a27154db5c6b9d79b108e3dc27b1c2ecc59221c26638ca4dd00cd",
  "patches": [
+  {
+   "from": 75,
+   "to": 76,
+   "file": "patch-75-76.patch",
+   "sha256": "ab57c48b5d0ffbb8f23808575d2a34b8b0bcb2748a4a5ca1f71c1184ac032ccf",
+   "size": 289357
+  },
   {
    "from": 74,
    "to": 75,

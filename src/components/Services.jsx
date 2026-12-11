@@ -526,7 +526,8 @@ function PayNumbers() {
   };
   return <>
       <div className="sect" style={{
-      paddingTop: 8
+      paddingTop: 4,
+      paddingBottom: 8
     }}><h4>أرقام الدفع</h4></div>
       <div className="paycard">
         {list.map(r => {
@@ -579,6 +580,13 @@ function PayScreen({
   onOpenCodes,
   type
 }) {
+  useEffect(() => {
+    const sc = document.getElementById('scroller');
+    if (sc) sc.scrollTop = 0;
+    try {
+      window.scrollTo(0, 0);
+    } catch (e) {}
+  }, []);
   const wa = waDigitsOf(settings && settings.whatsappNumber);
   const waText = encodeURIComponent(`أهلًا، حوّلت مبلغ طلب ${type || 'الخدمة'}. رقم محفظتي: ... ووقت التحويل: ...`);
   return <>
@@ -586,7 +594,9 @@ function PayScreen({
       <div style={{
       padding: '0 14px'
     }}>
-        <div className="okmsg">طلبك وصل ✓<span className="oksub">هننفذه أول ما نتأكد من التحويل</span></div>
+        <div className="okmsg" style={{
+        padding: '2px 8px 2px'
+      }}>طلبك وصل ✓<span className="oksub">هننفذه أول ما نتأكد من التحويل</span></div>
       </div>
 
       <PayNumbers />
