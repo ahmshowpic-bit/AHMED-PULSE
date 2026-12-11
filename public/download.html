@@ -207,5 +207,26 @@
       .catch(function () {});
   })();
 </script>
+<script>
+  (function () {
+    var WA_FALLBACK = '201145194588';
+    var WA_TEXT = 'عايز مساعدة في تثبيت تطبيق المتخصص';
+    var a = document.getElementById('wa');
+    if (!a) return;
+    function link(raw) {
+      var d = String(raw || '').replace(/[^0-9]/g, '');
+      if (d.indexOf('00') === 0) d = d.slice(2);
+      if (d.charAt(0) === '0') d = '20' + d.slice(1);
+      if (d.length < 8 || d.length > 15) return '';
+      return 'https://wa.me/' + d + '?text=' + encodeURIComponent(WA_TEXT);
+    }
+    var base = link(WA_FALLBACK);
+    if (base) { a.href = base; a.target = '_blank'; a.rel = 'noopener'; }
+    fetch('https://ahmedpluse-e0454-default-rtdb.firebaseio.com/settings/whatsappNumber.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (v) { var u = link(v); if (u) a.href = u; })
+      .catch(function () {});
+  })();
+</script>
 </body>
 </html>
