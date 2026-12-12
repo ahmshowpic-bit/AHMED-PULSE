@@ -18,13 +18,13 @@ import OrderModal from './components/OrderModal';
 import { Icon } from './icons';
 import { autoPush, syncPush, initNotificationTap } from './push';
 import AnimSwap from './components/AnimSwap';
-import { useLiveAnimations, cardAnimOf } from './anim';
+import { useLiveAnimations } from './anim';
 import { useLiveOffers } from './offers-live';
-import { bannerImage } from './defaults';
+ './defaults';
 import { visibleProducts, isSold } from './productState';
 import { useNotifications } from './notifs';
 import Notifications from './components/Notifications';
-import { ORDER_RECEIVED } from './copy';
+ './copy';
 export default function App() {
   const {
     visitorId,

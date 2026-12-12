@@ -1,11 +1,18 @@
 {
- "versionCode": 76,
- "versionName": "2.59",
- "notes": "شاشة الدفع بقت تفتح من أولها وأرقام المحل باينة على طول من غير ما تنزل بالصفحة.",
+ "versionCode": 77,
+ "versionName": "2.60",
+ "notes": "تنضيف داخلي للتطبيق: بقى أخف في الحجم وأسرع في الفتح، من غير أي تغيير في الشكل أو طريقة الاستخدام.",
  "apk": "almotakhasess-store.apk",
  "force": true,
- "sha256": "70dfbfd29f7a27154db5c6b9d79b108e3dc27b1c2ecc59221c26638ca4dd00cd",
+ "sha256": "de7d2df2a04dceb7a044946224c4be6b07dd31acfa8ac024106d33c7db3ce3ef",
  "patches": [
+  {
+   "from": 76,
+   "to": 77,
+   "file": "patch-76-77.patch",
+   "sha256": "8947a111d181cd9d2ab55fd274f2a73791fad0cc2302b8aaad02b9155b6d1180",
+   "size": 393538
+  },
   {
    "from": 75,
    "to": 76,

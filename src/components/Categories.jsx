@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ProductRow } from './Products';
-import { CAT_ICONS } from './Products';
+ './Products';
 import { usePaged } from '../progressive';
 export default function Categories({
   products,

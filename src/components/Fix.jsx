@@ -4,7 +4,7 @@ import { cleanText, checkLongText, LIMITS } from '../sanitize';
 import Troubleshoot from './Troubleshoot';
 import DeviceCheck from './DeviceCheck';
 import { deviceCheckAvailable } from '../deviceCheck';
-import { waLink, waDigits } from '../defaults';
+import { waLink } from '../defaults';
 import { Icon } from '../icons';
 import { ORDER_RECEIVED } from '../copy';
 const FAULTS = ['شاشة مكسورة', 'بطارية ضعيفة', 'مشكلة شحن', 'كاميرا', 'سماعة أو ميكروفون', 'زر الباور', 'سوفت وير / بطء', 'مشكلة تانية'];

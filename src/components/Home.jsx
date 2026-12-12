@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ProductCard } from './Products';
 import { Icon } from '../icons';
-import { optimizedImage, bannerImage } from '../defaults';
-import { enablePush, pushEnabled, pushState, isNative } from '../push';
+import { bannerImage } from '../defaults';
+import { enablePush, pushEnabled } from '../push';
 import AnimSwap from './AnimSwap';
 import { useLazyBg } from '../progressive';
 import HomeSkeleton from './Skeleton';

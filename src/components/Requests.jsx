@@ -3,6 +3,7 @@ import { ref, onValue } from 'firebase/database';
 import { db } from '../firebase';
 import { usePaged } from '../progressive';
 import { ORDER_RECEIVED } from '../copy';
+import { waDigits } from '../lib/wa';
 const CACHE_KEY = vid => 'store_req_cache_' + vid;
 function readCache(vid) {
   try {
@@ -56,11 +57,6 @@ function summary(r) {
 }
 const statusLabel = r => r && r.reply ? 'تم الرد' : 'في انتظار الرد';
 const isAnswered = r => !!(r && r.reply);
-function waDigits(raw) {
-  let d = String(raw || '').replace(/\D/g, '');
-  if (d.startsWith('00')) d = d.slice(2);else if (d.startsWith('0')) d = '20' + d.slice(1);
-  return d;
-}
 const replyAtOf = r => Number(r.replyAt || 0) || (r.reply ? Number(r.updatedAt || 0) || Number(r.createdAt || 0) : 0);
 export default function Requests({
   visitorId,
