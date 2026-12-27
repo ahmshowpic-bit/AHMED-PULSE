@@ -224,7 +224,7 @@ export default function EmployeeApp() {
       || (view.imei || '').includes(q) || (view.serial || '').includes(q));
 
   const demoBadge = !TRADER_LIVE && (
-    <p className="badge">وضع تجريبي — بيانات مثال محلية، لا يوجد اتصال حي لحد ما قواعد التجار تتنشر</p>
+    <p className="badge">وضع تجريبي · بيانات مثال</p>
   );
   const demoSwitcher = !TRADER_LIVE && phase !== 'auth' && phase !== 'join' && (
     <label className="demo-switch">معاينة كموظف مثال
@@ -262,7 +262,6 @@ export default function EmployeeApp() {
           <p>وصل طلبك{profile?.shopName ? ` لمحل «${profile.shopName}»` : ''}.
             أول ما التاجر يفعّلك من لوحته هتفتح الشاشة دي لوحدها،
             وهتشوف بس الأجهزة والأسعار اللي هو سامح بيها.</p>
-          {demoSwitcher}
           <button className="ghost" onClick={doSignOut}>خروج</button>
         </section>
       )}
@@ -271,118 +270,157 @@ export default function EmployeeApp() {
     </div></div>;
   }
 
-  const tabs = [['devices', 'الأجهزة والأسعار'],
-    ...(myPerms.purchasing ? [['buy', 'تسجيل شراء']] : []),
-    ['myperf', 'أدائي'], ['settings', 'حسابي']];
+  const tabs = [['devices', 'الأجهزة والأسعار', '▦'],
+    ...(myPerms.purchasing ? [['buy', 'تسجيل شراء', '+']] : []),
+    ['myperf', 'أدائي', '◔'], ['settings', 'حسابي', '○']];
 
-  return <div className="trader-root"><div className="wrap">
-    <header className="top">
-      <div><h1>{profile?.shopName || 'سعّرها'}</h1>
-        <p>واجهة الموظف — {member?.name || user?.displayName || ''}</p></div>
-      {demoSwitcher}
+  return <div className="trader-root employee-shell"><div className="wrap app-wrap">
+    <header className="top app-top">
+      <div className="top-text"><h1>{profile?.shopName || 'سعّرها'}</h1>
+        <p>واجهة الموظف · {member?.name || user?.displayName || ''}</p></div>
+      <span className="brand-mark">سعّرها</span>
     </header>
     {demoBadge}
-    <nav className="tabs">
-      {tabs.map(([id, label]) => (
-        <button key={id} className={tab === id ? 'tab active' : 'tab'}
-          onClick={() => setTab(id)}>{label}</button>
-      ))}
-    </nav>
     {error && <p className="wizard-error">{error}</p>}
     {notice && <p className="notice">{notice}</p>}
 
     {tab === 'devices' && (
-      <section className="card">
-        <h2>الأجهزة والأسعار</h2>
-        <p>بتشوف بس اللي التاجر سامح بيه. المخفي والتكلفة والمكسب مش بيوصلوا لجهازك أصلًا.</p>
-        <input className="search" value={search} placeholder="دوّر باسم الجهاز أو السيريال…"
-          onChange={(e) => setSearch(e.target.value)} />
-        {productViews.length === 0 && <p>مفيش منتجات ظاهرة ليك دلوقتي.</p>}
-        {productViews.map((view) => (
-          <div className="item" key={view.id}>
-            <div><b>{view.name}</b>
-              <small>{[view.section, view.category, view.specs,
-                view.warranty ? 'ضمان ' + view.warranty : ''].filter(Boolean).join(' · ')}</small>
-              {view.inStock != null && <small>{view.inStock ? 'متوفر' : 'خلص'}
-                {view.stockCount != null ? ` (${view.stockCount})` : ''}</small>}
-            </div>
-            {view.price != null && <b className="price">{fmt(view.price)} ج</b>}
-          </div>
-        ))}
-        <h3>أجهزة متاحة للبيع بعينها</h3>
-        {deviceViews.length === 0 && <p>مفيش أجهزة متاحة للبيع دلوقتي.</p>}
+      <main className="page">
+        <div className="page-head"><h2>الأجهزة والأسعار</h2>
+          <p>{deviceViews.length} جهاز متاح للبيع دلوقتي</p></div>
+        <div className="search-box">
+          <span aria-hidden="true">⌕</span>
+          <input className="search" value={search} placeholder="دوّر باسم الجهاز أو السيريال…"
+            onChange={(e) => setSearch(e.target.value)} />
+          {search && <button type="button" className="clear-search" onClick={() => setSearch('')}>مسح</button>}
+        </div>
+        {deviceViews.length === 0 && <div className="empty-box">مفيش أجهزة مطابقة لبحثك دلوقتي.</div>}
+        <div className="device-list">
         {deviceViews.map(({ raw, view }) => (
-          <div className="item" key={view.id}>
-            <div><b>{view.model}</b>
-              <small>{[view.condition, view.imei || view.serial, view.notes]
-                .filter(Boolean).join(' · ')}</small></div>
-            <div className="row">
-              {view.price != null && <b className="price">{fmt(view.price)} ج</b>}
-              {confirmSell === view.id ? (<>
-                <button className="primary" disabled={busy} onClick={() => sellDevice(raw)}>تأكيد البيع</button>
-                <button disabled={busy} onClick={() => setConfirmSell(null)}>إلغاء</button>
-              </>) : myPerms.sales && member?.active
-                ? <button className="primary" disabled={busy}
-                    onClick={() => setConfirmSell(view.id)}>تسجيل بيع</button>
-                : <small>مفيش صلاحية بيع مفعّلة</small>}
+          <article className="device-card" key={view.id}>
+            <div className="device-main">
+              <h3>{view.model}</h3>
+              {view.specs && <p className="specs">{view.specs}</p>}
+              <div className="meta-line">
+                <span className="pill">{view.condition || 'متاح'}</span>
+                {(view.imei || view.serial) && <span className="serial" dir="ltr">{view.imei || view.serial}</span>}
+              </div>
+              {view.notes && <p className="device-notes">{view.notes}</p>}
             </div>
-          </div>
+            <div className="device-foot">
+              {view.price != null
+                ? <div className="price-block"><small>سعر البيع</small><b>{fmt(view.price)} <span>جنيه</span></b></div>
+                : <div className="price-block"><small>السعر</small><b>اسأل التاجر</b></div>}
+              {confirmSell === view.id ? (
+                <div className="confirm-row">
+                  <button className="primary sell-btn" disabled={busy} onClick={() => sellDevice(raw)}>تأكيد البيع</button>
+                  <button className="cancel-btn" disabled={busy} onClick={() => setConfirmSell(null)}>إلغاء</button>
+                </div>
+              ) : myPerms.sales && member?.active
+                ? <button className="primary sell-btn" disabled={busy}
+                    onClick={() => setConfirmSell(view.id)}>تسجيل بيع</button>
+                : <span className="no-perm">مفيش صلاحية بيع</span>}
+            </div>
+          </article>
         ))}
-      </section>
+        </div>
+        {productViews.length > 0 && <>
+          <h3 className="section-title">قائمة الأسعار</h3>
+          <div className="price-list">
+          {productViews.map((view) => (
+            <div className="price-row" key={view.id}>
+              <div><b>{view.name}</b>{view.specs && <small>{view.specs}</small>}</div>
+              <div className="price-row-side">
+                {view.inStock != null && <span className={view.inStock ? 'stock ok' : 'stock out'}>
+                  {view.inStock ? 'متوفر' : 'خلص'}{view.stockCount != null ? ` · ${view.stockCount}` : ''}</span>}
+                {view.price != null && <b>{fmt(view.price)} ج</b>}
+              </div>
+            </div>
+          ))}
+          </div>
+        </>}
+      </main>
     )}
 
     {tab === 'buy' && myPerms.purchasing && (
-      <BuyTab products={products} devices={devices} purchases={myPurchases}
-        canEnterCost={myPerms.enterCost} onSubmit={submitPurchase} />
+      <main className="page">
+        <BuyTab products={products} devices={devices} purchases={myPurchases}
+          canEnterCost={myPerms.enterCost} onSubmit={submitPurchase} />
+      </main>
     )}
 
     {tab === 'myperf' && (
-      <section className="card">
-        <h2>أدائي</h2>
-        <p>أجهزة بعتها: <b>{perf.units}</b> · قيمة مبيعاتي: <b>{fmt(perf.value)} ج</b></p>
-        <p>التارجت الشهري: <b>{perf.target || '—'}</b>
-          {perf.pct != null && <> · حققت <b>{perf.pct}%</b>
-            <span className="bar"><i style={{ width: Math.min(100, perf.pct) + '%' }} /></span></>}</p>
-        <h3>مبيعاتي</h3>
-        {Object.values(mySales).length === 0 && <p>لسه ما سجلتش مبيعات.</p>}
+      <main className="page">
+        <div className="page-head"><h2>أدائي</h2><p>مبيعاتك وتارجيتك في مكان واحد</p></div>
+        <div className="stats-grid">
+          <div className="stat"><small>أجهزة بعتها</small><b>{perf.units}</b></div>
+          <div className="stat"><small>قيمة مبيعاتي</small><b>{fmt(perf.value)} ج</b></div>
+          <div className="stat"><small>التارجت الشهري</small><b>{perf.target || '—'}</b></div>
+          <div className="stat"><small>نسبة التحقيق</small><b>{perf.pct != null ? perf.pct + '%' : '—'}</b></div>
+        </div>
+        {perf.pct != null && <div className="target-bar"><i style={{ width: Math.min(100, perf.pct) + '%' }} /></div>}
+        <h3 className="section-title">مبيعاتي</h3>
+        {Object.values(mySales).length === 0 && <div className="empty-box">لسه ما سجلتش مبيعات.</div>}
+        <div className="price-list">
         {Object.values(mySales).map((s) => (
-          <div className="item" key={s.id}><div><b>{s.model}</b></div>
-            <b className="price">{fmt(s.priceAtSale)} ج</b></div>
+          <div className="price-row" key={s.id}><div><b>{s.model}</b></div>
+            <b className="orange">{fmt(s.priceAtSale)} ج</b></div>
         ))}
-        <h3>مشترياتي</h3>
-        {Object.values(myPurchases).length === 0 && <p>لسه ما سجلتش مشتريات.</p>}
+        </div>
+        <h3 className="section-title">مشترياتي</h3>
+        {Object.values(myPurchases).length === 0 && <div className="empty-box">لسه ما سجلتش مشتريات.</div>}
+        <div className="device-list">
         {Object.values(myPurchases).map((p) => (
-          <div className="item" key={p.id}>
-            <div><b>{p.model}</b>
-              <small>{[p.condition, p.imei || p.serial, p.supplierNote].filter(Boolean).join(' · ')}</small></div>
-            <div className="row">
-              {myPerms.viewCost && myPurchaseCosts[p.id]?.purchasePrice != null &&
-                <b className="price">{fmt(myPurchaseCosts[p.id].purchasePrice)} ج</b>}
+          <article className="device-card compact" key={p.id}>
+            <div className="device-main"><h3>{p.model}</h3>
+              <div className="meta-line"><span className="pill">{p.condition || '—'}</span>
+              {(p.imei || p.serial) && <span className="serial" dir="ltr">{p.imei || p.serial}</span>}</div>
+              {p.supplierNote && <p className="device-notes">{p.supplierNote}</p>}
+            </div>
+            <div className="device-foot">
               <span className="status">{p.status === 'pending' ? 'بانتظار اعتماد التاجر'
                 : p.status === 'approved' ? 'اتعتمد ودخل المخزون' : 'اترفض'}</span>
+              {myPerms.viewCost && myPurchaseCosts[p.id]?.purchasePrice != null &&
+                <b className="orange">{fmt(myPurchaseCosts[p.id].purchasePrice)} ج</b>}
             </div>
-          </div>
+          </article>
         ))}
-      </section>
+        </div>
+      </main>
     )}
 
     {tab === 'settings' && (
-      <section className="card">
-        <h2>حسابي</h2>
-        <p>{member?.name || user?.displayName || ''}{user?.email ? ` · ${user.email}` : ''}</p>
-        <p>صلاحياتك: {myPerms.sales ? 'بيع' : 'من غير بيع'}
-          {myPerms.purchasing ? ' + شراء' : ''}
-          {myPerms.enterCost ? ' + إدخال سعر الشراء' : ''}
-          {myPerms.viewCost ? ' + رؤية سعر الشراء' : ''} — التاجر يقدر يعدّلها في أي وقت.</p>
-        <p>نسخة التطبيق: <b dir="ltr">3.1</b> — التحديثات بتوصل من داخل التطبيق نفسه.</p>
-        {TRADER_LIVE && <button className="primary" onClick={async () => {
-          const r = await enableTraderPush(shopId, meUid, member?.name || '');
-          say(r === 'on' ? 'اتفعّلت إشعارات المحل على جهازك.'
-            : 'ما اتفعّلتش الإشعارات، راجع إذن الإشعارات في الجهاز.');
-        }}>تفعيل إشعارات المحل</button>}
-        <button className="ghost" onClick={doSignOut}>تسجيل الخروج</button>
-      </section>
+      <main className="page">
+        <div className="page-head"><h2>حسابي</h2><p>بياناتك وصلاحياتك</p></div>
+        <section className="info-card">
+          <div className="info-row"><small>الاسم</small><b>{member?.name || user?.displayName || '—'}</b></div>
+          {user?.email && <div className="info-row"><small>الحساب</small><b dir="ltr">{user.email}</b></div>}
+          <div className="info-row"><small>المحل</small><b>{profile?.shopName || '—'}</b></div>
+          <div className="info-row"><small>صلاحياتك</small><b>{myPerms.sales ? 'بيع' : 'من غير بيع'}
+            {myPerms.purchasing ? ' + شراء' : ''}{myPerms.enterCost ? ' + إدخال سعر الشراء' : ''}
+            {myPerms.viewCost ? ' + رؤية سعر الشراء' : ''}</b></div>
+          <div className="info-row"><small>نسخة التطبيق</small><b dir="ltr">3.2</b></div>
+          <p className="muted">التاجر يقدر يعدّل صلاحياتك في أي وقت، والتحديثات بتوصل من داخل التطبيق نفسه.</p>
+          {demoSwitcher}
+          {TRADER_LIVE && <button className="primary full-btn" onClick={async () => {
+            const r = await enableTraderPush(shopId, meUid, member?.name || '');
+            say(r === 'on' ? 'اتفعّلت إشعارات المحل على جهازك.'
+              : 'ما اتفعّلتش الإشعارات، راجع إذن الإشعارات في الجهاز.');
+          }}>تفعيل إشعارات المحل</button>}
+          <button className="ghost full-btn" onClick={doSignOut}>تسجيل الخروج</button>
+        </section>
+      </main>
     )}
+
+    <nav className="bottom-nav" aria-label="التنقل الرئيسي">
+      {tabs.map(([id, label, icon]) => (
+        <button key={id} className={tab === id ? 'nav-btn active' : 'nav-btn'}
+          onClick={() => { setTab(id); window.scrollTo({ top: 0 }); }}>
+          <span className="nav-icon" aria-hidden="true">{icon}</span>
+          <span>{label}</span>
+        </button>
+      ))}
+    </nav>
   </div></div>;
 }
 
