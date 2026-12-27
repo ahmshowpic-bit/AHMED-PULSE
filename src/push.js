@@ -27,7 +27,7 @@ async function saveToken(token, visitorId, name, platform) {
     } : {})
   });
 }
-async function enableNative(visitorId, name) {
+async function enableNative(visitorId, name, savePath) {
   const perm = await PushNotifications.requestPermissions();
   try {
     localStorage.setItem(PUSH_KEY, 'asked');
@@ -246,4 +246,14 @@ export function initNotificationTap(cb) {
       if (d) cb(String(d));
     }).catch(() => {});
   } catch (e) {}
+}
+
+// Trader employee push: same native registration/channel, token stored
+// under the shop so the owner can notify his team (price changes etc.).
+export async function enableTraderPush(shopId, uid, name) {
+  if (!isNative() || !shopId || !uid) return 'unsupported';
+  try {
+    const key = String(uid).replace(/[.#$[\]/]/g, '_');
+    return await enableNative(uid, name, `shops/${shopId}/pushTokens/${key}`);
+  } catch (e) { return 'failed'; }
 }

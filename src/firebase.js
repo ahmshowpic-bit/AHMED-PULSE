@@ -1,7 +1,7 @@
 import { initializeApp } from 'firebase/app';
 import { getDatabase, ref, onValue, push, set, update, remove, query, limitToLast, orderByKey, orderByChild, equalTo, endBefore, get } from 'firebase/database';
 import { getMessaging, getToken, isSupported } from 'firebase/messaging';
-import { getAuth, signInAnonymously, onAuthStateChanged } from 'firebase/auth';
+import { getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithCredential, signOut } from 'firebase/auth';
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -15,6 +15,11 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 export const db = getDatabase(app);
 export const auth = getAuth(app);
+// Trader employee app (سعّرها): Google sign-in tied to the account, so
+// reinstall + same Google account restores membership/sales/target.
+// Connection settings above are untouched; only auth helpers are added.
+export const googleProvider = new GoogleAuthProvider();
+export const TRADER_LIVE = import.meta.env.VITE_TRADER_LIVE === '1';
 export const authReady = new Promise(resolve => {
   let done = false;
   const fin = u => {
@@ -23,10 +28,14 @@ export const authReady = new Promise(resolve => {
       resolve(u || null);
     }
   };
-  onAuthStateChanged(auth, u => {
-    if (u) fin(u);
+  // Wait for the persisted session first: a returning Google user must
+  // never be overwritten by an anonymous sign-in.
+  const unsub = onAuthStateChanged(auth, u => {
+    unsub();
+    if (u) { fin(u); return; }
+    if (TRADER_LIVE) { fin(null); return; } // live: Google only, no anon race
+    signInAnonymously(auth).then(c => fin(c.user)).catch(() => fin(null));
   });
-  signInAnonymously(auth).then(c => fin(c.user)).catch(() => fin(null));
   setTimeout(() => fin(auth.currentUser), 6000);
 });
 export const messaging = isSupported().then(ok => ok ? getMessaging(app) : null).catch(() => null);
@@ -36,4 +45,4 @@ export const ServerValue = {
     return serverTimestamp();
   }
 };
-export { ref, onValue, push, set, update, remove, query, limitToLast, orderByKey, orderByChild, equalTo, endBefore, get, getToken };
+export { ref, onValue, push, set, update, remove, query, limitToLast, orderByKey, orderByChild, equalTo, endBefore, get, getToken, serverTimestamp, onAuthStateChanged, signInWithPopup, signInWithCredential, signOut, GoogleAuthProvider };

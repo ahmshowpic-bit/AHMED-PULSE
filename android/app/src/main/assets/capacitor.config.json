@@ -10,13 +10,19 @@
 			"launchShowDuration": 0,
 			"launchAutoHide": true,
 			"launchFadeOutDuration": 250,
-			"backgroundColor": "#F6F5F2"
+			"backgroundColor": "#111111"
 		},
 		"PushNotifications": {
 			"presentationOptions": [
 				"badge",
 				"sound",
 				"alert"
+			]
+		},
+		"FirebaseAuthentication": {
+			"skipNativeAuth": false,
+			"providers": [
+				"google.com"
 			]
 		}
 	}
