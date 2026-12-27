@@ -374,7 +374,7 @@ export default function EmployeeApp() {
           {myPerms.purchasing ? ' + شراء' : ''}
           {myPerms.enterCost ? ' + إدخال سعر الشراء' : ''}
           {myPerms.viewCost ? ' + رؤية سعر الشراء' : ''} — التاجر يقدر يعدّلها في أي وقت.</p>
-        <p>نسخة التطبيق: <b dir="ltr">3.0</b> — التحديثات بتوصل من داخل التطبيق نفسه.</p>
+        <p>نسخة التطبيق: <b dir="ltr">3.1</b> — التحديثات بتوصل من داخل التطبيق نفسه.</p>
         {TRADER_LIVE && <button className="primary" onClick={async () => {
           const r = await enableTraderPush(shopId, meUid, member?.name || '');
           say(r === 'on' ? 'اتفعّلت إشعارات المحل على جهازك.'
@@ -396,6 +396,9 @@ function JoinCard({ busy, onJoin, demo }) {
       <label>كود المحل
         <input dir="ltr" value={code} placeholder="XXXXXX" maxLength={6}
           onChange={(e) => setCode(normalizeJoinCode(e.target.value))} /></label>
+      {code.length > 0 && !isValidJoinCode(code) && (
+        <p className="wizard-error">الكود 6 حروف وأرقام، من غير حرف O ولا رقم صفر ولا واحد، عشان ما يتلخبطوش. راجعه مع التاجر.</p>
+      )}
       <button className="primary big-add" disabled={busy || !isValidJoinCode(code)}
         onClick={() => onJoin(code)}>{busy ? 'بنبعت الطلب…' : 'طلب الانضمام'}</button>
     </section>

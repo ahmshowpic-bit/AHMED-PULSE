@@ -2,7 +2,7 @@
 export const demoShop = {
   shopName: 'محل مثال للتجربة',
   activity: 'موبايلات',
-  joinCode: 'DEMO42',
+  joinCode: 'SAER42',
   plan: 'trial',
   activeUntil: null,
 };
