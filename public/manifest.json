@@ -1,6 +1,6 @@
 {
-  "name": "المتخصص Store",
-  "short_name": "المتخصص",
+  "name": "SalesManager",
+  "short_name": "SalesManager",
   "description": "متجر المتخصص — موبايلات وإكسسوارات وصيانة وشحن رصيد.",
   "start_url": "https://ahmed-pulse.vercel.app/",
   "scope": "https://ahmed-pulse.vercel.app/",

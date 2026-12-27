@@ -1,6 +1,6 @@
 {
   "appId": "app.vercel.ahmed_pulse.twa",
-  "appName": "المتخصص",
+  "appName": "TradeBoss",
   "webDir": "dist",
   "android": {
     "allowMixedContent": false
@@ -10,7 +10,7 @@
       "launchShowDuration": 0,
       "launchAutoHide": true,
       "launchFadeOutDuration": 250,
-      "backgroundColor": "#111111"
+      "backgroundColor": "#F6F5F2"
     },
     "PushNotifications": {
       "presentationOptions": [
