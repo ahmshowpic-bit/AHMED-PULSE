@@ -4,7 +4,7 @@ import {
   normalizeJoinCode, isValidJoinCode, canSell, canPurchase,
 } from './trader-core.js';
 import { demoShop, demoPermissions, demoMembers, demoProducts, demoDevices, demoPurchases, demoSales } from './demo-data.js';
-import { BarcodeScanner, findDuplicateSerial } from './barcode-scanner.jsx';
+import { BarcodeScanner, findDuplicateSerial, modelFromTac } from './barcode-scanner.jsx';
 import { isNativeApp, scanSerialNative } from './native-scanner.js';
 import {
   TRADER_LIVE, traderApi, signInEmployeeWithGoogle, signOutEmployee,
@@ -471,7 +471,7 @@ export default function EmployeeApp() {
                   <b className={on ? 'perm-on' : 'perm-off'}>{on ? 'مفعّلة' : 'مقفولة'}</b></div>
               ))}
           </div>}
-          <div className="info-row"><small>نسخة التطبيق</small><b dir="ltr">3.5</b></div>
+          <div className="info-row"><small>نسخة التطبيق</small><b dir="ltr">3.6</b></div>
           
           {demoSwitcher}
           {TRADER_LIVE && <button className="primary full-btn" onClick={async () => {
@@ -517,6 +517,8 @@ function JoinCard({ busy, onJoin, demo }) {
 // ---- معالج شراء/إضافة جهاز: شاشة واحدة، سؤال واحد في كل خطوة، «1 من 6» ----
 
 function WizardShell({ title, stepNames, step, onBack, onCancel, onNext, nextLabel, canNext, error, children }) {
+  const bodyRef = useRef(null);
+  useEffect(() => { if (bodyRef.current) bodyRef.current.scrollTop = 0; }, [step]);
   return (
     <div className="wizard-overlay" role="dialog" aria-modal="true" aria-label={title}>
       <form className="wizard" onSubmit={(e) => { e.preventDefault(); if (canNext) onNext(); }}>
@@ -531,7 +533,7 @@ function WizardShell({ title, stepNames, step, onBack, onCancel, onNext, nextLab
             {stepNames.map((_, i) => <i key={i} className={i <= step ? 'on' : ''} />)}
           </div>
         </header>
-        <main className="wizard-body">
+        <main className="wizard-body" ref={bodyRef}>
           {children}
           {error && <p className="wizard-error">{error}</p>}
         </main>
@@ -560,9 +562,9 @@ function PasteButton({ onPaste, setError }) {
   );
 }
 
-function Chips({ options, selected, onPick }) {
+function Chips({ options, selected, onPick, big }) {
   return (
-    <div className="chips">
+    <div className={'chips' + (big ? ' big' : '')}>
       {options.map((o) => (
         <button type="button" key={o}
           className={'chip' + (selected.includes(o) ? ' on' : '')}
@@ -583,10 +585,11 @@ function StepQuestion({ heading, helper, children }) {
 }
 
 const CONDITION_CHIPS = ['جديد', 'مستعمل - حالة ممتازة', 'مستعمل - حالة جيدة', 'مستعمل - فيه ملحوظات'];
-const DETAIL_CHIPS = ['64GB', '128GB', '256GB', '512GB', '4GB RAM', '6GB RAM', '8GB RAM', '12GB RAM',
-  'أسود', 'أبيض', 'أزرق', 'فضي', 'ذهبي'];
+const STORAGE_CHIPS = ['64GB', '128GB', '256GB', '512GB'];
+const RAM_CHIPS = ['4GB RAM', '6GB RAM', '8GB RAM', '12GB RAM'];
+const COLOR_CHIPS = ['أسود', 'أبيض', 'أزرق', 'فضي', 'ذهبي'];
 
-function SerialStep({ condition, imei, devices, purchases, onCondition, onImei, setError, onScanned }) {
+function SerialStep({ imei, devices, purchases, onImei, setError, onScanned }) {
   const [scanning, setScanning] = useState(false);
   const [scanMsg, setScanMsg] = useState('');
   const dup = findDuplicateSerial(devices, purchases, imei);
@@ -600,26 +603,26 @@ function SerialStep({ condition, imei, devices, purchases, onCondition, onImei, 
       return;
     }
     setScanMsg(kind === 'imei' ? `اتقرأ IMEI: ${value}` : `اتقرأ السيريال: ${value}`);
-    setTimeout(() => { setScanMsg(''); onScanned(); }, 700);
+    setTimeout(() => { setScanMsg(''); onScanned(value); }, 700);
   };
   return (
-    <StepQuestion heading="حالة الجهاز والسيريال"
-      helper="اختر الحالة، وامسح باركود السيريال اللي على العلبة بالكاميرا، أو الصقه أو اكتبه.">
-      <Chips options={CONDITION_CHIPS} selected={[condition]} onPick={onCondition} />
+    <StepQuestion heading="سيريال الجهاز"
+      helper="امسح باركود السيريال اللي على العلبة، وباقي البيانات هتكمل خطوة خطوة.">
+      <button type="button" className="primary scan-big" onClick={async () => {
+        setError('');
+        if (isNativeApp()) {
+          const result = await scanSerialNative();
+          if (result && result.value) { handleScan(result); return; }
+          if (result && result.error) { setError(result.error); return; }
+          return;
+        }
+        setScanning(true);
+      }}>📷 مسح الباركود بالكاميرا</button>
+      <p className="scan-or">أو اكتبه / الصقه</p>
       <div className="big-input-row">
-        <input className="big-input" dir="ltr" value={imei} placeholder="IMEI / Serial (اختياري)"
+        <input className="big-input" dir="ltr" value={imei} placeholder="IMEI / Serial"
           onChange={(e) => { setScanMsg(''); onImei(e.target.value); }} />
         <PasteButton setError={setError} onPaste={onImei} />
-        <button type="button" className="paste-btn scan-btn" onClick={async () => {
-          setError('');
-          if (isNativeApp()) {
-            const result = await scanSerialNative();
-            if (result && result.value) { handleScan(result); return; }
-            if (result && result.error) { setError(result.error); return; }
-            return;
-          }
-          setScanning(true);
-        }}>مسح بالكاميرا</button>
       </div>
       {scanMsg && <p className="notice" dir="auto">{scanMsg} ✓</p>}
       {dup && (
@@ -671,66 +674,92 @@ function BuyTab({ products, devices, purchases, canEnterCost, onSubmit }) {
 }
 
 function BuyWizard({ products, devices, purchases, canEnterCost, onClose, onSave }) {
-  const stepNames = ['الموديل', 'التفاصيل', 'الحالة والسيريال', 'المورد',
-    canEnterCost ? 'سعر الشراء' : 'ملحوظات', 'المراجعة'];
+  // كل حاجة خطوة لوحدها سريعة: سيريال، موديل، مساحة، رام، لون، حالة،
+  // مورد، سعر شراء (لو مسموح)، مراجعة. الاختيار بيكمل لوحده.
+  const stepNames = ['السيريال', 'الموديل', 'المساحة', 'الرام', 'اللون', 'الحالة',
+    'المورد', ...(canEnterCost ? ['سعر الشراء'] : []), 'المراجعة'];
+  const last = stepNames.length - 1;
   const [step, setStep] = useState(0);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
-  const [d, setD] = useState({ model: '', productId: '', details: [], detailsExtra: '',
-    condition: 'جديد', imei: '', supplierNote: '', purchasePrice: '', notes: '' });
-  const set = (part) => { setD({ ...d, ...part }); setError(''); };
-  const details = [...d.details, d.detailsExtra.trim()].filter(Boolean).join(' / ');
+  const [tacNote, setTacNote] = useState('');
+  const [d, setD] = useState({ model: '', productId: '', storage: '', ram: '', color: '',
+    detailsExtra: '', condition: '', imei: '', supplierNote: '', purchasePrice: '', notes: '' });
+  const timer = useRef(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  const set = (part) => { setD((x) => ({ ...x, ...part })); setError(''); };
+  const details = [d.storage, d.ram, d.color, d.detailsExtra.trim()].filter(Boolean).join(' / ');
   const visibleProducts = Object.values(products).filter((p) => p.visibleToSales !== false);
   const dupDevice = findDuplicateSerial(devices, purchases, d.imei);
-  const canNext = !saving && (step === 0 ? !!d.model.trim() : step === 2 ? !dupDevice : true);
+  const canNext = !saving && (step === 0 ? !dupDevice : step === 1 ? !!d.model.trim() : true);
+  const go = (n) => { setStep(Math.max(0, Math.min(last, n))); setError(''); };
+  // اختيار من الشرائح = حفظ + تقدم تلقائي بعد لحظة يبان فيها الاختيار
+  const pick = (part) => {
+    set(part);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => go(step + 1), 220);
+  };
   const next = async () => {
-    if (step < stepNames.length - 1) { setStep(step + 1); setError(''); return; }
+    if (step === 0 && !d.model) {
+      const hit = modelFromTac(devices, purchases, d.imei);
+      if (hit) {
+        set({ model: hit.model, productId: hit.productId || '' });
+        setTacNote(`اتعرفنا على الموديل من جهاز مسجل قبل كده: ${hit.model} — عدّله لو مش هو.`);
+      }
+    }
+    if (step < last) { go(step + 1); return; }
     setSaving(true);
     try {
       await onSave({ model: d.model.trim(), productId: d.productId || null,
-        imei: d.imei.trim(), condition: d.condition,
+        imei: d.imei.trim(), condition: d.condition || 'جديد',
         notes: [details, d.notes.trim()].filter(Boolean).join(' — '),
         supplierNote: d.supplierNote.trim(),
         ...(canEnterCost && d.purchasePrice ? { purchasePrice: Number(d.purchasePrice) } : {}) });
     } catch (e) { setError(errAr(e)); setSaving(false); }
   };
+  const attrStep = (heading, options, value, key) => (
+    <StepQuestion heading={heading} helper="اختر واحدة وهتكمل لوحدها، أو تخطى لو مش عارف.">
+      <Chips big options={options} selected={value ? [value] : []}
+        onPick={(o) => pick({ [key]: o })} />
+      <button type="button" className="skip-btn" onClick={() => { set({ [key]: '' }); go(step + 1); }}>
+        تخطي</button>
+    </StepQuestion>
+  );
 
   return (
     <WizardShell title="تسجيل شراء جهاز" stepNames={stepNames} step={step}
-      onBack={() => { setStep(step - 1); setError(''); }} onCancel={onClose} onNext={next}
-      nextLabel={step === stepNames.length - 1 ? (saving ? 'بنبعت…' : 'إرسال للاعتماد') : 'التالي'}
+      onBack={() => go(step - 1)} onCancel={onClose} onNext={next}
+      nextLabel={step === last ? (saving ? 'بنبعت…' : 'إرسال للاعتماد') : 'التالي'}
       canNext={canNext} error={error}>
       {step === 0 && (
-        <StepQuestion heading="موديل الجهاز اللي اشتريته"
-          helper="اختر من منتجات المحل فيتربط بيها، أو اكتب موديل جديد.">
+        <SerialStep imei={d.imei} devices={devices} purchases={purchases}
+          onImei={(v) => set({ imei: v })} setError={setError}
+          onScanned={(value) => {
+            const hit = modelFromTac(devices, purchases, value);
+            if (hit && !d.model) {
+              set({ model: hit.model, productId: hit.productId || '' });
+              setTacNote(`اتعرفنا على الموديل من جهاز مسجل قبل كده: ${hit.model} — عدّله لو مش هو.`);
+            }
+            go(1);
+          }} />
+      )}
+      {step === 1 && (
+        <StepQuestion heading="موديل الجهاز"
+          helper={tacNote || 'اختر من منتجات المحل فيتربط بيها، أو اكتب موديل جديد.'}>
           <input autoFocus className="big-input" value={d.model} placeholder="اسم الموديل"
             onChange={(e) => set({ model: e.target.value, productId: '' })} />
-          <Chips options={visibleProducts.map((p) => p.name)} selected={[]}
+          <Chips big options={visibleProducts.map((p) => p.name)} selected={[d.model]}
             onPick={(n) => {
               const p = visibleProducts.find((x) => x.name === n);
-              setD({ ...d, model: n, productId: p ? p.id : '' });
-              setStep(1);
+              pick({ model: n, productId: p ? p.id : '' });
             }} />
         </StepQuestion>
       )}
-      {step === 1 && (
-        <StepQuestion heading="تفاصيل الجهاز"
-          helper="اختر بسرعة من الشرائح، واكتب أي تفصيلة زيادة في السطر اللي تحت. الخطوة اختيارية، نص فقط من غير صور.">
-          <Chips options={DETAIL_CHIPS} selected={d.details}
-            onPick={(o) => set({ details: d.details.includes(o)
-              ? d.details.filter((x) => x !== o) : [...d.details, o] })} />
-          <input className="big-input" value={d.detailsExtra} placeholder="تفاصيل زيادة (اختياري)"
-            onChange={(e) => set({ detailsExtra: e.target.value })} />
-          {details && <p className="step-preview">{details}</p>}
-        </StepQuestion>
-      )}
-      {step === 2 && (
-        <SerialStep condition={d.condition} imei={d.imei} devices={devices} purchases={purchases}
-          onCondition={(c) => set({ condition: c })}
-          onImei={(v) => set({ imei: v })} setError={setError}
-          onScanned={() => { setStep(3); setError(''); }} />
-      )}
-      {step === 3 && (
+      {step === 2 && attrStep('مساحة الجهاز', STORAGE_CHIPS, d.storage, 'storage')}
+      {step === 3 && attrStep('رام الجهاز', RAM_CHIPS, d.ram, 'ram')}
+      {step === 4 && attrStep('لون الجهاز', COLOR_CHIPS, d.color, 'color')}
+      {step === 5 && attrStep('حالة الجهاز', CONDITION_CHIPS, d.condition, 'condition')}
+      {step === 6 && (
         <StepQuestion heading="اشتريته من مين؟"
           helper="ملحوظة مورد اختيارية، بتساعد التاجر وقت الاعتماد.">
           <div className="big-input-row">
@@ -739,9 +768,10 @@ function BuyWizard({ products, devices, purchases, canEnterCost, onClose, onSave
               onChange={(e) => set({ supplierNote: e.target.value })} />
             <PasteButton setError={setError} onPaste={(t) => set({ supplierNote: t })} />
           </div>
+          <button type="button" className="skip-btn" onClick={() => go(step + 1)}>تخطي</button>
         </StepQuestion>
       )}
-      {step === 4 && (canEnterCost ? (
+      {canEnterCost && step === 7 && (
         <StepQuestion heading="سعر شراء الجهاز"
           helper="التاجر سامح لك تدخل التكلفة. السعر ده للمالك بس ومش بيظهر لباقي الفريق.">
           <div className="big-input-row">
@@ -750,31 +780,28 @@ function BuyWizard({ products, devices, purchases, canEnterCost, onClose, onSave
               onChange={(e) => set({ purchasePrice: e.target.value })} />
             <span className="currency">جنيه</span>
           </div>
+          <button type="button" className="skip-btn" onClick={() => go(step + 1)}>تخطي</button>
         </StepQuestion>
-      ) : (
-        <StepQuestion heading="ملحوظات على الجهاز"
-          helper="أي حاجة التاجر يحتاج يعرفها وقت الاعتماد (اختياري).">
-          <div className="big-input-row">
-            <input autoFocus className="big-input" value={d.notes}
-              placeholder="ملحوظة (اختياري)"
-              onChange={(e) => set({ notes: e.target.value })} />
-            <PasteButton setError={setError} onPaste={(t) => set({ notes: t })} />
-          </div>
-        </StepQuestion>
-      ))}
-      {step === 5 && (
+      )}
+      {step === last && (
         <StepQuestion heading="راجع قبل الإرسال"
           helper="الجهاز هيدخل المخزون بعد اعتماد التاجر بس.">
           <dl className="review">
-            <div><dt>الموديل</dt><dd>{d.model}</dd></div>
-            <div><dt>التفاصيل</dt><dd>{details || '—'}</dd></div>
-            <div><dt>الحالة</dt><dd>{d.condition}</dd></div>
             <div><dt>IMEI / سيريال</dt><dd dir="ltr">{d.imei || '—'}</dd></div>
+            <div><dt>الموديل</dt><dd>{d.model}</dd></div>
+            <div><dt>المساحة</dt><dd>{d.storage || '—'}</dd></div>
+            <div><dt>الرام</dt><dd>{d.ram || '—'}</dd></div>
+            <div><dt>اللون</dt><dd>{d.color || '—'}</dd></div>
+            <div><dt>الحالة</dt><dd>{d.condition || 'جديد'}</dd></div>
             <div><dt>المورد</dt><dd>{d.supplierNote || '—'}</dd></div>
             {canEnterCost && <div><dt>سعر الشراء (للمالك بس)</dt>
               <dd>{d.purchasePrice ? fmt(Number(d.purchasePrice)) + ' جنيه' : '—'}</dd></div>}
-            {!canEnterCost && d.notes && <div><dt>ملحوظات</dt><dd>{d.notes}</dd></div>}
           </dl>
+          <input className="big-input" value={d.detailsExtra}
+            placeholder="تفاصيل زيادة (اختياري)"
+            onChange={(e) => set({ detailsExtra: e.target.value })} />
+          <input className="big-input" value={d.notes} placeholder="ملحوظة للتاجر (اختياري)"
+            onChange={(e) => set({ notes: e.target.value })} />
         </StepQuestion>
       )}
     </WizardShell>

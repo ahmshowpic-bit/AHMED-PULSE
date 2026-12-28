@@ -46,3 +46,17 @@ export function findDuplicateSerial(devices, purchases, value) {
   return null;
 }
 
+// التعرف على الموديل من TAC (أول 8 أرقام من IMEI) بمطابقته مع أجهزة
+// مسجلة قبل كده في نفس المحل — من غير أي جدول خارجي أو تخمين.
+export function modelFromTac(devices, purchases, value) {
+  const v = String(value || '').replace(/\D/g, '');
+  if (v.length !== 15) return null;
+  const tac = v.slice(0, 8);
+  for (const d of [...Object.values(devices || {}), ...Object.values(purchases || {})]) {
+    const existing = String(d.imei || '').replace(/\D/g, '');
+    if (existing.length === 15 && existing.slice(0, 8) === tac && d.model) {
+      return { model: d.model, productId: d.productId || null };
+    }
+  }
+  return null;
+}

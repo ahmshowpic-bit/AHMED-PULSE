@@ -342,3 +342,31 @@ html,body,#root{height:100%;overflow:hidden}
 .trader-root .brand h1 .boss-word{position:relative;color:var(--acc)}
 .trader-root .boss-crown{position:absolute;top:-.14em;left:.10em;width:.60em;height:auto;transform:rotate(-6deg)}
 .trader-root .auth-wrap .brand h1{padding-top:.34em}
+
+/* wizard fix (Ahmed 28 Dec 2026): nav hidden while wizard open, no clipped heading */
+.trader-root .wizard-overlay{z-index:90}
+.trader-root:has(.wizard-overlay) .bottom-nav{display:none}
+.trader-root .wizard-head,.trader-root .wizard-foot{flex:0 0 auto}
+.trader-root .wizard-body{flex:1 1 auto;min-height:0;padding-top:22px;scroll-padding-top:22px}
+.trader-root .step-q h3{line-height:1.5;padding-top:2px}
+.trader-root .step-q>p{line-height:1.8}
+.trader-root .chip-label{font-weight:700;margin:20px 0 0}
+.trader-root .chip-label+.chips{margin-top:10px}
+.trader-root .scanner-box h2{color:#fff}
+.trader-root .wizard-body{padding-top:18px}
+.trader-root .step-q>p{margin-bottom:14px}
+.trader-root .chip-label{margin-top:14px}
+.trader-root .chips{gap:8px;margin:10px 0}
+.trader-root .chip{padding:10px 16px}
+
+/* wizard fast steps (Ahmed 28 Dec 2026): serial first, one attribute per step */
+.trader-root .step-q h3{font-size:30px;margin:0 0 6px}
+.trader-root .chips.big{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.trader-root .chips.big .chip{min-height:68px;padding:14px 10px;font-size:20px;font-weight:800;
+ border-radius:18px;display:flex;align-items:center;justify-content:center;text-align:center}
+.trader-root .scan-big{width:100%;min-height:84px;margin:14px 0 6px;padding:20px;
+ font-size:22px;font-weight:800;border-radius:20px}
+.trader-root .scan-or{text-align:center;color:var(--mut);margin:12px 0;font-weight:700}
+.trader-root .skip-btn{display:block;margin:14px auto 0;padding:12px 28px;border:none;
+ background:transparent;box-shadow:none;color:var(--mut);font-size:17px;font-weight:700}
+.trader-root .wizard .big-input{margin-bottom:12px}

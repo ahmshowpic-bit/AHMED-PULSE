@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { extractSerial } from './barcode-core.js';
 
-export { extractSerial, findDuplicateSerial } from './barcode-core.js';
+export { extractSerial, findDuplicateSerial, modelFromTac } from './barcode-core.js';
 
 // مسح باركود السيريال/IMEI بكاميرا الموبايل من المتصفح مباشرة.
 // الأولوية لـ BarcodeDetector الأصلي (سريع على أندرويد/كروم)،
