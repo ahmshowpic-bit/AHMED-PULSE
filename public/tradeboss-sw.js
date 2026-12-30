@@ -1,13 +1,13 @@
-// TradeBoss PWA service worker v24 (30 Dec 2026).
+// TradeBoss PWA service worker v25 (30 Dec 2026).
 // Ahmed's installed iPhone PWA stayed on the splash after v20: on a weak
 // network the old worker answered navigations from its stale cached shell
-// after 3.5s, and that shell's boot hung. v24 makes the update
+// after 3.5s, and that shell's boot hung. v25 makes the update
 // unavoidable: precache bypasses the HTTP cache, activation claims
 // clients and reloads open pages once when replacing an older worker,
 // navigations are network-first (no-store) with the cache only as a
 // bounded-wait/offline fallback, and the page's inline guard clears
 // everything and reloads if boot still does not complete.
-const CACHE='tradeboss-web-v24';
+const CACHE='tradeboss-web-v25';
 const SHELL=['/tradeboss','/tradeboss-manifest.json?v=23','/tradeboss-icon-192.png?v=23','/tradeboss-icon-512.png?v=23','/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2?v=23','/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2?v=23','/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2?v=23'];
 let replacingOld=false;
 self.addEventListener('install',e=>{
@@ -66,4 +66,33 @@ self.addEventListener('fetch',e=>{
     }).catch(()=>hit);
     return hit||net;
   }));
+});
+
+// Web Push (Ahmed, 30 Dec 2026): every shop/panel change is pushed.
+// Apple requires a visible notification; tapping opens TradeBoss and
+// open windows refresh immediately without manual reopen.
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) {}
+  e.waitUntil((async () => {
+    const wins = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    wins.forEach(w => w.postMessage({ type: 'tradeboss-push', event: d.type || 'change' }));
+    await self.registration.showNotification(d.title || 'TradeBoss', {
+      body: d.body || 'حدث تحديث جديد في المتجر.',
+      icon: '/tradeboss-icon-512.png',
+      badge: '/tradeboss-icon-512.png',
+      tag: d.eventId || 'tradeboss-change',
+      data: { url: '/tradeboss' }
+    });
+  })());
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const wins = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const w of wins) {
+      if (w.url.includes('/tradeboss')) { w.postMessage({ type: 'tradeboss-push' }); return w.focus(); }
+    }
+    return clients.openWindow('/tradeboss');
+  })());
 });
