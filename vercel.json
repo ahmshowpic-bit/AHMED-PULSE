@@ -30,6 +30,14 @@
     {
       "source": "/tradeboss.apk",
       "destination": "/api/tradeboss-apk"
+    },
+    {
+      "source": "/tradeboss-windows-update.json",
+      "destination": "/api/tradeboss-windows-update"
+    },
+    {
+      "source": "/TradeBoss-Setup.exe",
+      "destination": "/api/tradeboss-setup"
     }
   ],
   "headers": [
