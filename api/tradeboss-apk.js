@@ -8,7 +8,7 @@ import { Readable } from "node:stream";
 export const config = { maxDuration: 60 };
 
 const UPSTREAM =
-  "https://github.com/ahmshowpic-bit/AHMED-PULSE/releases/download/tradeboss-4.30-115/tradeboss-4.30-115-release.apk";
+  "https://github.com/ahmshowpic-bit/AHMED-PULSE/releases/download/tradeboss-4.31-116/tradeboss-4.31-116-release.apk";
 
 export default async function handler(req, res) {
   if (req.method !== "GET" && req.method !== "HEAD") {
