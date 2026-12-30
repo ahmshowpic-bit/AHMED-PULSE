@@ -8,7 +8,7 @@ import { Readable } from "node:stream";
 export const config = { maxDuration: 60 };
 
 const UPSTREAM =
-  "https://github.com/ahmshowpic-bit/AHMED-PULSE/releases/download/tradeboss-windows-1.4.2/TradeBoss-Setup-1.4.2.exe";
+  "https://github.com/ahmshowpic-bit/AHMED-PULSE/releases/download/tradeboss-windows-1.5.0/TradeBoss-Setup-1.5.0.exe";
 
 export default async function handler(req, res) {
   if (req.method !== "GET" && req.method !== "HEAD") {

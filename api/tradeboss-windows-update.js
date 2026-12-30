@@ -5,11 +5,11 @@ export default function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.statusCode = 200;
   res.end(JSON.stringify({
-    version: "1.4.2",
+    version: "1.5.0",
     url: "https://ahmed-pulse.vercel.app/TradeBoss-Setup.exe",
-    sha256: "76d70bacc201e502025f605f528de05bc86a5f3d0b8fb02ed5d230d1c45b0937",
-    sizeBytes: 83864035,
+    sha256: "ed161069e51ea1882a900bbee9917a2597ff211ceb0dc75aa8a2e59c23f2c4a4",
+    sizeBytes: 84011049,
     mandatory: false,
-    notes: "تصل تغييرات المتجر أولًا بأول، ويتصل التطبيق عند الاستخدام فقط."
+    notes: "كل أقسام تطبيق الهاتف على الكمبيوتر: إضافة الجهاز بخطواتها، اعتماد المشتريات، الفريق وصلاحياته، التجار وحساباتهم، التقارير، الدرج ورأس المال، سجل المباعة، الأجهزة المُبلَّغ عنها، النسخة الاحتياطية، وإشعارات المحل."
   }));
 }
