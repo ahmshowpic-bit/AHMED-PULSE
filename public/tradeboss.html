@@ -8,6 +8,10 @@
 <link rel="icon" href="/tradeboss-icon-192.png">
 <link rel="apple-touch-icon" href="/tradeboss-icon-192.png">
 <link rel="manifest" href="/tradeboss-manifest.json">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://ahmedpluse-e0454-default-rtdb.firebaseio.com" crossorigin>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TradeBoss">
 <style>
@@ -50,6 +54,10 @@ label{font-size:13px;color:var(--mut);font-weight:700}
 .kv b.ar{direction:rtl}
 .stat{display:flex;gap:10px}.stat .box .v{font-size:18px}
 .empty{text-align:center;color:var(--mut);padding:44px 10px}
+.skel{position:fixed;inset:0;height:100dvh;background:var(--bg);z-index:10;overflow:hidden}
+.skel .bar{height:14px;border-radius:8px;background:linear-gradient(90deg,#ECE9E3 25%,#F7F4EF 50%,#ECE9E3 75%);background-size:200% 100%;animation:shim 1.2s infinite}
+.skel .card{cursor:default}
+@keyframes shim{to{background-position:-200% 0}}
 #app>.empty{position:fixed;inset:0;height:100dvh;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:10}
 .toast{position:fixed;bottom:104px;right:50%;transform:translateX(50%);background:var(--grn);color:#fff;padding:12px 22px;border-radius:999px;font-weight:700;z-index:80;display:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 .toast.err{background:var(--red)}
@@ -70,7 +78,15 @@ a.tel{color:var(--org);font-weight:700;text-decoration:none}
 </style>
 </head>
 <body>
-<div id="app"><div class="empty">جارٍ التحميل…</div></div>
+<div id="app"><div class="skel" aria-label="جارٍ التحميل">
+<header><div class="logo"><i>♛</i>Trade<b>Boss</b></div><div class="bar" style="width:90px"></div></header>
+<main><div class="bar" style="height:50px;border-radius:18px;background-color:#fff"></div>
+<div class="chips"><div class="bar" style="width:76px;height:36px;border-radius:999px"></div><div class="bar" style="width:76px;height:36px;border-radius:999px"></div><div class="bar" style="width:96px;height:36px;border-radius:999px"></div></div>
+<div class="card"><div class="bar" style="width:55%"></div><div class="bar" style="width:75%;margin-top:10px"></div><div class="bar" style="width:34%;margin-top:12px"></div></div>
+<div class="card"><div class="bar" style="width:48%"></div><div class="bar" style="width:70%;margin-top:10px"></div><div class="bar" style="width:34%;margin-top:12px"></div></div>
+<div class="card"><div class="bar" style="width:60%"></div><div class="bar" style="width:72%;margin-top:10px"></div><div class="bar" style="width:34%;margin-top:12px"></div></div>
+</main><nav><button class="on">الأجهزة</button><button>التجار</button><button>التقارير</button><button>الإعدادات</button></nav>
+</div></div>
 <div class="toast" id="toast"></div>
 <div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
 
@@ -156,7 +172,7 @@ function startAuthListener(){
   if(authListening)return; authListening=true;
   auth.onAuthStateChanged(handleAuthState);
   // Watchdog: if no auth state arrives, show login instead of loading.
-  setTimeout(()=>{ if(!S.user&&$("#app .empty")) loginScreen(); },6000);
+  setTimeout(()=>{ if(!S.user&&$("#app .skel")) loginScreen(); },6000);
 }
 const settleAuth=auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
   .catch(()=>{})
