@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>TradeBoss</title>
-<link rel="icon" href="/tradeboss-icon-192.png?v=22">
-<link rel="apple-touch-icon" href="/tradeboss-icon-192.png?v=22">
-<link rel="manifest" href="/tradeboss-manifest.json?v=22">
+<link rel="icon" href="/tradeboss-icon-192.png?v=23">
+<link rel="apple-touch-icon" href="/tradeboss-icon-192.png?v=23">
+<link rel="manifest" href="/tradeboss-manifest.json?v=23">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
@@ -15,10 +15,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TradeBoss">
 <style>
-@font-face{font-family:"IBM Plex Sans Arabic";src:url("/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2?v=22") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"IBM Plex Sans Arabic";src:url("/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2?v=22") format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:"IBM Plex Sans Arabic";src:url("/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2?v=22") format("woff2");font-weight:600;font-display:swap}
-@font-face{font-family:"IBM Plex Sans Arabic";src:url("/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2?v=22") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url("/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2?v=23") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url("/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2?v=23") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url("/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2?v=23") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url("/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2?v=23") format("woff2");font-weight:700;font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 button,input,select,a{touch-action:manipulation}
@@ -165,7 +165,7 @@ a.tel{color:var(--org);font-weight:700;text-decoration:none}
 <body>
 <div id="app"></div>
 <div class="splash" id="splash" role="status" aria-label="جارٍ فتح TradeBoss">
-  <img class="app-icon" src="/tradeboss-icon-512.png?v=22" alt="">
+  <img class="app-icon" src="/tradeboss-icon-512.png?v=23" alt="">
   <div class="logo"><svg class="crown" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18l-1.5-9L14 13l-2-6-2 6-5.5-4L3 18Zm0 2h18v2H3v-2Z"/></svg>Trade<b>Boss</b></div>
   <p>أسعار المتجر متاحة لفريق العمل لحظة بلحظة</p>
   <div class="splash-bar" aria-hidden="true"><i></i></div>
@@ -207,7 +207,7 @@ a.tel{color:var(--org);font-weight:700;text-decoration:none}
 // to login/shop. If that never happens, clear every cache and service
 // worker and reload once from the network; if it happens again in the
 // same session, show a retry button that does the same on tap.
-window.__tbVersion="v22";
+window.__tbVersion="v23";
 window.__tbBooted=false;
 window.__tbRecover=function(){
   var done=false;
@@ -262,10 +262,10 @@ if("serviceWorker" in navigator){
   // takes over, so fixes actually reach the installed app.
   let swReloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{
-    if(swReloaded||sessionStorage.getItem("tb_sw_reloaded_v22"))return;
-    swReloaded=true; sessionStorage.setItem("tb_sw_reloaded_v22","1"); location.reload();
+    if(swReloaded||sessionStorage.getItem("tb_sw_reloaded_v23"))return;
+    swReloaded=true; sessionStorage.setItem("tb_sw_reloaded_v23","1"); location.reload();
   });
-  navigator.serviceWorker.register("/tradeboss-sw.js?v=22",{scope:"/tradeboss",updateViaCache:"none"})
+  navigator.serviceWorker.register("/tradeboss-sw.js?v=23",{scope:"/tradeboss",updateViaCache:"none"})
     .then(r=>{
       if(r.waiting)r.waiting.postMessage("SKIP_WAITING");
       r.addEventListener("updatefound",()=>{
@@ -915,7 +915,7 @@ function androidDownloadScreen(){
   hideSplash();
   $("#app").innerHTML=`<div class="login">
     <div class="spacer"></div>
-    <img class="app-icon" src="/tradeboss-icon-512.png?v=22" alt="">
+    <img class="app-icon" src="/tradeboss-icon-512.png?v=23" alt="">
     ${logoHtml()}
     <p>أسعار المتجر متاحة لفريق العمل لحظة بلحظة</p>
     <div style="width:100%;max-width:380px">
@@ -934,7 +934,7 @@ function loginScreen(msg,canRetry){
   hideSplash();
   $("#app").innerHTML=`<div class="login">
     <div class="spacer"></div>
-    <img class="app-icon" src="/tradeboss-icon-512.png?v=22" alt="">
+    <img class="app-icon" src="/tradeboss-icon-512.png?v=23" alt="">
     ${logoHtml()}
     <p>أسعار المتجر متاحة لفريق العمل لحظة بلحظة</p>
     ${msg?`<p style="color:var(--red)">${esc(msg)}</p>`:""}
@@ -1081,7 +1081,7 @@ async function createShop(name){
     if(attempt===7)throw new Error("code-collision");
   }
   const uid=S.user.uid, upd={};
-  upd[`shops/${uid}/profile`]={ownerUid:uid,name,joinCode:code,updatedAt:firebase.database.ServerValue.TIMESTAMP};
+  upd[`shops/${uid}/profile`]={ownerUid:uid,name,joinCode:code,createdAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP};
   upd[`joinCodes/${code}`]={shopId:uid};
   upd[`users/${uid}`]={shopId:uid,role:"trader"};
   await dbRootUpdate(upd);
@@ -1220,6 +1220,37 @@ function announcementOnce(cfg){
     closeSheet();
   };
 }
+function supportNumber(cfg){
+  let d=String((cfg&&cfg.supportWhatsApp)||"").replace(/[^0-9]/g,"");
+  if(d.startsWith("00"))d=d.slice(2);
+  if(d.startsWith("0"))d="20"+d.slice(1);
+  if(d.length<10||d.length>15)d="201145194588";
+  return d;
+}
+function supportHtml(cfg){
+  const n=supportNumber(cfg);
+  const display=n.startsWith("20")&&n.length===12?"0"+n.slice(2):"+"+n;
+  return `<p style="margin:4px 0 0">للتواصل مع الإدارة: <b dir="ltr">${display}</b></p>
+  <div class="btns" style="width:100%;max-width:340px">
+    <a class="btn" style="text-decoration:none" href="tel:+${n}">${icon("phone")}اتصال بالإدارة</a>
+    <a class="btn green" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${n}">${icon("message")}واتساب</a>
+  </div>`;
+}
+function trialNotice(lic,cfg){
+  if(!lic||lic.status!=="trial"||!lic.trialEndsAt||S.role!=="trader")return;
+  const day=new Date().toISOString().slice(0,10),key="tb_trial_notice_"+day+"_"+lic.trialEndsAt;
+  try{if(localStorage.getItem(key))return;localStorage.setItem(key,"1")}catch(e){}
+  const ms=lic.trialEndsAt-Date.now(); if(ms<=0)return;
+  const d=Math.floor(ms/86400000),h=Math.floor(ms%86400000/3600000);
+  const left=(d>0?d+" يوم و":"")+h+" ساعة";
+  const end=new Intl.DateTimeFormat("ar-EG-u-nu-latn",{dateStyle:"medium"}).format(new Date(lic.trialEndsAt));
+  openSheet(`<div class="center"><div class="state-icon">${icon("clock")}</div>
+    <h2>الفترة التجريبية</h2>
+    <p style="color:var(--mut);line-height:1.9">أنت في الفترة التجريبية المجانية. المتبقي: <b>${left}</b>، وتنتهي في ${end}. بعد انتهائها يتوقف الدخول حتى تفعيل الترخيص من الإدارة، وتبقى بيانات المتجر محفوظة.</p>
+    ${supportHtml(cfg)}
+    <button class="btn ghost" id="trial-ok">حسنًا</button></div>`);
+  $("#trial-ok").onclick=()=>closeSheet();
+}
 function licenseBlockedScreen(status,cfg){
   licenseBlocked=true;
   S.unsubs.forEach(u=>u()); S.unsubs=[];
@@ -1228,15 +1259,15 @@ function licenseBlockedScreen(status,cfg){
   const platformOff=status==="platform-off";
   const title=status==="device-blocked"?"هذا الجهاز محظور":maintenance?"التطبيق في الصيانة"
     :platformOff?"الخدمة غير متاحة على هذا الجهاز"
-    :status==="suspended"?"ترخيص المتجر موقوف":"انتهى ترخيص المتجر";
+    :status==="suspended"?"ترخيص المتجر موقوف":(cfg&&cfg.trialExpired)?"انتهت الفترة التجريبية":"انتهى ترخيص المتجر";
   const body=status==="device-blocked"?"حظرت إدارة TradeBoss هذا الجهاز من الدخول. بيانات المتجر محفوظة كما هي، وتواصل مع الإدارة لإلغاء الحظر.":platformOff?"أوقفت إدارة TradeBoss الخدمة على هذا النوع من الأجهزة مؤقتًا. بيانات المتجر محفوظة كما هي."
     :maintenance&&cfg.maintenanceMessage?cfg.maintenanceMessage
+    :(cfg&&cfg.trialExpired)?"انتهت الفترة التجريبية المجانية لهذا المتجر. بيانات المتجر محفوظة كما هي، وتواصل مع الإدارة لتفعيل الترخيص ومتابعة العمل."
     :"بيانات المتجر محفوظة كما هي. تواصل مع إدارة TradeBoss لتجديد الترخيص أو إعادة تفعيله.";
-  const support=cfg&&cfg.supportWhatsApp
-    ?`<a class="btn green" style="max-width:320px" target="_blank" rel="noopener" href="https://wa.me/${esc(String(cfg.supportWhatsApp).replace(/[^0-9]/g,""))}">${icon("message")}التواصل عبر واتساب</a>`:"";
+  const support=supportHtml(cfg);
   $("#app").innerHTML=`<div class="login">
     <div class="spacer"></div>
-    <img class="app-icon" src="/tradeboss-icon-512.png?v=22" alt="">
+    <img class="app-icon" src="/tradeboss-icon-512.png?v=23" alt="">
     ${logoHtml()}
     <div class="state-icon" style="margin-top:18px">${icon(maintenance?"settings":"key")}</div>
     <h2>${title}</h2><p style="max-width:380px;line-height:1.9">${esc(body)}</p>
@@ -1297,9 +1328,9 @@ async function licenseGate(){
     const maintenanceHere=cfg.maintenance&&
       !(cfg.maintenancePlatforms&&cfg.maintenancePlatforms[key]===false);
     if(maintenanceHere||status==="suspended"||status==="expired"||status==="device-blocked"){
-      licenseBlockedScreen(status,{...cfg,maintenance:maintenanceHere}); return true;
+      licenseBlockedScreen(status,{...cfg,maintenance:maintenanceHere,trialExpired:status==="expired"&&!!(data.license&&data.license.trialEndsAt)}); return true;
     }
-    announcementOnce(cfg);
+    announcementOnce(cfg); trialNotice(data.license,cfg);
     if(licenseBlocked){licenseBlocked=false;location.reload();return false}
   }catch(e){ /* fail-open: never lock a shop on a server/network error */ }
   return false;
