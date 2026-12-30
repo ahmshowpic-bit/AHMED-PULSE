@@ -312,6 +312,19 @@ function hideSplash(){
 // on a weak iOS connection; previously the auth watchdog only fired
 // when no user had arrived, so a signed-in user could wait forever.
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),ms))]);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// Weak-network retry (Ahmed, 30 Dec 2026: iPhone on 3G, signed in then
+// «تعذّر تحميل البيانات»): one 7s deadline is not enough on 3G, so a
+// successful Google sign-in still landed back on the login screen.
+// Retry the read with growing deadlines and backoff before failing.
+async function retryRead(make,waits=[8000,12000,20000]){
+  let last;
+  for(let i=0;i<waits.length;i++){
+    try{return await withTimeout(make(),waits[i])}
+    catch(e){last=e;if(i<waits.length-1)await sleep(1500*(i+1))}
+  }
+  throw last;
+}
 function cacheSession(){
   try{localStorage.setItem("tb_session",JSON.stringify({uid:S.user.uid,shopId:S.shopId,role:S.role,
     shopName:S.shopName,joinCode:S.joinCode,member:S.member||null}))}catch(e){}
@@ -704,17 +717,50 @@ function getIntent(){
 }
 function clearIntent(){try{localStorage.removeItem("tb_intent")}catch(e){}}
 
+let googleBusy=false;
+function googleErrorText(e){
+  const c=e&&e.code;
+  if(c==="auth/network-request-failed")return "تعذّر الاتصال. تحقق من الشبكة ثم حاول مرة أخرى.";
+  if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")return "أُغلقت نافذة تسجيل الدخول قبل إتمامها. حاول مرة أخرى.";
+  if(c==="auth/popup-blocked")return "حظر المتصفح نافذة تسجيل الدخول. اسمح بالنوافذ المنبثقة ثم حاول مرة أخرى.";
+  if(c==="auth/too-many-requests")return "محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.";
+  return "تعذّر تسجيل الدخول باستخدام Google. حاول مرة أخرى.";
+}
 function startGoogle(intent,btn,label){
   if(isAndroid){androidDownloadScreen();return}
+  if(googleBusy)return;
   if(intent)saveIntent(intent.type,intent.code); else clearIntent();
+  // Already signed in (the 3G case: Google succeeded but loading the
+  // shop timed out, landing back here with an error): never open a
+  // second Google popup, which hangs on iOS Chrome. Just retry
+  // loading the shop for the existing session.
+  if(auth.currentUser){
+    googleBusy=true;
+    btn.disabled=true; const old=btn.innerHTML; btn.textContent="جارٍ تحميل بيانات المتجر…";
+    Promise.resolve(handleAuthState(auth.currentUser))
+      .catch(()=>{})
+      .finally(()=>{googleBusy=false;if(btn.isConnected){btn.disabled=false;btn.innerHTML=old}});
+    return;
+  }
   // Fire sign-in synchronously inside the tap: awaiting anything first
   // loses the user gesture and Safari silently drops it, so the button
   // looked dead (30 Dec 2026). Persistence is settled at startup.
   const p=new firebase.auth.GoogleAuthProvider();
   p.setCustomParameters({prompt:"select_account"});
+  googleBusy=true;
   btn.disabled=true; const old=btn.innerHTML; btn.textContent="جارٍ فتح تسجيل الدخول…";
-  const restore=()=>{btn.disabled=false;btn.innerHTML=old};
-  const stuck=setTimeout(()=>{restore();toast("تعذّر فتح تسجيل الدخول. حاول مرة أخرى.",1)},8000);
+  let settled=false;
+  const restore=()=>{googleBusy=false;if(btn.isConnected){btn.disabled=false;btn.innerHTML=old}};
+  // On a weak network the popup legitimately takes a while: say so
+  // instead of looking stuck, then reset the button on a hard
+  // deadline so the user can retry. A late success still enters via
+  // onAuthStateChanged.
+  const slow=setTimeout(()=>{if(!settled&&btn.isConnected)btn.textContent="جارٍ الاتصال… قد يستغرق وقتًا على شبكة ضعيفة"},10000);
+  const stuck=setTimeout(()=>{
+    if(settled)return; settled=true; clearTimeout(slow); restore();
+    toast("تعذّر فتح تسجيل الدخول. تحقق من الاتصال ثم حاول مرة أخرى.",1);
+  },45000);
+  const done=()=>{settled=true;clearTimeout(slow);clearTimeout(stuck)};
   auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
   // Safari (browser) + desktop: popup. Redirect in Safari loses the
   // result to storage partitioning/ITP and returns to the login screen,
@@ -723,18 +769,21 @@ function startGoogle(intent,btn,label){
   // keeps redirect (popup cannot return into a standalone app).
   const usePopup=!isStandalone&&!isAndroid;
   const go=usePopup?auth.signInWithPopup(p):auth.signInWithRedirect(p);
-  go.then(()=>{ if(usePopup)clearTimeout(stuck); }).catch(e=>{
-    clearTimeout(stuck);
+  go.then(()=>{ if(usePopup){done();googleBusy=false;} }).catch(e=>{
+    if(settled)return; // hard deadline already reset the button
     console.error("Google sign-in failed",e&&e.code,e);
-    if(usePopup&&e&&["auth/popup-blocked","auth/popup-closed-by-user","auth/cancelled-popup-request","auth/operation-not-supported-in-this-environment"].includes(e.code)){
+    if(usePopup&&e&&["auth/popup-blocked","auth/operation-not-supported-in-this-environment"].includes(e.code)){
+      // Blocked popup: fall back to redirect on the same domain.
+      if(btn.isConnected)btn.textContent="جارٍ تحويلك إلى تسجيل الدخول…";
       auth.signInWithRedirect(p).catch(e2=>{
+        if(settled)return; done();
         console.error("Google redirect failed",e2&&e2.code,e2); restore();
-        toast("تعذّر تسجيل الدخول باستخدام Google"+(e2&&e2.code?" ("+e2.code+")":""),1);
+        toast(googleErrorText(e2),1);
       });
       return;
     }
-    restore();
-    toast("تعذّر تسجيل الدخول باستخدام Google"+(e&&e.code?" ("+e.code+")":""),1);
+    done(); restore();
+    toast(googleErrorText(e),1);
   });
 }
 
@@ -756,7 +805,7 @@ function androidDownloadScreen(){
   $("#apk-download").onclick=downloadApk;
 }
 
-function loginScreen(msg){
+function loginScreen(msg,canRetry){
   if(isAndroid){androidDownloadScreen();return}
   hideSplash();
   $("#app").innerHTML=`<div class="login">
@@ -766,6 +815,7 @@ function loginScreen(msg){
     <p>أسعار المتجر متاحة لفريق العمل لحظة بلحظة</p>
     ${msg?`<p style="color:var(--red)">${esc(msg)}</p>`:""}
     <div style="width:100%;max-width:380px">
+      ${canRetry?`<button type="button" class="btn" id="retry-load">${icon("check")}<span class="btn-text">إعادة المحاولة<small>أنت مسجّل الدخول بالفعل</small></span></button>`:""}
       <button type="button" class="btn" id="reg-trader">${icon("store")}<span class="btn-text">التسجيل كتاجر<small>إنشاء متجر جديد</small></span></button>
       <button type="button" class="btn ghost" id="reg-employee">${icon("employee")}<span class="btn-text">الانضمام كموظف<small>باستخدام رمز المتجر</small></span></button>
       <div id="emp-box" style="display:none;text-align:right">
@@ -780,6 +830,7 @@ function loginScreen(msg){
     <div class="spacer"></div>
     ${isIOS&&!isStandalone?'<div class="install-card"><div class="install-head">'+icon('share')+'التثبيت على الشاشة الرئيسية</div><p style="margin:0">اضغط زر المشاركة في Safari ثم اختر «إضافة إلى الشاشة الرئيسية».</p></div>':""}
   </div>`;
+  if(canRetry)$("#retry-load").onclick=e=>startGoogle(null,e.currentTarget,"إعادة المحاولة");
   $("#glogin").onclick=e=>startGoogle(null,e.currentTarget,"تسجيل الدخول باستخدام Google");
   $("#reg-trader").onclick=e=>startGoogle({type:"trader"},e.currentTarget,"التسجيل كتاجر — إنشاء متجر جديد");
   $("#reg-employee").onclick=()=>{
@@ -820,7 +871,17 @@ if(isAndroid){
     .finally(startAuthListener);
 }
 
+// De-duplicate concurrent loads for the same user: the splash
+// watchdog can show login while a slow 3G load is still retrying,
+// and a tap there must join the same load, not start a second one.
+let authLoad=null;
 async function handleAuthState(user){
+  if(user&&authLoad&&authLoad.uid===user.uid)return authLoad.promise;
+  const p=handleAuthStateInner(user);
+  if(user)authLoad={uid:user.uid,promise:p};
+  try{return await p}finally{if(authLoad&&authLoad.promise===p)authLoad=null}
+}
+async function handleAuthStateInner(user){
   if(isAndroid){androidDownloadScreen();return}
   S.unsubs.forEach(u=>u()); S.unsubs=[];
   if(!user){S.user=null;licenseBlocked=false;if(licenseTimer){clearInterval(licenseTimer);licenseTimer=null}loginScreen();return}
@@ -831,7 +892,7 @@ async function handleAuthState(user){
   try{
     const cached=cachedSession(user.uid);
     let v=null;
-    try{ v=(await withTimeout(db.ref("users/"+user.uid).get(),7000)).val(); }
+    try{ v=(await retryRead(()=>db.ref("users/"+user.uid).get())).val(); }
     catch(e){
       // Network/RTDB hang: enter the cached shop immediately; live
       // listeners and server rules still govern all data access.
@@ -851,7 +912,12 @@ async function handleAuthState(user){
     clearIntent();
     S.shopId=v.shopId; S.role=v.role;
     await loadShop();
-  }catch(e){ loginScreen("تعذّر تحميل البيانات. حاول مرة أخرى."); }
+  }catch(e){
+    console.error("shop load failed",e);
+    // Signed in but the shop could not load (weak network): offer a
+    // direct retry of the data load, not another Google sign-in.
+    loginScreen("تعذّر تحميل بيانات المتجر بسبب ضعف الاتصال. تحقق من الشبكة ثم أعد المحاولة.",true);
+  }
 }
 
 
@@ -886,7 +952,7 @@ async function createShop(name){
   let code="";
   for(let attempt=0;attempt<8;attempt++){
     code=""; for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];
-    const taken=await withTimeout(db.ref("joinCodes/"+code).get(),10000);
+    const taken=await retryRead(()=>db.ref("joinCodes/"+code).get());
     if(!taken.exists())break;
     if(attempt===7)throw new Error("code-collision");
   }
@@ -894,20 +960,20 @@ async function createShop(name){
   upd[`shops/${uid}/profile`]={ownerUid:uid,name,joinCode:code,updatedAt:firebase.database.ServerValue.TIMESTAMP};
   upd[`joinCodes/${code}`]={shopId:uid};
   upd[`users/${uid}`]={shopId:uid,role:"trader"};
-  await withTimeout(db.ref().update(upd),10000);
+  await withTimeout(db.ref().update(upd),25000);
   clearIntent(); S.shopId=uid; S.role="trader"; await loadShop();
 }
 async function joinShop(code){
   code=String(code||"").trim().toUpperCase();
   if(code.length!==6)throw new Error("bad-code");
-  const jc=await withTimeout(db.ref("joinCodes/"+code).get(),10000);
+  const jc=await retryRead(()=>db.ref("joinCodes/"+code).get());
   if(!jc.exists())throw new Error("bad-code");
   const shopId=jc.val().shopId, uid=S.user.uid, upd={};
   upd[`shops/${shopId}/members/${uid}`]={name:S.user.displayName||"موظف",role:"sales",active:false,
     permissions:{sales:true,purchasing:false,enterCost:false,viewCost:false,showTraders:false},
     target:50,sold:0,salesValue:0,createdAt:firebase.database.ServerValue.TIMESTAMP};
   upd[`users/${uid}`]={shopId,role:"sales"};
-  await withTimeout(db.ref().update(upd),10000);
+  await withTimeout(db.ref().update(upd),25000);
   S.shopId=shopId; S.role="sales"; await loadShop();
 }
 
@@ -1095,12 +1161,12 @@ async function licenseGate(){
 
 async function loadShop(){
   try{
-    const prof=await withTimeout(db.ref(`shops/${S.shopId}/profile`).get(),5000);
+    const prof=await retryRead(()=>db.ref(`shops/${S.shopId}/profile`).get(),[6000,10000]);
     if(prof.exists()){S.shopName=prof.val().name||"";S.joinCode=prof.val().joinCode||""}
   }catch(e){ /* cached name/code already set; listeners refresh live */ }
   if(S.role!=="trader"){
     try{
-      const m=await withTimeout(db.ref(`shops/${S.shopId}/members/${S.user.uid}`).get(),5000);
+      const m=await retryRead(()=>db.ref(`shops/${S.shopId}/members/${S.user.uid}`).get(),[6000,10000,15000]);
       S.member=m.val();
     }catch(e){ if(!S.member)throw e; /* cached active member; rules govern data */ }
     if(!S.member||!S.member.active){ pendingScreen(); return; }
