@@ -5,11 +5,11 @@ export default function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.statusCode = 200;
   res.end(JSON.stringify({
-    version: "1.4.1",
+    version: "1.4.2",
     url: "https://ahmed-pulse.vercel.app/TradeBoss-Setup.exe",
-    sha256: "0a4a68d6c2de17affdae09e5d9f4692bdd9c38b8ca51075b2d0763b62719441a",
-    sizeBytes: 83845617,
+    sha256: "76d70bacc201e502025f605f528de05bc86a5f3d0b8fb02ed5d230d1c45b0937",
+    sizeBytes: 83864035,
     mandatory: false,
-    notes: "أُضيف رقم الإدارة مع زرّي الاتصال وواتساب في شاشات الحظر والترخيص والصيانة، وعدّ تنازلي للفترة التجريبية."
+    notes: "تصل تغييرات المتجر أولًا بأول، ويتصل التطبيق عند الاستخدام فقط."
   }));
 }
