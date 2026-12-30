@@ -1,14 +1,14 @@
-// TradeBoss PWA service worker v21 (30 Dec 2026).
+// TradeBoss PWA service worker v22 (30 Dec 2026).
 // Ahmed's installed iPhone PWA stayed on the splash after v20: on a weak
 // network the old worker answered navigations from its stale cached shell
-// after 3.5s, and that shell's boot hung. v21 makes the update
+// after 3.5s, and that shell's boot hung. v22 makes the update
 // unavoidable: precache bypasses the HTTP cache, activation claims
 // clients and reloads open pages once when replacing an older worker,
 // navigations are network-first (no-store) with the cache only as a
 // bounded-wait/offline fallback, and the page's inline guard clears
 // everything and reloads if boot still does not complete.
-const CACHE='tradeboss-web-v21';
-const SHELL=['/tradeboss','/tradeboss-manifest.json?v=21','/tradeboss-icon-192.png?v=21','/tradeboss-icon-512.png?v=21','/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2?v=21','/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2?v=21','/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2?v=21'];
+const CACHE='tradeboss-web-v22';
+const SHELL=['/tradeboss','/tradeboss-manifest.json?v=22','/tradeboss-icon-192.png?v=22','/tradeboss-icon-512.png?v=22','/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2?v=22','/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2?v=22','/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2?v=22'];
 let replacingOld=false;
 self.addEventListener('install',e=>{
   e.waitUntil((async()=>{

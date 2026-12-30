@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>TradeBoss</title>
-<link rel="icon" href="/tradeboss-icon-192.png?v=21">
-<link rel="apple-touch-icon" href="/tradeboss-icon-192.png?v=21">
-<link rel="manifest" href="/tradeboss-manifest.json?v=21">
+<link rel="icon" href="/tradeboss-icon-192.png?v=22">
+<link rel="apple-touch-icon" href="/tradeboss-icon-192.png?v=22">
+<link rel="manifest" href="/tradeboss-manifest.json?v=22">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
@@ -15,10 +15,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TradeBoss">
 <style>
-@font-face{font-family:"IBM Plex Sans Arabic";src:url("/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2?v=21") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"IBM Plex Sans Arabic";src:url("/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2?v=21") format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:"IBM Plex Sans Arabic";src:url("/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2?v=21") format("woff2");font-weight:600;font-display:swap}
-@font-face{font-family:"IBM Plex Sans Arabic";src:url("/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2?v=21") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url("/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2?v=22") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url("/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2?v=22") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url("/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2?v=22") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url("/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2?v=22") format("woff2");font-weight:700;font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 button,input,select,a{touch-action:manipulation}
@@ -165,7 +165,7 @@ a.tel{color:var(--org);font-weight:700;text-decoration:none}
 <body>
 <div id="app"></div>
 <div class="splash" id="splash" role="status" aria-label="جارٍ فتح TradeBoss">
-  <img class="app-icon" src="/tradeboss-icon-512.png?v=21" alt="">
+  <img class="app-icon" src="/tradeboss-icon-512.png?v=22" alt="">
   <div class="logo"><svg class="crown" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18l-1.5-9L14 13l-2-6-2 6-5.5-4L3 18Zm0 2h18v2H3v-2Z"/></svg>Trade<b>Boss</b></div>
   <p>أسعار المتجر متاحة لفريق العمل لحظة بلحظة</p>
   <div class="splash-bar" aria-hidden="true"><i></i></div>
@@ -207,7 +207,7 @@ a.tel{color:var(--org);font-weight:700;text-decoration:none}
 // to login/shop. If that never happens, clear every cache and service
 // worker and reload once from the network; if it happens again in the
 // same session, show a retry button that does the same on tap.
-window.__tbVersion="v21";
+window.__tbVersion="v22";
 window.__tbBooted=false;
 window.__tbRecover=function(){
   var done=false;
@@ -262,10 +262,10 @@ if("serviceWorker" in navigator){
   // takes over, so fixes actually reach the installed app.
   let swReloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{
-    if(swReloaded||sessionStorage.getItem("tb_sw_reloaded_v21"))return;
-    swReloaded=true; sessionStorage.setItem("tb_sw_reloaded_v21","1"); location.reload();
+    if(swReloaded||sessionStorage.getItem("tb_sw_reloaded_v22"))return;
+    swReloaded=true; sessionStorage.setItem("tb_sw_reloaded_v22","1"); location.reload();
   });
-  navigator.serviceWorker.register("/tradeboss-sw.js?v=21",{scope:"/tradeboss",updateViaCache:"none"})
+  navigator.serviceWorker.register("/tradeboss-sw.js?v=22",{scope:"/tradeboss",updateViaCache:"none"})
     .then(r=>{
       if(r.waiting)r.waiting.postMessage("SKIP_WAITING");
       r.addEventListener("updatefound",()=>{
@@ -363,6 +363,83 @@ async function retryRead(make,waits=[8000,12000,20000]){
   }
   throw last;
 }
+// __REST_LAYER_START__
+// REST fallback for RTDB (Ahmed, 30 Dec 2026: iPhone browser stuck on
+// «جارٍ تحميل بيانات المتجر…» for minutes). Root cause: every startup
+// read depended on the RTDB websocket/long-polling transport alone.
+// When that transport never connects on an iOS carrier network, each
+// .get() hangs until its deadline and the stacked retries (users +
+// profile + license) look like a permanent freeze; the long-polling
+// fallback was also blocked because CSP script-src/frame-src did not
+// include the database host (fixed in vercel.json). Desktop/Android
+// never hit this because their websocket connects. Now every read
+// races the SDK against a plain HTTPS REST read of the same path
+// (same auth token, same server rules), listeners fall back to REST
+// polling until the socket delivers, and writes fall back to REST
+// after a short SDK deadline. All writes are idempotent sets/updates
+// at client-generated keys, so a queued SDK write landing later
+// cannot duplicate anything.
+const DB_URL="https://ahmedpluse-e0454-default-rtdb.firebaseio.com";
+let cachedIdToken=null,cachedIdTokenExp=0;
+async function idToken(force){
+  if(!force&&cachedIdToken&&Date.now()<cachedIdTokenExp-60000)return cachedIdToken;
+  const u=(typeof S!=="undefined"&&S.user)||auth.currentUser;
+  if(!u)throw new Error("no-user");
+  const t=await withTimeout(u.getIdToken(!!force),6000);
+  cachedIdToken=t;
+  try{cachedIdTokenExp=JSON.parse(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).exp*1000}
+  catch(e){cachedIdTokenExp=Date.now()+50*60*1000}
+  return t;
+}
+async function restFetch(path,opts,ms){
+  opts=opts||{}; ms=ms||8000;
+  const doFetch=async token=>{
+    const ctl=new AbortController(); const timer=setTimeout(()=>ctl.abort(),ms);
+    try{
+      const url=DB_URL+"/"+path+".json"+(token?"?auth="+encodeURIComponent(token):"");
+      const r=await fetch(url,{...opts,signal:ctl.signal,
+        headers:{"Content-Type":"application/json",...(opts.headers||{})}});
+      if(!r.ok){const e=new Error("rest-"+r.status);e.status=r.status;throw e}
+      const txt=await r.text(); return txt?JSON.parse(txt):null;
+    }finally{clearTimeout(timer)}
+  };
+  try{return await doFetch(await idToken(false))}
+  catch(e){
+    if(e&&e.status===401)return doFetch(await idToken(true));
+    throw e;
+  }
+}
+const snapOf=v=>({val:()=>v,exists:()=>v!==null&&v!==undefined});
+async function readPath(path){
+  // First success wins; total wait is bounded (~17s worst case on a
+  // dead network, typically 1-3s via REST on weak 3G/4G).
+  const sdk=withTimeout(db.ref(path).get(),5000);
+  const rest=restFetch(path,{},7000).then(snapOf);
+  try{return await Promise.any([sdk,rest])}
+  catch(e){
+    await sleep(1200);
+    return snapOf(await restFetch(path,{},9000));
+  }
+}
+const writeRest=(path,method,body)=>restFetch(path,
+  {method,body:body===undefined?undefined:JSON.stringify(body)},12000);
+async function dbWrite(sdkPromise,restFn){
+  try{return await withTimeout(sdkPromise,6000)}
+  catch(e){
+    if(e&&e.code&&String(e.code).toUpperCase().includes("PERMISSION"))throw e;
+    return restFn();
+  }
+}
+const dbRootUpdate=upd=>dbWrite(db.ref().update(upd),()=>writeRest("","PATCH",upd));
+const dbUpdate=(path,obj)=>dbWrite(db.ref(path).update(obj),()=>writeRest(path,"PATCH",obj));
+const dbSet=(path,val)=>dbWrite(db.ref(path).set(val),()=>writeRest(path,"PUT",val));
+const dbRemove=path=>dbWrite(db.ref(path).remove(),()=>writeRest(path,"DELETE"));
+async function dbPush(path,val){
+  const key=db.ref(path).push().key;
+  await dbSet(path+"/"+key,val);
+  return key;
+}
+// __REST_LAYER_END__
 function cacheSession(){
   try{localStorage.setItem("tb_session",JSON.stringify({uid:S.user.uid,shopId:S.shopId,role:S.role,
     shopName:S.shopName,joinCode:S.joinCode,member:S.member||null}))}catch(e){}
@@ -775,9 +852,18 @@ function startGoogle(intent,btn,label){
   if(auth.currentUser){
     googleBusy=true;
     btn.disabled=true; const old=btn.innerHTML; btn.textContent="جارٍ تحميل بيانات المتجر…";
+    // Hard deadline: the button must never sit on «جارٍ تحميل…» for
+    // minutes. The load itself is bounded and deduped; if it later
+    // succeeds it still enters the shop.
+    const stuck=setTimeout(()=>{
+      googleBusy=false;
+      if(btn.isConnected){btn.disabled=false;btn.innerHTML=old;
+        toast("تعذّر تحميل بيانات المتجر. تحقق من الاتصال ثم أعد المحاولة.",1);}
+    },30000);
     Promise.resolve(handleAuthState(auth.currentUser))
       .catch(()=>{})
-      .finally(()=>{googleBusy=false;if(btn.isConnected){btn.disabled=false;btn.innerHTML=old}});
+      .finally(()=>{clearTimeout(stuck);googleBusy=false;
+        if(btn.isConnected){btn.disabled=false;btn.innerHTML=old}});
     return;
   }
   // Fire sign-in synchronously inside the tap: awaiting anything first
@@ -829,7 +915,7 @@ function androidDownloadScreen(){
   hideSplash();
   $("#app").innerHTML=`<div class="login">
     <div class="spacer"></div>
-    <img class="app-icon" src="/tradeboss-icon-512.png?v=21" alt="">
+    <img class="app-icon" src="/tradeboss-icon-512.png?v=22" alt="">
     ${logoHtml()}
     <p>أسعار المتجر متاحة لفريق العمل لحظة بلحظة</p>
     <div style="width:100%;max-width:380px">
@@ -848,7 +934,7 @@ function loginScreen(msg,canRetry){
   hideSplash();
   $("#app").innerHTML=`<div class="login">
     <div class="spacer"></div>
-    <img class="app-icon" src="/tradeboss-icon-512.png?v=21" alt="">
+    <img class="app-icon" src="/tradeboss-icon-512.png?v=22" alt="">
     ${logoHtml()}
     <p>أسعار المتجر متاحة لفريق العمل لحظة بلحظة</p>
     ${msg?`<p style="color:var(--red)">${esc(msg)}</p>`:""}
@@ -930,7 +1016,7 @@ async function handleAuthStateInner(user){
   try{
     const cached=cachedSession(user.uid);
     let v=null;
-    try{ v=(await retryRead(()=>db.ref("users/"+user.uid).get())).val(); }
+    try{ v=(await readPath("users/"+user.uid)).val(); }
     catch(e){
       // Network/RTDB hang: enter the cached shop immediately; live
       // listeners and server rules still govern all data access.
@@ -990,7 +1076,7 @@ async function createShop(name){
   let code="";
   for(let attempt=0;attempt<8;attempt++){
     code=""; for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];
-    const taken=await retryRead(()=>db.ref("joinCodes/"+code).get());
+    const taken=await readPath("joinCodes/"+code);
     if(!taken.exists())break;
     if(attempt===7)throw new Error("code-collision");
   }
@@ -998,20 +1084,20 @@ async function createShop(name){
   upd[`shops/${uid}/profile`]={ownerUid:uid,name,joinCode:code,updatedAt:firebase.database.ServerValue.TIMESTAMP};
   upd[`joinCodes/${code}`]={shopId:uid};
   upd[`users/${uid}`]={shopId:uid,role:"trader"};
-  await withTimeout(db.ref().update(upd),25000);
+  await dbRootUpdate(upd);
   clearIntent(); S.shopId=uid; S.role="trader"; await loadShop();
 }
 async function joinShop(code){
   code=String(code||"").trim().toUpperCase();
   if(code.length!==6)throw new Error("bad-code");
-  const jc=await retryRead(()=>db.ref("joinCodes/"+code).get());
+  const jc=await readPath("joinCodes/"+code);
   if(!jc.exists())throw new Error("bad-code");
   const shopId=jc.val().shopId, uid=S.user.uid, upd={};
   upd[`shops/${shopId}/members/${uid}`]={name:S.user.displayName||"موظف",role:"sales",active:false,
     permissions:{sales:true,purchasing:false,enterCost:false,viewCost:false,showTraders:false},
     target:50,sold:0,salesValue:0,createdAt:firebase.database.ServerValue.TIMESTAMP};
   upd[`users/${uid}`]={shopId,role:"sales"};
-  await withTimeout(db.ref().update(upd),25000);
+  await dbRootUpdate(upd);
   S.shopId=shopId; S.role="sales"; await loadShop();
 }
 
@@ -1063,8 +1149,18 @@ function roleScreen(mode,msg){
 }
 
 function listen(path,fn){
-  const r=db.ref(path); const h=r.on("value",s=>fn(s.val()),()=>{});
-  S.unsubs.push(()=>r.off("value",h));
+  const r=db.ref(path); let got=false,stopped=false;
+  const h=r.on("value",s=>{got=true;fn(s.val())},()=>{});
+  // If the socket never delivers (iOS carrier blocking the RTDB
+  // transport), load the same node over REST and keep polling until
+  // the live listener takes over.
+  const poll=async()=>{
+    if(stopped||got)return;
+    try{fn(await restFetch(path,{},10000))}catch(e){}
+    if(!stopped&&!got)setTimeout(poll,20000);
+  };
+  const t=setTimeout(poll,3500);
+  S.unsubs.push(()=>{stopped=true;clearTimeout(t);r.off("value",h)});
 }
 
 // ---- License / announcement / maintenance (Ahmed, 30 Dec 2026) ----
@@ -1100,7 +1196,7 @@ async function deviceInfo(){
     userName:(S.user&&S.user.displayName)||""};
 }
 async function fetchLicense(){
-  const token=await withTimeout(S.user.getIdToken(),5000);
+  const token=await idToken(false);
   const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),8000);
   try{
     const r=await fetch("https://pulse-admin-zeta.vercel.app/api/tradeboss-admin",{
@@ -1140,7 +1236,7 @@ function licenseBlockedScreen(status,cfg){
     ?`<a class="btn green" style="max-width:320px" target="_blank" rel="noopener" href="https://wa.me/${esc(String(cfg.supportWhatsApp).replace(/[^0-9]/g,""))}">${icon("message")}التواصل عبر واتساب</a>`:"";
   $("#app").innerHTML=`<div class="login">
     <div class="spacer"></div>
-    <img class="app-icon" src="/tradeboss-icon-512.png?v=21" alt="">
+    <img class="app-icon" src="/tradeboss-icon-512.png?v=22" alt="">
     ${logoHtml()}
     <div class="state-icon" style="margin-top:18px">${icon(maintenance?"settings":"key")}</div>
     <h2>${title}</h2><p style="max-width:380px;line-height:1.9">${esc(body)}</p>
@@ -1161,15 +1257,27 @@ function startLicenseWatchers(){
   // the blocked screen with no listener to notice the panel change.
   licenseTimer=setInterval(()=>{if(S.user&&S.shopId)licenseGate()},60*1000);
   let sigT=null,lastSig=null;
+  const checkSig=v=>{
+    const at=v&&v.at;
+    if(lastSig===null){lastSig=at||0;return} // initial value, not a change
+    if(!at||at===lastSig)return; lastSig=at;
+    if(!S.user||!S.shopId)return;
+    clearTimeout(sigT);sigT=setTimeout(()=>licenseGate(),250);
+  };
   try{
-    db.ref("settings/tradebossAdminSignal").on("value",snap=>{
-      const v=snap&&snap.val(); const at=v&&v.at;
-      if(lastSig===null){lastSig=at||0;return} // initial value, not a change
-      if(!at||at===lastSig)return; lastSig=at;
-      if(!S.user||!S.shopId)return;
-      clearTimeout(sigT);sigT=setTimeout(()=>licenseGate(),250);
-    },()=>{});
+    db.ref("settings/tradebossAdminSignal").on("value",snap=>checkSig(snap&&snap.val()),()=>{});
   }catch(e){}
+  // REST poll of the same signal: the socket listener above is dead
+  // weight when the RTDB transport never connects on iOS.
+  setInterval(async()=>{
+    if(!S.user||!S.shopId)return;
+    try{
+      const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),6000);
+      const r=await fetch(DB_URL+"/settings/tradebossAdminSignal.json",{signal:ctl.signal});
+      clearTimeout(t);
+      if(r.ok)checkSig(await r.json());
+    }catch(e){}
+  },15000);
   document.addEventListener("visibilitychange",()=>{
     if(!document.hidden&&S.user&&S.shopId)licenseGate();
   });
@@ -1199,18 +1307,23 @@ async function licenseGate(){
 
 async function loadShop(){
   try{
-    const prof=await retryRead(()=>db.ref(`shops/${S.shopId}/profile`).get(),[6000,10000]);
+    const prof=await withTimeout(readPath(`shops/${S.shopId}/profile`),4000);
     if(prof.exists()){S.shopName=prof.val().name||"";S.joinCode=prof.val().joinCode||""}
   }catch(e){ /* cached name/code already set; listeners refresh live */ }
   if(S.role!=="trader"){
     try{
-      const m=await retryRead(()=>db.ref(`shops/${S.shopId}/members/${S.user.uid}`).get(),[6000,10000,15000]);
+      const m=await readPath(`shops/${S.shopId}/members/${S.user.uid}`);
       S.member=m.val();
     }catch(e){ if(!S.member)throw e; /* cached active member; rules govern data */ }
     if(!S.member||!S.member.active){ pendingScreen(); return; }
   }
   cacheSession();
   if(await licenseGate())return;
+  listen(`shops/${S.shopId}/profile`,v=>{
+    if(v&&(v.name!==S.shopName||v.joinCode!==S.joinCode)){
+      S.shopName=v.name||S.shopName;S.joinCode=v.joinCode||S.joinCode;cacheSession();render();
+    }
+  });
   listen(`shops/${S.shopId}/devices`,v=>{
     S.devices=Object.entries(v||{}).map(([id,d])=>({id,...d}));
     render();
@@ -1342,11 +1455,11 @@ async function confirmSell(id){
       const key=db.ref(`shops/${S.shopId}/sales`).push().key;
       upd[`shops/${S.shopId}/sales/${key}`]={deviceId:id,sellerUid:S.user.uid,soldPrice:price,priceAtSale:price,soldAt:firebase.database.ServerValue.TIMESTAMP};
     }
-    try{await db.ref().update(upd);closeSheet();toast("تم تسجيل البيع");}
+    try{await dbRootUpdate(upd);closeSheet();toast("تم تسجيل البيع");}
     catch(e){
       // Older employee field rules: retry without soldByName
       delete upd[base+"/soldByName"];
-      try{await db.ref().update(upd);closeSheet();toast("تم تسجيل البيع");}
+      try{await dbRootUpdate(upd);closeSheet();toast("تم تسجيل البيع");}
       catch(e2){toast("تعذر تسجيل البيع",1)}
     }
   };
@@ -1362,7 +1475,7 @@ function priceSheet(id){
     const price=num($("#np").value), min=num($("#nmin").value);
     if(price<=0)return toast("أدخل سعر البيع.",1);
     if(min>price)return toast("الحد الأدنى أكبر من سعر البيع.",1);
-    try{await db.ref(`shops/${S.shopId}/devices/${id}`).update({price,minPrice:min,updatedAt:firebase.database.ServerValue.TIMESTAMP});
+    try{await dbUpdate(`shops/${S.shopId}/devices/${id}`,{price,minPrice:min,updatedAt:firebase.database.ServerValue.TIMESTAMP});
       closeSheet();toast("تم حفظ السعر.");}
     catch(e){toast("تعذّر الحفظ.",1)}
   };
@@ -1405,10 +1518,10 @@ function addDevice(){
         upd[`shops/${S.shopId}/devices/${id}`]={...base,price,minPrice:min,hidden:false,status:"available",
           soldBy:"",soldPrice:0,soldAt:0,soldByName:"",soldToSupplierId:"",soldToName:"",updatedAt:firebase.database.ServerValue.TIMESTAMP};
         if(cost>0)upd[`shops/${S.shopId}/productsPrivate/${id}`]={cost,updatedAt:firebase.database.ServerValue.TIMESTAMP};
-        await db.ref().update(upd); toast("تمت إضافة الجهاز");
+        await dbRootUpdate(upd); toast("تمت إضافة الجهاز");
       }else{
         const id=db.ref(`shops/${S.shopId}/purchases`).push().key;
-        await db.ref(`shops/${S.shopId}/purchases/${id}`).set({...base,cost,buyerUid:S.user.uid,
+        await dbSet(`shops/${S.shopId}/purchases/${id}`,{...base,cost,buyerUid:S.user.uid,
           buyerName:S.user.displayName||"",status:"pending",deviceId:id});
         toast("تم إرسال طلب الشراء للاعتماد.");
       }
@@ -1473,7 +1586,7 @@ function teamTab(){
 async function updateMember(id,patch){
   const m=S.members.find(x=>x.id===id); if(!m)return;
   const next={...m,...patch};
-  await db.ref(`shops/${S.shopId}/members/${id}`).update({
+  await dbUpdate(`shops/${S.shopId}/members/${id}`,{
     active:!!next.active,target:Math.max(1,Number(next.target||50)),
     permissions:memberPerms(next)});
   Object.assign(m,patch);
@@ -1532,7 +1645,7 @@ function deleteMemberSheet(id){
 }
 async function deleteMember(id){
   try{
-    await db.ref(`shops/${S.shopId}/members/${id}`).remove();
+    await dbRemove(`shops/${S.shopId}/members/${id}`);
     S.members=S.members.filter(x=>x.id!==id);
     closeSheet();toast("تم حذف الموظف وإلغاء وصوله.");render();
   }catch(e){toast("تعذّر الحذف.",1)}
@@ -1556,7 +1669,7 @@ function addTrader(){
   $("#t-save").onclick=async()=>{
     const name=$("#t-name").value.trim(), phone=$("#t-phone").value.trim();
     if(!name)return toast("أدخل الاسم.",1);
-    try{await db.ref(`shops/${S.shopId}/suppliersPrivate`).push({name,phone,note:"",createdAt:firebase.database.ServerValue.TIMESTAMP});
+    try{await dbPush(`shops/${S.shopId}/suppliersPrivate`,{name,phone,note:"",createdAt:firebase.database.ServerValue.TIMESTAMP});
       closeSheet();toast("تمت إضافة التاجر");}
     catch(e){toast("تعذّر الحفظ.",1)}
   };
@@ -1587,7 +1700,7 @@ function ledgerSheet(sid,type){
     <button class="btn ghost" onclick="traderSheet('${sid}')">${icon("back")}العودة</button></div>`);
   $("#l-save").onclick=async()=>{
     const amount=num($("#l-amt").value); if(amount<=0)return toast("أدخل المبلغ.",1);
-    try{await db.ref(`shops/${S.shopId}/supplierLedger/${sid}`).push({type,amount,deviceId:"",model:"",
+    try{await dbPush(`shops/${S.shopId}/supplierLedger/${sid}`,{type,amount,deviceId:"",model:"",
       note:$("#l-note").value.trim(),byUid:S.user.uid,createdAt:firebase.database.ServerValue.TIMESTAMP});
       toast("تم حفظ الحركة.");traderSheet(sid);}
     catch(e){toast("تعذّر الحفظ.",1)}
