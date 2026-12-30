@@ -1193,7 +1193,7 @@ async function deviceInfo(){
   return {deviceId:deviceId(),name,
     kind:/iPad/.test(ua)?"tablet":(isIOS||/Mobile/.test(ua))?"phone":"computer",
     platform:isIOS?"ios":"web",appVersion:isStandalone?"PWA":"web",
-    userName:(S.user&&S.user.displayName)||""};
+    userName:(S.user&&S.user.displayName)||"",clientTime:Date.now()};
 }
 async function fetchLicense(){
   const token=await idToken(false);
@@ -1332,7 +1332,16 @@ async function licenseGate(){
     }
     announcementOnce(cfg); trialNotice(data.license,cfg);
     if(licenseBlocked){licenseBlocked=false;location.reload();return false}
-  }catch(e){ /* fail-open: never lock a shop on a server/network error */ }
+  }catch(e){ /* fail-open: never lock a shop on a server/network error */
+    try{const k="tb_lic_fail_"+new Date().toISOString().slice(0,10);
+      if(!localStorage.getItem(k)){localStorage.setItem(k,"1");
+        const token=await idToken(false).catch(()=>null);
+        if(token)fetch("https://pulse-admin-zeta.vercel.app/api/tradeboss-admin",{method:"POST",
+          headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+          body:JSON.stringify({action:"security-report",type:"license-check-failed",
+            shopId:S.shopId,device:await deviceInfo()})}).catch(()=>{});
+      }}catch(_){}
+  }
   return false;
 }
 
