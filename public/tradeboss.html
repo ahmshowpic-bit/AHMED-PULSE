@@ -101,11 +101,20 @@ function loginScreen(msg){
   </div>`;
   $("#glogin").onclick=async()=>{
     const p=new firebase.auth.GoogleAuthProvider();
-    try{ await auth.signInWithPopup(p); }
-    catch(e){ try{ await auth.signInWithRedirect(p); }catch(e2){ toast("تعذر تسجيل الدخول بجوجل",1); } }
+    try{
+      await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+      if(isIOS||isStandalone||/Android/i.test(navigator.userAgent)) await auth.signInWithRedirect(p);
+      else await auth.signInWithPopup(p);
+    }catch(e){
+      console.error("Google sign-in failed",e&&e.code,e);
+      if(!isIOS&&!isStandalone&&e&&["auth/popup-blocked","auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e.code)){
+        try{ await auth.signInWithRedirect(p); return; }catch(e2){ console.error("Google redirect failed",e2&&e2.code,e2); }
+      }
+      toast("تعذر تسجيل الدخول بجوجل"+(e&&e.code?" ("+e.code+")":""),1);
+    }
   };
 }
-auth.getRedirectResult().catch(()=>{});
+auth.getRedirectResult().catch(e=>{console.error("Google redirect result failed",e&&e.code,e);setTimeout(()=>toast("تعذر إكمال تسجيل الدخول بجوجل"+(e&&e.code?" ("+e.code+")":""),1),300)});
 
 auth.onAuthStateChanged(async user=>{
   S.unsubs.forEach(u=>u()); S.unsubs=[];
