@@ -249,18 +249,16 @@ firebase.initializeApp({
   projectId:"ahmedpluse-e0454",appId:"1:55125771259:web:2c3c5e04e343473cbe015e",messagingSenderId:"55125771259"
 });
 const auth=firebase.auth(), db=firebase.database();
-// ---- Connection manager (Ahmed, 30 Dec 2026): Firebase Spark allows
-// 100 simultaneous connections, so no device holds a connection while
-// idle or backgrounded. Active use (visible + interaction in the last
-// 2 minutes) keeps live listeners = instant updates. Idle/hidden:
-// detach listeners and goOffline (zero simultaneous connections).
-// Any touch/key/focus reconnects and reattaches; reattach delivers the
-// current value, so data is fresh before the user acts. Writes and
-// reads call Conn.ensure() first. Admin signal is REST-polled, never
-// a persistent listener.
+// ---- Connection manager (Ahmed, 31 Dec 2026): iPhone version is web,
+// so it stays connected always while open/visible: persistent RTDB
+// listeners, instant updates, no idle disconnect. Hidden/closed: the
+// browser suspends it; on return Conn.ensure() reconnects and
+// listeners deliver fresh values. REST fallback stays for weak
+// network. No notifications on iPhone. Android/Windows keep their
+// idle-disconnect policy in their own apps.
 const Conn={
-  idleMs:120000, online:true, last:Date.now(), listeners:new Set(), timer:null,
-  active(){return !document.hidden&&Date.now()-this.last<this.idleMs},
+  online:true, last:Date.now(), listeners:new Set(), timer:null,
+  active(){return !document.hidden},
   ensure(){
     this.last=Date.now();
     if(!this.online){
@@ -270,14 +268,14 @@ const Conn={
     }
     this.arm();
   },
-  arm(){clearTimeout(this.timer);this.timer=setTimeout(()=>this.sleep(),this.idleMs)},
+  arm(){/* always connected while visible: no idle timer */},
   refresh(){
     // Change arrived while idle: reconnect, listeners deliver fresh
     // values, then disconnect again unless the user interacts.
     if(document.hidden)return;
     if(!this.online){this.online=true;try{db.goOnline()}catch(e){}
       this.listeners.forEach(l=>l.attach())}
-    clearTimeout(this.timer);this.timer=setTimeout(()=>this.sleep(),20000);
+    /* stay connected: no disconnect after refresh */
   },
   sleep(){
     if(!this.online)return;
@@ -308,10 +306,10 @@ if("serviceWorker" in navigator){
   // takes over, so fixes actually reach the installed app.
   let swReloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{
-    if(swReloaded||sessionStorage.getItem("tb_sw_reloaded_v25"))return;
-    swReloaded=true; sessionStorage.setItem("tb_sw_reloaded_v25","1"); location.reload();
+    if(swReloaded||sessionStorage.getItem("tb_sw_reloaded_v26"))return;
+    swReloaded=true; sessionStorage.setItem("tb_sw_reloaded_v26","1"); location.reload();
   });
-  navigator.serviceWorker.register("/tradeboss-sw.js?v=23",{scope:"/tradeboss",updateViaCache:"none"})
+  navigator.serviceWorker.register("/tradeboss-sw.js?v=26",{scope:"/tradeboss",updateViaCache:"none"})
     .then(r=>{
       if(r.waiting)r.waiting.postMessage("SKIP_WAITING");
       r.addEventListener("updatefound",()=>{
@@ -1219,13 +1217,11 @@ function listen(path,fn){
 }
 
 
-// ---- Change push (Ahmed, 30 Dec 2026): every change is sent, no
-// manual reopen. After any write this device tells the server, which
-// bumps shops/{id}/changeSignal and pushes FCM (Android, silent) +
-// Web Push (iPhone PWA). Idle devices here REST-poll the signal every
-// 30s while visible (no RTDB connection held) and briefly reconnect
-// to fetch fresh data when it moves. Permission denied / unsupported
-// push falls back to that same REST poll.
+// ---- Change notice to server (Ahmed, 31 Dec 2026): after any write
+// this device tells the server, which pushes silent FCM to Android.
+// iPhone itself has no notifications and stays connected while open,
+// so changes arrive live through its listeners; closed, it updates
+// on next open.
 let notifyChangeT=null;
 function notifyChange(){
   if(!S.user||!S.shopId)return;
@@ -1241,40 +1237,13 @@ function notifyChange(){
     }catch(e){}
   },1200);
 }
-let lastChangeAt=null;
-setInterval(async()=>{
-  if(!S.user||!S.shopId||document.hidden||Conn.active())return;
-  try{
-    const v=await restFetch(`shops/${S.shopId}/changeSignal`,{},6000);
-    const at=v&&v.at;
-    if(lastChangeAt===null){lastChangeAt=at||0;return}
-    if(at&&at!==lastChangeAt){lastChangeAt=at;Conn.refresh()}
-  }catch(e){}
-},30000);
-const VAPID_PUBLIC="BGjTKnYqzppgqlkxciapCn1Zvnbz0WRgRvI4JejEEDwDd99QS9iMH_GcQskNLsNPupOymWoVRUhLPi5ELEZDfWw";
-async function subscribeWebPush(request){
-  try{
-    if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))return false;
-    if(Notification.permission==="denied")return false;
-    if(Notification.permission==="default"){
-      if(!request)return false;
-      if(await Notification.requestPermission()!=="granted")return false;
-    }
-    const reg=await navigator.serviceWorker.ready;
-    let sub=await reg.pushManager.getSubscription();
-    if(!sub){
-      const raw=atob(VAPID_PUBLIC.replace(/-/g,"+").replace(/_/g,"/"));
-      const key=new Uint8Array([...raw].map(c=>c.charCodeAt(0)));
-      sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
-    }
-    if(S.user)await dbSet(`users/${S.user.uid}/webPush/${deviceId()}`,sub.toJSON());
-    return true;
-  }catch(e){return false}
-}
+// No notifications on iPhone (Ahmed, 31 Dec 2026): drop any push
+// subscription created by an earlier version, never prompt.
 if("serviceWorker" in navigator){
-  navigator.serviceWorker.addEventListener("message",e=>{
-    if(e.data&&e.data.type==="tradeboss-push")Conn.refresh();
-  });
+  navigator.serviceWorker.ready.then(async reg=>{
+    try{const sub=await reg.pushManager&&await reg.pushManager.getSubscription();
+      if(sub)await sub.unsubscribe();}catch(e){}
+  }).catch(()=>{});
 }
 
 // ---- License / announcement / maintenance (Ahmed, 30 Dec 2026) ----
@@ -1469,7 +1438,6 @@ async function loadShop(){
     if(!S.member||!S.member.active){ pendingScreen(); return; }
   }
   cacheSession();
-  subscribeWebPush(false);
   if(await licenseGate())return;
   listen(`shops/${S.shopId}/profile`,v=>{
     if(v&&(v.name!==S.shopName||v.joinCode!==S.joinCode)){
@@ -1899,7 +1867,6 @@ function settingsTab(){
     <div class="kv"><span class="klabel">${icon("user")}الحساب</span><b class="ar">${esc(S.user.displayName||S.user.email||"")}</b></div>
   </div>
   ${isTrader()&&S.joinCode?`<button class="btn ghost" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(S.joinCode)}');toast('تم نسخ رمز الانضمام.')">${icon("copy")}نسخ رمز الانضمام</button>`:""}
-  <button class="btn ghost" onclick="subscribeWebPush(true).then(ok=>toast(ok?'تم تفعيل الإشعارات.':'تعذّر تفعيل الإشعارات على هذا الجهاز.',!ok))">${icon("bell")}تفعيل إشعارات التغييرات</button>
   <p style="color:var(--mut);font-size:13px">تتيح هذه النسخة إدارة الأسعار والمبيعات والتجار والتقارير ومسح باركود IMEI بالكاميرا، وتصلها تغييرات المتجر أولًا بأول.</p>
   <button class="btn ghost" onclick="auth.signOut()">${icon("logout")}تسجيل الخروج</button>`;
 }
