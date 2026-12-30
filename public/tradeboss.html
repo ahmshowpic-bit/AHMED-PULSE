@@ -207,7 +207,7 @@ a.tel{color:var(--org);font-weight:700;text-decoration:none}
 // to login/shop. If that never happens, clear every cache and service
 // worker and reload once from the network; if it happens again in the
 // same session, show a retry button that does the same on tap.
-window.__tbVersion="v24";
+window.__tbVersion="v25";
 window.__tbBooted=false;
 window.__tbRecover=function(){
   var done=false;
@@ -271,6 +271,14 @@ const Conn={
     this.arm();
   },
   arm(){clearTimeout(this.timer);this.timer=setTimeout(()=>this.sleep(),this.idleMs)},
+  refresh(){
+    // Change arrived while idle: reconnect, listeners deliver fresh
+    // values, then disconnect again unless the user interacts.
+    if(document.hidden)return;
+    if(!this.online){this.online=true;try{db.goOnline()}catch(e){}
+      this.listeners.forEach(l=>l.attach())}
+    clearTimeout(this.timer);this.timer=setTimeout(()=>this.sleep(),20000);
+  },
   sleep(){
     if(!this.online)return;
     this.online=false;
@@ -300,8 +308,8 @@ if("serviceWorker" in navigator){
   // takes over, so fixes actually reach the installed app.
   let swReloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{
-    if(swReloaded||sessionStorage.getItem("tb_sw_reloaded_v24"))return;
-    swReloaded=true; sessionStorage.setItem("tb_sw_reloaded_v24","1"); location.reload();
+    if(swReloaded||sessionStorage.getItem("tb_sw_reloaded_v25"))return;
+    swReloaded=true; sessionStorage.setItem("tb_sw_reloaded_v25","1"); location.reload();
   });
   navigator.serviceWorker.register("/tradeboss-sw.js?v=23",{scope:"/tradeboss",updateViaCache:"none"})
     .then(r=>{
@@ -464,7 +472,7 @@ const writeRest=(path,method,body)=>restFetch(path,
   {method,body:body===undefined?undefined:JSON.stringify(body)},12000);
 async function dbWrite(sdkPromise,restFn){
   Conn.ensure();
-  try{return await withTimeout(sdkPromise,6000)}
+  try{const r=await withTimeout(sdkPromise,6000);notifyChange();return r}
   catch(e){
     if(e&&e.code&&String(e.code).toUpperCase().includes("PERMISSION"))throw e;
     return restFn();
@@ -1210,6 +1218,65 @@ function listen(path,fn){
   S.unsubs.push(()=>{stopped=true;entry.detach();Conn.listeners.delete(entry)});
 }
 
+
+// ---- Change push (Ahmed, 30 Dec 2026): every change is sent, no
+// manual reopen. After any write this device tells the server, which
+// bumps shops/{id}/changeSignal and pushes FCM (Android, silent) +
+// Web Push (iPhone PWA). Idle devices here REST-poll the signal every
+// 30s while visible (no RTDB connection held) and briefly reconnect
+// to fetch fresh data when it moves. Permission denied / unsupported
+// push falls back to that same REST poll.
+let notifyChangeT=null;
+function notifyChange(){
+  if(!S.user||!S.shopId)return;
+  clearTimeout(notifyChangeT);
+  notifyChangeT=setTimeout(async()=>{
+    try{
+      const token=await idToken(false);
+      fetch("https://pulse-admin-zeta.vercel.app/api/tradeboss-notify",{
+        method:"POST",headers:{"Content-Type":"application/json",
+          "Authorization":"Bearer "+token},
+        body:JSON.stringify({shopId:S.shopId,target:"all",type:"change",
+          senderDeviceId:deviceId(),eventId:"change-"+Date.now()})}).catch(()=>{});
+    }catch(e){}
+  },1200);
+}
+let lastChangeAt=null;
+setInterval(async()=>{
+  if(!S.user||!S.shopId||document.hidden||Conn.active())return;
+  try{
+    const v=await restFetch(`shops/${S.shopId}/changeSignal`,{},6000);
+    const at=v&&v.at;
+    if(lastChangeAt===null){lastChangeAt=at||0;return}
+    if(at&&at!==lastChangeAt){lastChangeAt=at;Conn.refresh()}
+  }catch(e){}
+},30000);
+const VAPID_PUBLIC="BGjTKnYqzppgqlkxciapCn1Zvnbz0WRgRvI4JejEEDwDd99QS9iMH_GcQskNLsNPupOymWoVRUhLPi5ELEZDfWw";
+async function subscribeWebPush(request){
+  try{
+    if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))return false;
+    if(Notification.permission==="denied")return false;
+    if(Notification.permission==="default"){
+      if(!request)return false;
+      if(await Notification.requestPermission()!=="granted")return false;
+    }
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub){
+      const raw=atob(VAPID_PUBLIC.replace(/-/g,"+").replace(/_/g,"/"));
+      const key=new Uint8Array([...raw].map(c=>c.charCodeAt(0)));
+      sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+    }
+    if(S.user)await dbSet(`users/${S.user.uid}/webPush/${deviceId()}`,sub.toJSON());
+    return true;
+  }catch(e){return false}
+}
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.addEventListener("message",e=>{
+    if(e.data&&e.data.type==="tradeboss-push")Conn.refresh();
+  });
+}
+
 // ---- License / announcement / maintenance (Ahmed, 30 Dec 2026) ----
 // Same admin control as Android, generalized to iPhone PWA and browser:
 // suspended/expired license or maintenance blocks entry (data preserved),
@@ -1402,6 +1469,7 @@ async function loadShop(){
     if(!S.member||!S.member.active){ pendingScreen(); return; }
   }
   cacheSession();
+  subscribeWebPush(false);
   if(await licenseGate())return;
   listen(`shops/${S.shopId}/profile`,v=>{
     if(v&&(v.name!==S.shopName||v.joinCode!==S.joinCode)){
@@ -1831,7 +1899,8 @@ function settingsTab(){
     <div class="kv"><span class="klabel">${icon("user")}الحساب</span><b class="ar">${esc(S.user.displayName||S.user.email||"")}</b></div>
   </div>
   ${isTrader()&&S.joinCode?`<button class="btn ghost" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(S.joinCode)}');toast('تم نسخ رمز الانضمام.')">${icon("copy")}نسخ رمز الانضمام</button>`:""}
-  <p style="color:var(--mut);font-size:13px">تتيح هذه النسخة إدارة الأسعار والمبيعات والتجار والتقارير ومسح باركود IMEI بالكاميرا. تتوفر الإشعارات والتحديث الداخلي في تطبيق Android.</p>
+  <button class="btn ghost" onclick="subscribeWebPush(true).then(ok=>toast(ok?'تم تفعيل الإشعارات.':'تعذّر تفعيل الإشعارات على هذا الجهاز.',!ok))">${icon("bell")}تفعيل إشعارات التغييرات</button>
+  <p style="color:var(--mut);font-size:13px">تتيح هذه النسخة إدارة الأسعار والمبيعات والتجار والتقارير ومسح باركود IMEI بالكاميرا، وتصلها تغييرات المتجر أولًا بأول.</p>
   <button class="btn ghost" onclick="auth.signOut()">${icon("logout")}تسجيل الخروج</button>`;
 }
 </script>
