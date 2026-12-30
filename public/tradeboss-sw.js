@@ -1,4 +1,4 @@
-const CACHE='tradeboss-web-v13';
+const CACHE='tradeboss-web-v14';
 const SHELL=['/tradeboss','/tradeboss-manifest.json','/tradeboss-icon-192.png','/tradeboss-icon-512.png','/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2','/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2','/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

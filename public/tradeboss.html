@@ -93,6 +93,27 @@ label{font-size:13px;color:var(--mut);font-weight:700}
 .seg button{flex:1;border:0;background:transparent;padding:10px;border-radius:12px;font-weight:700;cursor:pointer}
 .seg button.on{background:var(--org);color:#fff}
 a.tel{color:var(--org);font-weight:700;text-decoration:none}
+/* IMEI scanner (iPhone PWA, 30 Dec 2026): full-screen camera, native feel */
+.scan-btn{flex:0 0 auto;width:52px;min-height:52px;border:1px solid var(--line);border-radius:14px;background:#FFF3EA;color:var(--org);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.scan-btn:active{transform:scale(.96)}
+.imei-row{display:flex;gap:8px;align-items:flex-start}.imei-row input{flex:1;min-width:0;margin-top:5px}.imei-row .scan-btn{margin-top:5px}
+.search-wrap .scan-in{position:absolute;left:7px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:13px;background:#FFF3EA;color:var(--org);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.search-wrap .search{padding-left:58px}
+.scanner{position:fixed;inset:0;height:100dvh;z-index:90;background:#000;display:none;flex-direction:column}
+.scanner.open{display:flex}
+.scanner video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scan-shade{position:absolute;inset:0;background:radial-gradient(ellipse 92% 34% at 50% 46%,transparent 62%,rgba(0,0,0,.62) 63%)}
+.scan-guide{position:absolute;left:5%;right:5%;top:32%;height:28%;border:2px solid rgba(255,255,255,.9);border-radius:20px;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.scan-guide::after{content:"";position:absolute;left:4%;right:4%;top:50%;height:2px;background:var(--org);border-radius:2px;box-shadow:0 0 12px rgba(214,79,10,.9);animation:scanLine 1.8s ease-in-out infinite alternate}
+@keyframes scanLine{from{top:12%}to{top:86%}}
+.scan-top{position:relative;z-index:2;padding:calc(env(safe-area-inset-top) + 16px) 20px 0;text-align:center;color:#fff}
+.scan-top h2{margin:0 0 6px;font-size:20px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.scan-top p{margin:0;font-size:14px;opacity:.92;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.scan-status{position:relative;z-index:2;margin-top:auto;text-align:center;color:#fff;font-weight:700;font-size:15px;padding:0 24px;text-shadow:0 1px 8px rgba(0,0,0,.7);min-height:24px}
+.scan-actions{position:relative;z-index:2;display:flex;gap:10px;padding:14px 16px calc(env(safe-area-inset-bottom) + 18px)}
+.scan-actions .btn{margin:0;flex:1}
+.scan-actions .btn.ghost{background:rgba(255,255,255,.94)}
+@media (prefers-reduced-motion:reduce){.scan-guide::after{animation:none}}
 /* Native splash: the first and only thing painted until the destination
    screen is known, so no skeleton/login/interface flash can show and
    then be replaced (Ahmed, 30 Dec 2026). */
@@ -118,6 +139,17 @@ a.tel{color:var(--org);font-weight:700;text-decoration:none}
 </div>
 <div class="toast" id="toast"></div>
 <div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+<div class="scanner" id="scanner" role="dialog" aria-label="ماسح IMEI">
+  <video id="scan-video" playsinline muted autoplay></video>
+  <div class="scan-shade"></div><div class="scan-guide"></div>
+  <div class="scan-top"><h2>مسح رقم IMEI</h2><p>وجّه الكاميرا إلى الباركود على علبة الجهاز أو الشاشة</p></div>
+  <div class="scan-status" id="scan-status">جارٍ تشغيل الكاميرا…</div>
+  <div class="scan-actions">
+    <button type="button" class="btn" id="scan-ocr">قراءة الرقم المطبوع</button>
+    <button type="button" class="btn ghost" id="scan-torch" style="display:none;flex:0 0 64px" aria-label="الإضاءة"></button>
+    <button type="button" class="btn ghost" id="scan-close">إلغاء</button>
+  </div>
+</div>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -197,7 +229,10 @@ const ICONS={
  user:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.4-5.4 7-5.4s6.2 1.8 7 5.4"/>',
  key:'<circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16 7l3 3M13.5 9.5l2 2"/>',
  x:'<path d="m6 6 12 12M18 6 6 18"/>',
- back:'<path d="m9.5 5.5 6 6.5-6 6.5"/>'
+ back:'<path d="m9.5 5.5 6 6.5-6 6.5"/>',
+ scan:'<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M4 12h16"/>',
+ flash:'<path d="M9 2.5h6l-.8 5h3.3L9.5 21.5l1.6-8H7.6L9 2.5Z"/>',
+ text:'<path d="M4 6V4.5A.5.5 0 0 1 4.5 4h15a.5.5 0 0 1 .5.5V6M12 4v16M9 20h6"/>'
 };
 const icon=(n,cls="")=>`<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||""}</svg>`;
 const crown='<svg class="crown" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18l-1.5-9L14 13l-2-6-2 6-5.5-4L3 18Zm0 2h18v2H3v-2Z"/></svg>';
@@ -214,7 +249,182 @@ function toast(msg,err){const t=$("#toast");t.textContent=msg;t.className="toast
 function openSheet(html){$("#sheet").innerHTML=html;$("#overlay").classList.add("open")}
 function closeSheet(){$("#overlay").classList.remove("open")}
 $("#overlay").addEventListener("click",e=>{if(e.target.id==="overlay")closeSheet()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSheet();closeScanner()}});
+
+// ---- IMEI scanner: camera barcode + printed-number OCR (30 Dec 2026) ----
+// Safari/iOS has no BarcodeDetector, so decoding uses ZXing (lazy-loaded
+// only when the scanner opens; startup stays light). OCR (Tesseract,
+// digits only) is the fallback for printed IMEI numbers without a
+// readable barcode, also lazy-loaded on demand. Only Luhn-valid
+// 15-digit IMEIs are accepted; S/N, EID and ICCID are ignored because
+// they are not 15-digit Luhn-valid numbers in the scanned text.
+const ZXING_SRC="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js";
+const TESS_SRC="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+const scriptCache={};
+function loadScript(src){
+  if(!scriptCache[src])scriptCache[src]=new Promise((res,rej)=>{
+    const s=document.createElement("script");s.src=src;s.async=true;
+    s.onload=res;s.onerror=()=>{delete scriptCache[src];rej(new Error("load"))};
+    document.head.appendChild(s);
+  });
+  return scriptCache[src];
+}
+function luhnOk(d){
+  let sum=0;for(let i=0;i<d.length;i++){let n=+d[d.length-1-i];if(i%2===1){n*=2;if(n>9)n-=9}sum+=n}
+  return d.length===15&&sum%10===0;
+}
+function extractImeis(text){
+  const out=[],seen=new Set();
+  const runs=String(text||"").match(/\d[\d\s-]{12,}\d/g)||[];
+  for(const run of runs){
+    const digits=run.replace(/\D/g,"");
+    for(let i=0;i+15<=digits.length;i++){
+      const cand=digits.slice(i,i+15);
+      if(luhnOk(cand)&&!seen.has(cand)){seen.add(cand);out.push(cand)}
+    }
+  }
+  return out;
+}
+let scanState=null;
+function scanStatus(msg){const el=$("#scan-status");if(el)el.textContent=msg}
+function openScanner(target){
+  if(scanState)return;
+  const st=scanState={target,stream:null,reader:null,worker:null,closed:false,ocrBusy:false,torchOn:false};
+  $("#scanner").classList.add("open");
+  scanStatus("جارٍ تشغيل الكاميرا…");
+  $("#scan-ocr").innerHTML=icon("text")+"قراءة الرقم المطبوع";
+  $("#scan-ocr").disabled=false;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    scanStatus("الكاميرا غير متاحة في هذا المتصفح. أدخل الرقم يدويًا.");return;
+  }
+  // Start the camera inside the tap gesture (iOS), load the decoder in
+  // parallel; awaiting the library first can lose the gesture on Safari.
+  const camP=navigator.mediaDevices.getUserMedia({
+    audio:false,
+    video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}
+  });
+  Promise.all([camP,loadScript(ZXING_SRC)]).then(async([stream])=>{
+    if(st.closed){stream.getTracks().forEach(t=>t.stop());return}
+    st.stream=stream;
+    const video=$("#scan-video");video.srcObject=stream;
+    try{await video.play()}catch(e){}
+    const track=stream.getVideoTracks()[0];
+    const caps=track&&track.getCapabilities?track.getCapabilities():{};
+    const torchBtn=$("#scan-torch");
+    if(caps&&caps.torch){torchBtn.style.display="";torchBtn.innerHTML=icon("flash")}
+    else torchBtn.style.display="none";
+    const hints=new Map();
+    hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
+    hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[
+      ZXing.BarcodeFormat.CODE_128,ZXing.BarcodeFormat.CODE_39,
+      ZXing.BarcodeFormat.ITF,ZXing.BarcodeFormat.EAN_13,
+      ZXing.BarcodeFormat.QR_CODE,ZXing.BarcodeFormat.DATA_MATRIX]);
+    st.reader=new ZXing.BrowserMultiFormatReader(hints,300);
+    scanStatus("وجّه الكاميرا إلى الباركود…");
+    st.reader.decodeFromStream(stream,video,(result)=>{
+      if(st.closed||!result)return;
+      const imeis=extractImeis(result.getText());
+      if(imeis.length)acceptScan(imeis);
+    }).catch(()=>{if(!st.closed)scanStatus("تعذّرت قراءة الباركود. جرّب «قراءة الرقم المطبوع».")});
+  }).catch(err=>{
+    if(st.closed)return;
+    console.error("scanner failed",err&&err.name,err);
+    if(err&&(err.name==="NotAllowedError"||err.name==="SecurityError"))
+      scanStatus("تم رفض إذن الكاميرا. فعّله من إعدادات Safari ثم حاول مرة أخرى، أو أدخل الرقم يدويًا.");
+    else if(err&&(err.name==="NotFoundError"||err.name==="OverconstrainedError"))
+      scanStatus("لا توجد كاميرا متاحة. أدخل الرقم يدويًا.");
+    else scanStatus("تعذّر تشغيل الماسح. تحقق من الاتصال وحاول مرة أخرى، أو أدخل الرقم يدويًا.");
+  });
+}
+function acceptScan(imeis){
+  const st=scanState;if(!st||st.closed)return;
+  const imei=imeis[0];
+  if(navigator.vibrate)navigator.vibrate([40,40,40]);
+  if(st.target&&st.target.search){
+    closeScanner();S.q=imei;S.filter="available";render();
+    const found=S.devices.some(d=>d.imei1===imei||d.imei2===imei);
+    toast(found?"تم العثور على الجهاز.":"تم مسح الرقم، ولا يوجد جهاز مطابق في المتجر.",!found);
+    return;
+  }
+  const field=st.target&&st.target.field?document.getElementById(st.target.field):null;
+  if(field)field.value=imei;
+  // Printed labels carry IMEI 1 + IMEI 2 together: fill the second
+  // field too when both were read and it is still empty.
+  if(imeis[1]&&st.target&&st.target.field==="f-imei1"){
+    const second=document.getElementById("f-imei2");
+    if(second&&!second.value.trim())second.value=imeis[1];
+  }
+  closeScanner();
+  toast(imeis[1]?"تم مسح رقمي IMEI بنجاح.":"تم مسح رقم IMEI بنجاح.");
+}
+function closeScanner(){
+  const st=scanState;scanState=null;
+  $("#scanner").classList.remove("open");
+  if(!st)return;st.closed=true;
+  try{if(st.reader)st.reader.reset()}catch(e){}
+  try{if(st.stream)st.stream.getTracks().forEach(t=>t.stop())}catch(e){}
+  try{if(st.worker)st.worker.terminate()}catch(e){}
+  const video=$("#scan-video");if(video)video.srcObject=null;
+}
+async function scanOcr(){
+  const st=scanState;if(!st||st.closed||st.ocrBusy)return;
+  const video=$("#scan-video");
+  if(!video||!video.videoWidth){scanStatus("انتظر تشغيل الكاميرا أولًا.");return}
+  st.ocrBusy=true;const btn=$("#scan-ocr");btn.disabled=true;
+  try{
+    // Capture the guide band, upscale, and binarise for printed digits.
+    const vw=video.videoWidth,vh=video.videoHeight;
+    const sx=Math.round(vw*0.04),sw=Math.round(vw*0.92);
+    const sy=Math.round(vh*0.30),sh=Math.round(vh*0.40);
+    const scale=Math.min(2,1800/sw);
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.round(sw*scale);canvas.height=Math.round(sh*scale);
+    const ctx=canvas.getContext("2d");
+    ctx.drawImage(video,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
+    const img=ctx.getImageData(0,0,canvas.width,canvas.height),px=img.data;
+    for(let i=0;i<px.length;i+=4){
+      const g=0.299*px[i]+0.587*px[i+1]+0.114*px[i+2];
+      const v=g>150?255:0;px[i]=px[i+1]=px[i+2]=v;
+    }
+    ctx.putImageData(img,0,0);
+    scanStatus("جارٍ تجهيز قراءة الرقم المطبوع…");
+    await loadScript(TESS_SRC);
+    if(st.closed)return;
+    st.worker=await Tesseract.createWorker("eng",1,{
+      workerPath:"https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js",
+      corePath:"https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.0",
+      langPath:"https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int",
+      logger:m=>{if(!st.closed&&m.status==="recognizing text")
+        scanStatus("جارٍ قراءة الرقم المطبوع… "+Math.round((m.progress||0)*100)+"٪")}
+    });
+    if(st.closed){try{st.worker.terminate()}catch(e){}return}
+    await st.worker.setParameters({
+      tessedit_char_whitelist:"0123456789",
+      tessedit_pageseg_mode:"6"
+    });
+    const {data}=await st.worker.recognize(canvas);
+    if(st.closed)return;
+    const imeis=extractImeis(data&&data.text);
+    if(imeis.length){acceptScan(imeis);return}
+    scanStatus("لم يتم التعرف على الرقم. قرّب الكاميرا من الرقم المطبوع وحاول مرة أخرى.");
+  }catch(e){
+    console.error("OCR failed",e);
+    if(!st.closed)scanStatus("تعذّرت قراءة الرقم المطبوع. حاول مرة أخرى أو أدخل الرقم يدويًا.");
+  }finally{
+    st.ocrBusy=false;btn.disabled=false;
+    try{if(st.worker)await st.worker.terminate()}catch(e){}
+    st.worker=null;
+  }
+}
+$("#scan-close").onclick=closeScanner;
+$("#scan-ocr").onclick=scanOcr;
+$("#scan-torch").onclick=async()=>{
+  const st=scanState;if(!st||!st.stream)return;
+  const track=st.stream.getVideoTracks()[0];if(!track)return;
+  st.torchOn=!st.torchOn;
+  try{await track.applyConstraints({advanced:[{torch:st.torchOn}]})}
+  catch(e){st.torchOn=false;toast("الإضاءة غير متاحة في هذا الجهاز.",1)}
+};
 
 // Registration intent chosen BEFORE Google sign-in (Ahmed, 30 Dec 2026:
 // «ضيف خيار تسجيل كتاجر ايضا» + employee join). Stored locally so it
@@ -547,7 +757,7 @@ function devicesTab(){
   const q=S.q.trim().toLowerCase();
   if(q)list=list.filter(d=>JSON.stringify([d.model,d.colour,d.storage,d.ram,d.condition,d.imei1,d.imei2]).toLowerCase().includes(q));
   list.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-  return `<div class="search-wrap">${icon("search")}<input class="search" id="q" placeholder="ابحث باسم الجهاز أو رقم IMEI"></div>
+  return `<div class="search-wrap">${icon("search")}<input class="search" id="q" placeholder="ابحث باسم الجهاز أو رقم IMEI"><button type="button" class="scan-in" onclick="openScanner({search:true})" aria-label="مسح الباركود">${icon("scan")}</button></div>
   <div class="chips">
     <button class="chip ${S.filter==="available"?"on":""}" onclick="S.filter='available';render()">المتاحة</button>
     <button class="chip ${S.filter==="sold"?"on":""}" onclick="S.filter='sold';render()">سجل الأجهزة المباعة</button>
@@ -642,8 +852,8 @@ function priceSheet(id){
 function addDevice(){
   openSheet(`<h2 class="center">${isTrader()?"إضافة جهاز":"تسجيل شراء جهاز"}</h2>
     <label>اسم الجهاز</label><input id="f-model" placeholder="مثال: Samsung A12">
-    <label>IMEI 1</label><input id="f-imei1" inputmode="numeric" style="direction:ltr">
-    <label>IMEI 2 (اختياري)</label><input id="f-imei2" inputmode="numeric" style="direction:ltr">
+    <label>IMEI 1</label><div class="imei-row"><input id="f-imei1" inputmode="numeric" style="direction:ltr"><button type="button" class="scan-btn" onclick="openScanner({field:'f-imei1'})" aria-label="مسح IMEI 1">${icon("scan")}</button></div>
+    <label>IMEI 2 (اختياري)</label><div class="imei-row"><input id="f-imei2" inputmode="numeric" style="direction:ltr"><button type="button" class="scan-btn" onclick="openScanner({field:'f-imei2'})" aria-label="مسح IMEI 2">${icon("scan")}</button></div>
     <div class="btns"><div style="flex:1"><label>المساحة</label>
       <select id="f-storage"><option>16GB</option><option>32GB</option><option selected>64GB</option><option>128GB</option><option>256GB</option><option>512GB</option><option>1TB</option></select></div>
     <div style="flex:1"><label>الرام</label>
@@ -783,7 +993,7 @@ function settingsTab(){
     <div class="kv"><span class="klabel">${icon("user")}الحساب</span><b class="ar">${esc(S.user.displayName||S.user.email||"")}</b></div>
   </div>
   ${isTrader()&&S.joinCode?`<button class="btn ghost" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(S.joinCode)}');toast('تم نسخ رمز الانضمام.')">${icon("copy")}نسخ رمز الانضمام</button>`:""}
-  <p style="color:var(--mut);font-size:13px">تتيح هذه النسخة إدارة الأسعار والمبيعات والتجار والتقارير. تتوفر الماسح والإشعارات والتحديث الداخلي في تطبيق Android.</p>
+  <p style="color:var(--mut);font-size:13px">تتيح هذه النسخة إدارة الأسعار والمبيعات والتجار والتقارير ومسح باركود IMEI بالكاميرا. تتوفر الإشعارات والتحديث الداخلي في تطبيق Android.</p>
   <button class="btn ghost" onclick="auth.signOut()">${icon("logout")}تسجيل الخروج</button>`;
 }
 </script>
