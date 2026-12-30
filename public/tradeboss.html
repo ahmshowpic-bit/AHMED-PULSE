@@ -86,10 +86,6 @@ label{font-size:13px;color:var(--mut);font-weight:700}
 .login .spacer{flex:1;min-height:12px}
 .install-card{width:100%;max-width:380px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 8px 26px rgba(21,24,27,.06);text-align:right}.install-card .install-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-weight:700}.install-card .install-head .ic{color:var(--org)}
 .install-card p{margin:0 0 12px;font-size:14px}
-.install-bar{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 96px);right:14px;left:14px;max-width:612px;margin:0 auto;z-index:60;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.16);padding:12px;display:flex;align-items:center;gap:10px}
-.install-bar p{flex:1;margin:0;font-size:14px;font-weight:700;text-align:right}
-.install-bar button{border:0;border-radius:14px;background:var(--org);color:#fff;padding:12px 18px;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap}
-.install-bar .x{background:transparent;color:var(--mut);padding:8px;font-size:18px}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;background:#fff;border:1px solid var(--line);border-radius:17px;padding:14px 26px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(21,24,27,.06);color:var(--ink);-webkit-appearance:none;appearance:none;font-family:inherit}.gbtn .gmark{width:21px;height:21px;flex:0 0 auto}
 .gbtn:active{transform:scale(.98)}
 .gbtn:disabled{opacity:.65}
@@ -160,15 +156,11 @@ const isAndroid=/Android/i.test(navigator.userAgent);
 // the install action downloads the signed APK instead (iPhone keeps PWA).
 const APK_URL="https://github.com/ahmshowpic-bit/AHMED-PULSE/releases/download/tradeboss-4.29-114/tradeboss-4.29-114-release.apk";
 function downloadApk(){const a=document.createElement("a");a.href=APK_URL;a.download="TradeBoss.apk";document.body.appendChild(a);a.click();a.remove();toast("جارٍ تنزيل تطبيق TradeBoss…")}
-window.addEventListener("beforeinstallprompt",e=>{
-  e.preventDefault(); // stop Chrome offering PWA install on Android
-  if(!isAndroid||isStandalone||document.querySelector(".install-bar"))return;
-  const bar=document.createElement("div");bar.className="install-bar";
-  bar.innerHTML='<span class="icon-tile">'+icon('download')+'</span><p>تثبيت تطبيق TradeBoss على الهاتف</p><button id="apk-dl">تنزيل التطبيق</button><button class="x" id="apk-x" aria-label="إغلاق">'+icon('x','sm')+'</button>';
-  document.body.appendChild(bar);
-  bar.querySelector("#apk-dl").onclick=()=>{downloadApk();bar.remove()};
-  bar.querySelector("#apk-x").onclick=()=>bar.remove();
-});
+// One Android install action only: the in-flow install card on the login
+// screen. A floating bar here duplicated that card and overlapped the
+// text under it (Ahmed, 30 Dec 2026: «ليه ظاهر مرتين»). Only suppress
+// Chrome's own PWA install offer; show nothing of our own here.
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault()});
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>Number(n||0).toLocaleString("en-US");
