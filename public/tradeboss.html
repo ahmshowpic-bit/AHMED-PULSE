@@ -152,8 +152,10 @@ if("serviceWorker" in navigator){
 const isStandalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
 const isAndroid=/Android/i.test(navigator.userAgent);
-// On Android the native app is the install: never install the PWA there,
-// the install action downloads the signed APK instead (iPhone keeps PWA).
+// On Android the link is download-only (Ahmed, 30 Dec 2026): no trader,
+// employee or Google login in the browser/PWA; sign-in happens only in
+// the native app. iPhone keeps the PWA and Windows/browser pairing is
+// unchanged. Never offer PWA installation on Android.
 // Own-domain proxy (vercel.json rewrite /tradeboss.apk): the customer
 // downloads from ahmed-pulse.vercel.app, GitHub never shows (30 Dec 2026).
 const APK_URL="/tradeboss.apk";
@@ -230,6 +232,7 @@ function getIntent(){
 function clearIntent(){try{localStorage.removeItem("tb_intent")}catch(e){}}
 
 function startGoogle(intent,btn,label){
+  if(isAndroid){androidDownloadScreen();return}
   if(intent)saveIntent(intent.type,intent.code); else clearIntent();
   // Fire sign-in synchronously inside the tap: awaiting anything first
   // loses the user gesture and Safari silently drops it, so the button
@@ -243,8 +246,8 @@ function startGoogle(intent,btn,label){
   // Safari (browser) + desktop: popup. Redirect in Safari loses the
   // result to storage partitioning/ITP and returns to the login screen,
   // while Chrome worked (Ahmed, 30 Dec 2026). Same-domain auth handler
-  // makes the popup round-trip first-party. Installed PWA and Android
-  // keep redirect (popup cannot return into a standalone app).
+  // makes the popup round-trip first-party. The installed iPhone PWA
+  // keeps redirect (popup cannot return into a standalone app).
   const usePopup=!isStandalone&&!isAndroid;
   const go=usePopup?auth.signInWithPopup(p):auth.signInWithRedirect(p);
   go.then(()=>{ if(usePopup)clearTimeout(stuck); }).catch(e=>{
@@ -262,7 +265,26 @@ function startGoogle(intent,btn,label){
   });
 }
 
+function androidDownloadScreen(){
+  hideSplash();
+  $("#app").innerHTML=`<div class="login">
+    <div class="spacer"></div>
+    <img class="app-icon" src="/tradeboss-icon-512.png" alt="">
+    ${logoHtml()}
+    <p>أسعار المتجر متاحة لفريق العمل لحظة بلحظة</p>
+    <div style="width:100%;max-width:380px">
+      <h2 style="margin:18px 0 8px">تطبيق TradeBoss لأندرويد</h2>
+      <p style="margin:0 0 18px">يُستخدم TradeBoss على أندرويد من التطبيق الأصلي فقط، ويوفر الماسح والإشعارات وأداءً أسرع.</p>
+      <button type="button" class="btn" id="apk-download" style="margin:0">${icon("download")}تنزيل التطبيق</button>
+      <p style="font-size:13px">بعد التثبيت، سجّل الدخول من داخل التطبيق.</p>
+    </div>
+    <div class="spacer"></div>
+  </div>`;
+  $("#apk-download").onclick=downloadApk;
+}
+
 function loginScreen(msg){
+  if(isAndroid){androidDownloadScreen();return}
   hideSplash();
   $("#app").innerHTML=`<div class="login">
     <div class="spacer"></div>
@@ -283,10 +305,8 @@ function loginScreen(msg){
       <p style="font-size:13px">استخدم حساب Google نفسه للوصول إلى بيانات متجرك.</p>
     </div>
     <div class="spacer"></div>
-    ${isAndroid&&!isStandalone?'<div class="install-card"><div class="install-head">'+icon('download')+'تطبيق Android</div><p>يوفر التطبيق الأصلي الماسح والإشعارات وأداءً أسرع.</p><button class="btn" id="apk-login" style="margin:0">'+icon('download')+'تنزيل تطبيق Android</button></div>':""}
     ${isIOS&&!isStandalone?'<div class="install-card"><div class="install-head">'+icon('share')+'التثبيت على الشاشة الرئيسية</div><p style="margin:0">اضغط زر المشاركة في Safari ثم اختر «إضافة إلى الشاشة الرئيسية».</p></div>':""}
   </div>`;
-  const apkBtn=$("#apk-login"); if(apkBtn)apkBtn.onclick=downloadApk;
   $("#glogin").onclick=e=>startGoogle(null,e.currentTarget,"تسجيل الدخول باستخدام Google");
   $("#reg-trader").onclick=e=>startGoogle({type:"trader"},e.currentTarget,"التسجيل كتاجر — إنشاء متجر جديد");
   $("#reg-employee").onclick=()=>{
@@ -313,14 +333,22 @@ function startAuthListener(){
   // Watchdog: if no auth state arrives, show login instead of loading.
   setTimeout(()=>{ if(!S.user&&$("#splash")) loginScreen(); },6000);
 }
-const settleAuth=auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
-  .catch(()=>{})
-  .then(()=>auth.getRedirectResult())
-  .catch(e=>{console.error("Google redirect result failed",e&&e.code,e);setTimeout(()=>toast("تعذر إكمال تسجيل الدخول باستخدام Google"+(e&&e.code?" ("+e.code+")":""),1),300)});
-Promise.race([settleAuth,new Promise(r=>setTimeout(r,4000))])
-  .finally(startAuthListener);
+if(isAndroid){
+  // Do not settle a Google redirect or start the auth listener on
+  // Android: even an existing browser session must not enter the shop.
+  clearIntent();
+  androidDownloadScreen();
+}else{
+  const settleAuth=auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+    .catch(()=>{})
+    .then(()=>auth.getRedirectResult())
+    .catch(e=>{console.error("Google redirect result failed",e&&e.code,e);setTimeout(()=>toast("تعذر إكمال تسجيل الدخول باستخدام Google"+(e&&e.code?" ("+e.code+")":""),1),300)});
+  Promise.race([settleAuth,new Promise(r=>setTimeout(r,4000))])
+    .finally(startAuthListener);
+}
 
 async function handleAuthState(user){
+  if(isAndroid){androidDownloadScreen();return}
   S.unsubs.forEach(u=>u()); S.unsubs=[];
   if(!user){S.user=null;loginScreen();return}
   S.user=user;
