@@ -5,11 +5,11 @@ export default function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.statusCode = 200;
   res.end(JSON.stringify({
-    version: "1.4.0",
+    version: "1.4.1",
     url: "https://ahmed-pulse.vercel.app/TradeBoss-Setup.exe",
-    sha256: "44f4dfa24cb77a38e23c6b25b27f7c6f16c864348ace71b6dda5f25b87b0b799",
-    sizeBytes: 83852475,
+    sha256: "0a4a68d6c2de17affdae09e5d9f4692bdd9c38b8ca51075b2d0763b62719441a",
+    sizeBytes: 83845617,
     mandatory: false,
-    notes: "أصبحت تحديثات تطبيق ويندوز تتم تلقائيًا داخل التطبيق، مع إشعار عند توفر إصدار جديد وشريط تقدم أثناء التنزيل."
+    notes: "أُضيف رقم الإدارة مع زرّي الاتصال وواتساب في شاشات الحظر والترخيص والصيانة، وعدّ تنازلي للفترة التجريبية."
   }));
 }
