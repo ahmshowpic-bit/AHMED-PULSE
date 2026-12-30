@@ -18,7 +18,7 @@
   },
   {
    "source": "/tradeboss.apk",
-   "destination": "https://github.com/ahmshowpic-bit/AHMED-PULSE/releases/download/tradeboss-4.29-114/tradeboss-4.29-114-release.apk"
+   "destination": "/api/tradeboss-apk"
   },
   {
    "destination": "/index.html",
