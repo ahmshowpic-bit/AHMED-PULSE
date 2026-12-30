@@ -162,10 +162,10 @@ function pairScreen(code){
       const r=await fetch("https://pulse-admin-zeta.vercel.app/api/tradeboss-desktop",{
         method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({action:"approve",code,idToken})});
-      if(!r.ok)throw new Error("approve");
+      if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error("approve-"+r.status+(d.error?"-"+d.error:""));}
       $("#app").innerHTML=`<div class="login"><div class="logo"><i>♛</i>Trade<b>Boss</b></div>
         <h2>تم الربط ✓</h2><p>ارجع لتطبيق ويندوز، هتلاقيه فتح بحسابك.</p></div>`;
-    }catch(e){ toast("تعذر الربط، اتأكد من الكود وحاول تاني",1); $("#pair-ok").disabled=false; }
+    }catch(e){ console.error("pair approve failed",e); toast("تعذر الربط، حاول تاني"+(e&&e.message&&e.message!=="approve"?" ("+e.message+")":""),1); $("#pair-ok").disabled=false; }
   };
 }
 
