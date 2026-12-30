@@ -113,6 +113,20 @@ a.tel{color:var(--org);font-weight:700;text-decoration:none}
 .scan-actions{position:relative;z-index:2;display:flex;gap:10px;padding:14px 16px calc(env(safe-area-inset-bottom) + 18px)}
 .scan-actions .btn{margin:0;flex:1}
 .scan-actions .btn.ghost{background:rgba(255,255,255,.94)}
+.scan-confirm{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.72);display:none;align-items:flex-end;justify-content:center;padding:16px 14px calc(env(safe-area-inset-bottom) + 16px)}
+.scan-confirm.open{display:flex}
+.scan-card{width:100%;max-width:460px;background:#fff;border-radius:24px;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:splashIn .3s cubic-bezier(.2,.9,.25,1.1)}
+.scan-card h3{margin:2px 0 4px;font-size:19px;text-align:center}
+.scan-card p{margin:0 0 12px;color:var(--mut);font-size:14px;text-align:center}
+.scan-card img{width:100%;height:118px;object-fit:cover;border-radius:14px;border:1px solid var(--line);margin-bottom:12px;background:#111}
+.scan-card label{display:block;font-weight:700;font-size:13px;color:var(--mut);margin:8px 2px 4px}
+.scan-card input{width:100%;direction:ltr;text-align:center;font-size:21px;font-weight:800;letter-spacing:1px;padding:12px 8px;border:1.5px solid var(--line);border-radius:14px;background:#FFF9F4;color:var(--ink)}
+.scan-card input.bad{border-color:#C62828;background:#FFF1F1}
+.scan-vote{text-align:center;font-size:13px;font-weight:700;color:#1B7A43;margin:8px 0 2px}
+.scan-vote.weak{color:#B26A00}
+.scan-card .row{display:flex;gap:10px;margin-top:14px}
+.scan-card .row .btn{margin:0;flex:1}
+.scan-card .btn.ghost{background:#F4EFEA;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.scan-guide::after{animation:none}}
 /* Native splash: the first and only thing painted until the destination
    screen is known, so no skeleton/login/interface flash can show and
@@ -142,12 +156,25 @@ a.tel{color:var(--org);font-weight:700;text-decoration:none}
 <div class="scanner" id="scanner" role="dialog" aria-label="ماسح IMEI">
   <video id="scan-video" playsinline muted autoplay></video>
   <div class="scan-shade"></div><div class="scan-guide"></div>
-  <div class="scan-top"><h2>مسح رقم IMEI</h2><p>وجّه الكاميرا إلى الباركود على علبة الجهاز أو الشاشة</p></div>
+  <div class="scan-top"><h2>مسح رقم IMEI</h2><p>ضع باركود IMEI أو سطر الرقم المطبوع وحده داخل الإطار، وثبّت الهاتف</p></div>
   <div class="scan-status" id="scan-status">جارٍ تشغيل الكاميرا…</div>
   <div class="scan-actions">
     <button type="button" class="btn" id="scan-ocr">قراءة الرقم المطبوع</button>
     <button type="button" class="btn ghost" id="scan-torch" style="display:none;flex:0 0 64px" aria-label="الإضاءة"></button>
     <button type="button" class="btn ghost" id="scan-close">إلغاء</button>
+  </div>
+  <div class="scan-confirm" id="scan-confirm" role="alertdialog" aria-label="تأكيد رقم IMEI">
+    <div class="scan-card">
+      <h3>تأكيد الرقم قبل الحفظ</h3>
+      <p>قارن الرقم بالصورة الملتقطة من العلبة، وصحّح أي رقم عند الحاجة.</p>
+      <img id="scan-shot" alt="الصورة الملتقطة من علبة الجهاز">
+      <div id="scan-fields"></div>
+      <div class="scan-vote" id="scan-vote"></div>
+      <div class="row">
+        <button type="button" class="btn" id="scan-yes">تأكيد الرقم</button>
+        <button type="button" class="btn ghost" id="scan-again">إعادة المسح</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -274,22 +301,53 @@ function luhnOk(d){
   return d.length===15&&sum%10===0;
 }
 function extractImeis(text){
+  // Strict on purpose (Ahmed, 30 Dec 2026: box reading came out wrong).
+  // The old version accepted ANY Luhn-valid 15-digit substring inside a
+  // longer digit run, so an ICCID/EID/serial or two numbers read as one
+  // could yield a plausible but wrong IMEI. Now a candidate must be:
+  //  (a) explicitly labelled IMEI (OCR may render 0 as O and 1 as I in
+  //      that segment, so those two letters are mapped back), or
+  //  (b) an isolated run of exactly 15 digits, or exactly 30 digits
+  //      that split into two Luhn-valid IMEIs.
+  // Lines labelled S/N, serial, EID, ICCID or MEID are ignored.
   const out=[],seen=new Set();
-  const runs=String(text||"").match(/\d[\d\s-]{12,}\d/g)||[];
-  for(const run of runs){
-    const digits=run.replace(/\D/g,"");
-    for(let i=0;i+15<=digits.length;i++){
-      const cand=digits.slice(i,i+15);
-      if(luhnOk(cand)&&!seen.has(cand)){seen.add(cand);out.push(cand)}
+  const push=c=>{if(luhnOk(c)&&!seen.has(c)){seen.add(c);out.push(c)}};
+  const raw=String(text||"");
+  for(const line of raw.split(/\n+/)){
+    const up=line.toUpperCase();
+    const labelled=/IMEI/.test(up);
+    if(!labelled&&/(S\s*\/?\s*N|SERIAL|EID|ICCID|MEID)/.test(up))continue;
+    if(labelled){
+      let seg=up.slice(up.indexOf("IMEI")+4)
+        .replace(/[OQ]/g,"0").replace(/[IL|]/g,"1");
+      // "IMEI 1 35..." — the label's own 1/2 must not join the number.
+      // Strip it only when what follows still holds a full number, so
+      // "IMEI 1xxxxxxxxxxxxxx" (number itself starting with 1) survives.
+      const labelDigit=seg.match(/^\s*[12][\s:#-]+([\s\S]*)$/);
+      if(labelDigit&&labelDigit[1].replace(/\D/g,"").length>=15)seg=labelDigit[1];
+      const runs=seg.match(/\d[\d\s-]{12,}\d/g)||[];
+      for(const run of runs){
+        const d=run.replace(/\D/g,"");
+        if(d.length===15)push(d);
+        else if(d.length>15)push(d.slice(0,15)); // label anchors the start
+      }
+      continue;
+    }
+    const runs=line.match(/\d[\d\s-]{12,}\d/g)||[];
+    for(const run of runs){
+      const d=run.replace(/\D/g,"");
+      if(d.length===15)push(d);
+      else if(d.length===30){push(d.slice(0,15));push(d.slice(15))}
     }
   }
   return out;
 }
+function formatImei(d){return d.slice(0,2)+" "+d.slice(2,8)+" "+d.slice(8,14)+" "+d.slice(14)}
 let scanState=null;
 function scanStatus(msg){const el=$("#scan-status");if(el)el.textContent=msg}
 function openScanner(target){
   if(scanState)return;
-  const st=scanState={target,stream:null,reader:null,worker:null,closed:false,ocrBusy:false,torchOn:false};
+  const st=scanState={target,stream:null,reader:null,worker:null,closed:false,ocrBusy:false,torchOn:false,paused:false,hits:{},hitAt:0};
   $("#scanner").classList.add("open");
   scanStatus("جارٍ تشغيل الكاميرا…");
   $("#scan-ocr").innerHTML=icon("text")+"قراءة الرقم المطبوع";
@@ -310,6 +368,10 @@ function openScanner(target){
     try{await video.play()}catch(e){}
     const track=stream.getVideoTracks()[0];
     const caps=track&&track.getCapabilities?track.getCapabilities():{};
+    // Continuous autofocus keeps box print sharp while framing.
+    if(caps&&Array.isArray(caps.focusMode)&&caps.focusMode.includes("continuous")){
+      try{await track.applyConstraints({advanced:[{focusMode:"continuous"}]})}catch(e){}
+    }
     const torchBtn=$("#scan-torch");
     if(caps&&caps.torch){torchBtn.style.display="";torchBtn.innerHTML=icon("flash")}
     else torchBtn.style.display="none";
@@ -319,12 +381,25 @@ function openScanner(target){
       ZXing.BarcodeFormat.CODE_128,ZXing.BarcodeFormat.CODE_39,
       ZXing.BarcodeFormat.ITF,ZXing.BarcodeFormat.EAN_13,
       ZXing.BarcodeFormat.QR_CODE,ZXing.BarcodeFormat.DATA_MATRIX]);
-    st.reader=new ZXing.BrowserMultiFormatReader(hints,300);
+    st.reader=new ZXing.BrowserMultiFormatReader(hints,160);
     scanStatus("وجّه الكاميرا إلى الباركود…");
     st.reader.decodeFromStream(stream,video,(result)=>{
-      if(st.closed||!result)return;
+      if(st.closed||st.paused||!result)return;
       const imeis=extractImeis(result.getText());
-      if(imeis.length)acceptScan(imeis);
+      if(!imeis.length)return;
+      // Consensus: the same IMEI must decode 3 times before it is even
+      // shown for confirmation. A single glare/angle misdecode of a box
+      // barcode used to be accepted instantly and saved wrong.
+      const key=imeis.join(",");
+      const now=Date.now();
+      if(now-st.hitAt>2500)st.hits={};
+      st.hitAt=now;
+      st.hits[key]=(st.hits[key]||0)+1;
+      if(st.hits[key]<3){
+        scanStatus("تمت القراءة… ثبّت الهاتف للتأكيد ("+st.hits[key]+"/3)");
+        return;
+      }
+      showScanConfirm(imeis,"barcode",3);
     }).catch(()=>{if(!st.closed)scanStatus("تعذّرت قراءة الباركود. جرّب «قراءة الرقم المطبوع».")});
   }).catch(err=>{
     if(st.closed)return;
@@ -336,7 +411,64 @@ function openScanner(target){
     else scanStatus("تعذّر تشغيل الماسح. تحقق من الاتصال وحاول مرة أخرى، أو أدخل الرقم يدويًا.");
   });
 }
-function acceptScan(imeis){
+function captureShot(){
+  // Frozen frame of the guide band so the user compares the digits
+  // against the actual box print, not against memory.
+  const video=$("#scan-video");
+  if(!video||!video.videoWidth)return "";
+  const vw=video.videoWidth,vh=video.videoHeight;
+  const sx=Math.round(vw*0.03),sw=Math.round(vw*0.94);
+  const sy=Math.round(vh*0.30),sh=Math.round(vh*0.40);
+  const c=document.createElement("canvas");
+  c.width=900;c.height=Math.round(900*sh/sw);
+  c.getContext("2d").drawImage(video,sx,sy,sw,sh,0,0,c.width,c.height);
+  try{return c.toDataURL("image/jpeg",0.85)}catch(e){return ""}
+}
+function showScanConfirm(imeis,source,votes){
+  const st=scanState;if(!st||st.closed||st.paused)return;
+  st.paused=true;st.pending=imeis.slice();
+  if(navigator.vibrate)navigator.vibrate([40,40,40]);
+  const shot=captureShot();
+  const img=$("#scan-shot");
+  img.src=shot;img.style.display=shot?"":"none";
+  const two=imeis.length>1&&st.target&&st.target.field==="f-imei1";
+  const shown=two?imeis.slice(0,2):imeis.slice(0,1);
+  $("#scan-fields").innerHTML=shown.map((d,i)=>
+    `<label>${shown.length>1?"IMEI "+(i+1):"رقم IMEI"}</label>`+
+    `<input class="scan-imei" inputmode="numeric" autocomplete="off" value="${formatImei(d)}">`
+  ).join("");
+  const vote=$("#scan-vote");
+  if(source==="barcode"){vote.textContent="تطابقت قراءة الباركود 3 مرات.";vote.className="scan-vote"}
+  else if(votes>=2){vote.textContent="تطابقت قراءة الرقم المطبوع في "+votes+" لقطات.";vote.className="scan-vote"}
+  else{vote.textContent="قراءة واحدة فقط — راجع كل رقم بعناية قبل التأكيد.";vote.className="scan-vote weak"}
+  $("#scan-confirm").classList.add("open");
+  document.querySelectorAll(".scan-imei").forEach(inp=>{
+    inp.addEventListener("input",()=>{
+      const d=inp.value.replace(/\D/g,"");
+      inp.classList.toggle("bad",!(d.length===15&&luhnOk(d)));
+    });
+  });
+}
+function hideScanConfirm(){
+  $("#scan-confirm").classList.remove("open");
+  const st=scanState;if(st){st.paused=false;st.hits={};st.pending=null}
+}
+function confirmScan(){
+  const st=scanState;if(!st||st.closed)return;
+  const values=[...document.querySelectorAll(".scan-imei")]
+    .map(inp=>inp.value.replace(/\D/g,""));
+  if(!values.length||values.some(d=>d.length!==15||!luhnOk(d))){
+    toast("الرقم غير صحيح. يجب أن يتكوّن IMEI من 15 رقمًا صحيحًا.",1);
+    document.querySelectorAll(".scan-imei").forEach(inp=>{
+      const d=inp.value.replace(/\D/g,"");
+      inp.classList.toggle("bad",!(d.length===15&&luhnOk(d)));
+    });
+    return;
+  }
+  hideScanConfirm();
+  applyScan(values);
+}
+function applyScan(imeis){
   const st=scanState;if(!st||st.closed)return;
   const imei=imeis[0];
   if(navigator.vibrate)navigator.vibrate([40,40,40]);
@@ -348,8 +480,6 @@ function acceptScan(imeis){
   }
   const field=st.target&&st.target.field?document.getElementById(st.target.field):null;
   if(field)field.value=imei;
-  // Printed labels carry IMEI 1 + IMEI 2 together: fill the second
-  // field too when both were read and it is still empty.
   if(imeis[1]&&st.target&&st.target.field==="f-imei1"){
     const second=document.getElementById("f-imei2");
     if(second&&!second.value.trim())second.value=imeis[1];
@@ -360,33 +490,83 @@ function acceptScan(imeis){
 function closeScanner(){
   const st=scanState;scanState=null;
   $("#scanner").classList.remove("open");
+  $("#scan-confirm").classList.remove("open");
   if(!st)return;st.closed=true;
   try{if(st.reader)st.reader.reset()}catch(e){}
   try{if(st.stream)st.stream.getTracks().forEach(t=>t.stop())}catch(e){}
   try{if(st.worker)st.worker.terminate()}catch(e){}
   const video=$("#scan-video");if(video)video.srcObject=null;
 }
+function ocrCanvas(video,adaptive){
+  // Crop exactly the guide band, upscale, then contrast-stretch the
+  // grayscale (percentile) instead of the old fixed threshold, which
+  // erased thin digits under glare and merged digits in shadow.
+  // The adaptive variant locally thresholds for uneven box lighting.
+  const vw=video.videoWidth,vh=video.videoHeight;
+  const sx=Math.round(vw*0.04),sw=Math.round(vw*0.92);
+  const sy=Math.round(vh*0.32),sh=Math.round(vh*0.36);
+  const scale=Math.min(2.2,1900/sw);
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.round(sw*scale);canvas.height=Math.round(sh*scale);
+  const ctx=canvas.getContext("2d",{willReadFrequently:true});
+  ctx.drawImage(video,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
+  const img=ctx.getImageData(0,0,canvas.width,canvas.height),px=img.data;
+  const gray=new Uint8ClampedArray(canvas.width*canvas.height);
+  const hist=new Array(256).fill(0);
+  for(let i=0,j=0;i<px.length;i+=4,j++){
+    const g=Math.round(0.299*px[i]+0.587*px[i+1]+0.114*px[i+2]);
+    gray[j]=g;hist[g]++;
+  }
+  const total=gray.length;let lo=0,hi=255,acc=0;
+  for(let v=0;v<256;v++){acc+=hist[v];if(acc>total*0.02){lo=v;break}}
+  acc=0;
+  for(let v=255;v>=0;v--){acc+=hist[v];if(acc>total*0.02){hi=v;break}}
+  const range=Math.max(1,hi-lo);
+  const W=canvas.width,H=canvas.height;
+  let integral=null;
+  if(adaptive){
+    integral=new Float64Array((W+1)*(H+1));
+    for(let y=0;y<H;y++){
+      let row=0;
+      for(let x=0;x<W;x++){
+        row+=gray[y*W+x];
+        integral[(y+1)*(W+1)+x+1]=integral[y*(W+1)+x+1]+row;
+      }
+    }
+  }
+  const R=18;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const j=y*W+x;let v;
+    if(adaptive){
+      const x0=Math.max(0,x-R),x1=Math.min(W,x+R+1);
+      const y0=Math.max(0,y-R),y1=Math.min(H,y+R+1);
+      const sum=integral[y1*(W+1)+x1]-integral[y0*(W+1)+x1]
+               -integral[y1*(W+1)+x0]+integral[y0*(W+1)+x0];
+      const mean=sum/((x1-x0)*(y1-y0));
+      v=gray[j]<mean-14?0:255;
+    }else{
+      v=Math.max(0,Math.min(255,Math.round((gray[j]-lo)*255/range)));
+    }
+    const i=j*4;px[i]=px[i+1]=px[i+2]=v;px[i+3]=255;
+  }
+  ctx.putImageData(img,0,0);
+  return canvas;
+}
 async function scanOcr(){
-  const st=scanState;if(!st||st.closed||st.ocrBusy)return;
+  const st=scanState;if(!st||st.closed||st.ocrBusy||st.paused)return;
   const video=$("#scan-video");
   if(!video||!video.videoWidth){scanStatus("انتظر تشغيل الكاميرا أولًا.");return}
   st.ocrBusy=true;const btn=$("#scan-ocr");btn.disabled=true;
   try{
-    // Capture the guide band, upscale, and binarise for printed digits.
-    const vw=video.videoWidth,vh=video.videoHeight;
-    const sx=Math.round(vw*0.04),sw=Math.round(vw*0.92);
-    const sy=Math.round(vh*0.30),sh=Math.round(vh*0.40);
-    const scale=Math.min(2,1800/sw);
-    const canvas=document.createElement("canvas");
-    canvas.width=Math.round(sw*scale);canvas.height=Math.round(sh*scale);
-    const ctx=canvas.getContext("2d");
-    ctx.drawImage(video,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
-    const img=ctx.getImageData(0,0,canvas.width,canvas.height),px=img.data;
-    for(let i=0;i<px.length;i+=4){
-      const g=0.299*px[i]+0.587*px[i+1]+0.114*px[i+2];
-      const v=g>150?255:0;px[i]=px[i+1]=px[i+2]=v;
+    scanStatus("ثبّت الهاتف… جارٍ التقاط 3 لقطات للرقم المطبوع");
+    // Three frames a beat apart: a digit misread in one frame (glare,
+    // shake, focus hunt) is outvoted by the other two instead of saved.
+    const frames=[];
+    for(let i=0;i<3;i++){
+      frames.push(ocrCanvas(video,false));
+      if(i<2)await new Promise(r=>setTimeout(r,420));
+      if(st.closed)return;
     }
-    ctx.putImageData(img,0,0);
     scanStatus("جارٍ تجهيز قراءة الرقم المطبوع…");
     await loadScript(TESS_SRC);
     if(st.closed)return;
@@ -399,14 +579,39 @@ async function scanOcr(){
     });
     if(st.closed){try{st.worker.terminate()}catch(e){}return}
     await st.worker.setParameters({
-      tessedit_char_whitelist:"0123456789",
+      // Letters kept only so the IMEI label anchors its line and
+      // S/N / EID / ICCID lines can be recognised and ignored.
+      tessedit_char_whitelist:"0123456789IMEISNECDL/: ",
       tessedit_pageseg_mode:"6"
     });
-    const {data}=await st.worker.recognize(canvas);
-    if(st.closed)return;
-    const imeis=extractImeis(data&&data.text);
-    if(imeis.length){acceptScan(imeis);return}
-    scanStatus("لم يتم التعرف على الرقم. قرّب الكاميرا من الرقم المطبوع وحاول مرة أخرى.");
+    const votes=new Map();
+    const tally=imeis=>{for(const d of new Set(imeis))votes.set(d,(votes.get(d)||0)+1)};
+    for(let i=0;i<frames.length;i++){
+      scanStatus("جارٍ قراءة اللقطة "+(i+1)+" من 3…");
+      const {data}=await st.worker.recognize(frames[i]);
+      if(st.closed)return;
+      tally(extractImeis(data&&data.text));
+      const best=Math.max(0,...votes.values());
+      if(best>=2)break; // consensus reached; skip remaining frames
+    }
+    if(!votes.size||Math.max(...votes.values())<2){
+      // One more pass with local adaptive thresholding for glare/shadow.
+      scanStatus("جارٍ إعادة القراءة بمعالجة إضاءة مختلفة…");
+      const {data}=await st.worker.recognize(ocrCanvas(video,true));
+      if(st.closed)return;
+      tally(extractImeis(data&&data.text));
+    }
+    if(!votes.size){
+      scanStatus("لم يتم التعرف على الرقم. ضع سطر IMEI وحده داخل الإطار، قرّب الهاتف وثبّته، ثم حاول مرة أخرى.");
+      return;
+    }
+    const ranked=[...votes.entries()].sort((a,b)=>b[1]-a[1]);
+    const topVotes=ranked[0][1];
+    // Keep IMEI 1 + IMEI 2 together only when both earned real votes;
+    // a lone conflicting candidate is not silently added as IMEI 2.
+    const chosen=ranked.filter(([,v])=>v===topVotes||(topVotes>=2&&v>=2))
+                       .slice(0,2).map(([d])=>d);
+    showScanConfirm(chosen,"ocr",topVotes);
   }catch(e){
     console.error("OCR failed",e);
     if(!st.closed)scanStatus("تعذّرت قراءة الرقم المطبوع. حاول مرة أخرى أو أدخل الرقم يدويًا.");
@@ -417,6 +622,8 @@ async function scanOcr(){
   }
 }
 $("#scan-close").onclick=closeScanner;
+$("#scan-yes").onclick=confirmScan;
+$("#scan-again").onclick=()=>{hideScanConfirm();scanStatus("وجّه الكاميرا إلى الباركود…")};
 $("#scan-ocr").onclick=scanOcr;
 $("#scan-torch").onclick=async()=>{
   const st=scanState;if(!st||!st.stream)return;
