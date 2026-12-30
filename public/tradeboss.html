@@ -982,8 +982,34 @@ function licenseBlockedScreen(status,cfg){
     <div class="spacer"></div></div>`;
   $("#lic-out").onclick=()=>auth.signOut();
 }
+function startLicenseWatchers(){
+  if(licenseTimer)return;
+  // Verify on open (loadShop), on focus/return, every minute while
+  // open (covers the daily requirement), and near-instantly when the
+  // admin panel bumps settings/tradebossAdminSignal over RTDB.
+  // Started BEFORE the first gate result (30 Dec 2026): previously the
+  // watchers were set up only after a non-blocked result, so opening
+  // the iPhone PWA while maintenance/block was on left it stuck on
+  // the blocked screen with no listener to notice the panel change.
+  licenseTimer=setInterval(()=>{if(S.user&&S.shopId)licenseGate()},60*1000);
+  let sigT=null,lastSig=null;
+  try{
+    db.ref("settings/tradebossAdminSignal").on("value",snap=>{
+      const v=snap&&snap.val(); const at=v&&v.at;
+      if(lastSig===null){lastSig=at||0;return} // initial value, not a change
+      if(!at||at===lastSig)return; lastSig=at;
+      if(!S.user||!S.shopId)return;
+      clearTimeout(sigT);sigT=setTimeout(()=>licenseGate(),250);
+    },()=>{});
+  }catch(e){}
+  document.addEventListener("visibilitychange",()=>{
+    if(!document.hidden&&S.user&&S.shopId)licenseGate();
+  });
+  window.addEventListener("focus",()=>{if(S.user&&S.shopId)licenseGate()});
+}
 async function licenseGate(){
   if(!S.user||!S.shopId)return false;
+  startLicenseWatchers();
   try{
     const data=await fetchLicense();
     const status=data.deviceBlocked?"device-blocked":((data.license&&data.license.status)||"active");
@@ -1000,23 +1026,6 @@ async function licenseGate(){
     announcementOnce(cfg);
     if(licenseBlocked){licenseBlocked=false;location.reload();return false}
   }catch(e){ /* fail-open: never lock a shop on a server/network error */ }
-  if(!licenseTimer){
-    // Verify on open (loadShop), on focus/return, every minute while
-    // open (covers the daily requirement), and near-instantly when the
-    // admin panel bumps settings/tradebossAdminSignal over RTDB.
-    licenseTimer=setInterval(()=>{if(S.user&&S.shopId)licenseGate()},60*1000);
-    let sigT=null;
-    try{
-      db.ref("settings/tradebossAdminSignal").on("value",()=>{
-        if(!S.user||!S.shopId)return;
-        clearTimeout(sigT);sigT=setTimeout(()=>licenseGate(),250);
-      },()=>{});
-    }catch(e){}
-    document.addEventListener("visibilitychange",()=>{
-      if(!document.hidden&&S.user&&S.shopId)licenseGate();
-    });
-    window.addEventListener("focus",()=>{if(S.user&&S.shopId)licenseGate()});
-  }
   return false;
 }
 
