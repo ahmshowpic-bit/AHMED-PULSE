@@ -1,72 +1,79 @@
 {
- "rewrites": [
-  {
-   "source": "/__/auth/:path*",
-   "destination": "https://ahmedpluse-e0454.firebaseapp.com/__/auth/:path*"
-  },
-  {
-   "source": "/__/firebase/:path*",
-   "destination": "https://ahmedpluse-e0454.firebaseapp.com/__/firebase/:path*"
-  },
-  {
-   "source": "/tradeboss",
-   "destination": "/tradeboss.html"
-  },
-  {
-   "destination": "/download.html",
-   "source": "/download"
-  },
-  {
-   "source": "/tradeboss.apk",
-   "destination": "/api/tradeboss-apk"
-  },
-  {
-   "destination": "/index.html",
-   "source": "/(.*)"
-  }
- ],
- "headers": [
-  {
-   "source": "/tradeboss.apk",
-   "headers": [
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "redirects": [
     {
-     "key": "Content-Type",
-     "value": "application/vnd.android.package-archive"
+      "source": "/",
+      "destination": "/tradeboss",
+      "permanent": false
     },
     {
-     "key": "Content-Disposition",
-     "value": "attachment; filename=\"TradeBoss.apk\""
+      "source": "/download",
+      "destination": "/tradeboss.apk",
+      "permanent": false
     }
-   ]
-  },
-  {
-   "headers": [
+  ],
+  "rewrites": [
     {
-     "key": "X-Content-Type-Options",
-     "value": "nosniff"
+      "source": "/__/auth/:path*",
+      "destination": "https://ahmedpluse-e0454.firebaseapp.com/__/auth/:path*"
     },
     {
-     "key": "X-Frame-Options",
-     "value": "SAMEORIGIN"
+      "source": "/__/firebase/:path*",
+      "destination": "https://ahmedpluse-e0454.firebaseapp.com/__/firebase/:path*"
     },
     {
-     "key": "Referrer-Policy",
-     "value": "strict-origin-when-cross-origin"
+      "source": "/tradeboss",
+      "destination": "/tradeboss.html"
     },
     {
-     "key": "Permissions-Policy",
-     "value": "camera=(self), geolocation=()"
-    },
-    {
-     "key": "Content-Security-Policy",
-     "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://www.google.com https://www.gstatic.com https://apis.google.com https://ahmedpluse-e0454-default-rtdb.firebaseio.com https://*.firebaseio.com https://*.firebasedatabase.app; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; media-src 'self' blob: https://res.cloudinary.com; img-src 'self' data: blob: https://res.cloudinary.com https://*.googleusercontent.com https://www.google.com https://www.gstatic.com; connect-src https://cdn.jsdelivr.net https://ahmedpluse-e0454.firebaseapp.com 'self' https://ahmedpluse-e0454-default-rtdb.firebaseio.com wss://ahmedpluse-e0454-default-rtdb.firebaseio.com https://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebaseio.com wss://*.firebasedatabase.app https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://securetoken.googleapis.com https://oauth2.googleapis.com https://accounts.google.com https://*.googleapis.com https://identitytoolkit.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://firebaseappcheck.googleapis.com https://www.google.com https://www.gstatic.com https://apis.google.com https://raw.githubusercontent.com https://speed.cloudflare.com https://res.cloudinary.com https://pulse-admin-zeta.vercel.app; frame-src 'self' https://www.google.com https://ahmedpluse-e0454.firebaseapp.com https://accounts.google.com https://*.firebaseio.com https://*.firebasedatabase.app; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; worker-src 'self' blob:"
-    },
-    {
-     "key": "Cross-Origin-Opener-Policy",
-     "value": "same-origin-allow-popups"
+      "source": "/tradeboss.apk",
+      "destination": "/api/tradeboss-apk"
     }
-   ],
-   "source": "/(.*)"
-  }
- ]
+  ],
+  "headers": [
+    {
+      "source": "/tradeboss.apk",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/vnd.android.package-archive"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"TradeBoss.apk\""
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), geolocation=()"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://www.google.com https://www.gstatic.com https://apis.google.com; connect-src 'self' https://cdn.jsdelivr.net https://ahmedpluse-e0454.firebaseapp.com https://ahmedpluse-e0454-default-rtdb.firebaseio.com wss://ahmedpluse-e0454-default-rtdb.firebaseio.com https://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebaseio.com wss://*.firebasedatabase.app https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://securetoken.googleapis.com https://oauth2.googleapis.com https://accounts.google.com https://*.googleapis.com https://identitytoolkit.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com https://firebaseappcheck.googleapis.com https://www.google.com https://www.gstatic.com https://apis.google.com https://pulse-admin-zeta.vercel.app; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.googleusercontent.com https://www.google.com https://www.gstatic.com; media-src 'self' blob:; frame-src 'self' https://www.google.com https://ahmedpluse-e0454.firebaseapp.com https://accounts.google.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; worker-src 'self' blob:"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin-allow-popups"
+        }
+      ]
+    }
+  ]
 }
