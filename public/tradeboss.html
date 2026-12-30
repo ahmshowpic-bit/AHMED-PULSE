@@ -141,6 +141,25 @@ a.tel{color:var(--org);font-weight:700;text-decoration:none}
 @keyframes splashIn{from{opacity:0;transform:scale(.9) translateY(8px)}to{opacity:1;transform:none}}
 @keyframes splashLoad{0%{transform:translateX(150%)}100%{transform:translateX(-270%)}}
 @media (prefers-reduced-motion:reduce){.splash .app-icon,.splash .splash-bar i{animation:none}}
+/* Team section (iPhone parity with Android, 30 Dec 2026) */
+.avatar{width:46px;height:46px;border-radius:50%;background:#FFE8D9;color:var(--org);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;flex:0 0 auto}
+.progress{height:9px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 6px}
+.progress i{display:block;height:100%;background:var(--org);border-radius:99px;transition:width .3s ease}
+.perm-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.perm-row:last-child{border-bottom:0}
+.perm-row b{font-size:15px}.perm-row small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px;line-height:1.7}
+.switch{position:relative;width:52px;height:32px;flex:0 0 auto}
+.switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:2}
+.switch i{position:absolute;inset:0;background:#D8D2C8;border-radius:99px;transition:background .2s}
+.switch i::after{content:"";position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .2s}
+.switch input:checked+i{background:var(--org)}
+.switch input:checked+i::after{transform:translateX(-20px)}
+.btn.danger{background:#fff;color:var(--red);border:1px solid #F3C6C6;box-shadow:none}
+.btn.red{background:var(--red);box-shadow:0 8px 20px rgba(198,40,40,.18)}
+.join-code{font-size:26px;font-weight:800;direction:ltr;letter-spacing:2px;text-align:right}
+.splash .splash-retry{margin-top:26px;display:none}
+.splash.stuck .splash-bar{display:none}
+.splash.stuck .splash-retry{display:block}
 </style>
 </head>
 <body>
@@ -178,6 +197,21 @@ a.tel{color:var(--org);font-weight:700;text-decoration:none}
   </div>
 </div>
 
+<script>
+// Guaranteed splash exit (Ahmed, 30 Dec 2026: iPhone stuck on splash).
+// If the Firebase CDN scripts hang, the main script below never runs
+// and nothing would ever hide the splash. This inline watchdog runs
+// first and offers a reload; the main script cancels it on boot.
+window.__tbSplashWatch=setTimeout(function(){
+  var sp=document.getElementById("splash"); if(!sp)return;
+  sp.classList.add("stuck");
+  var b=document.createElement("button"); b.type="button"; b.className="btn splash-retry";
+  b.style.maxWidth="300px"; b.textContent="إعادة المحاولة";
+  b.onclick=function(){location.reload()};
+  var p=document.createElement("p"); p.textContent="تعذّر إكمال الفتح. تحقق من الاتصال ثم حاول مرة أخرى.";
+  sp.appendChild(p); sp.appendChild(b);
+},12000);
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
@@ -190,6 +224,7 @@ firebase.initializeApp({
   projectId:"ahmedpluse-e0454",appId:"1:55125771259:web:2c3c5e04e343473cbe015e",messagingSenderId:"55125771259"
 });
 const auth=firebase.auth(), db=firebase.database();
+clearTimeout(window.__tbSplashWatch);
 // No zoom (Ahmed, 30 Dec 2026): viewport user-scalable=no (respected by
 // the installed PWA) + touch-action:manipulation on html/body/buttons
 // stops double-tap zoom. Do NOT preventDefault Safari gesture/dblclick
@@ -228,7 +263,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>Number(n||0).toLocaleString("en-US");
 const num=v=>{const n=parseInt(String(v||"").replace(/[^0-9-]/g,""),10);return isNaN(n)?0:n};
-let S={user:null,role:null,shopId:null,shopName:"",joinCode:"",member:null,devices:[],private:{},suppliers:[],ledger:{},finance:{opening:0,movements:[]},tab:"devices",filter:"available",q:"",unsubs:[]};
+let S={user:null,role:null,shopId:null,shopName:"",joinCode:"",member:null,members:[],devices:[],private:{},suppliers:[],ledger:{},finance:{opening:0,movements:[]},tab:"devices",filter:"available",q:"",unsubs:[]};
 // Native-style line icons (SF Symbols-like), inline SVG only: no emoji,
 // no web icon font, identical weight/radius across the whole app.
 const ICONS={
@@ -271,6 +306,27 @@ function hideSplash(){
   const wait=Math.max(0,650-(Date.now()-splashShownAt));
   setTimeout(()=>{const sp=$("#splash"); if(!sp)return; sp.classList.add("hide"); setTimeout(()=>sp.remove(),320);},wait);
 }
+
+// Every startup await gets a deadline (Ahmed, 30 Dec 2026: iPhone PWA
+// stuck on splash). RTDB .get() and getIdToken() can hang indefinitely
+// on a weak iOS connection; previously the auth watchdog only fired
+// when no user had arrived, so a signed-in user could wait forever.
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),ms))]);
+function cacheSession(){
+  try{localStorage.setItem("tb_session",JSON.stringify({uid:S.user.uid,shopId:S.shopId,role:S.role,
+    shopName:S.shopName,joinCode:S.joinCode,member:S.member||null}))}catch(e){}
+}
+function cachedSession(uid){
+  try{const v=JSON.parse(localStorage.getItem("tb_session")||"null");
+    if(v&&v.uid===uid&&v.shopId&&(v.role==="trader"||(v.member&&v.member.active)))return v;}catch(e){}
+  return null;
+}
+// Last-resort splash watchdog: whatever hangs (auth, RTDB, license,
+// signal), the splash always exits to login or the shop within 10s.
+setTimeout(()=>{
+  if(!$("#splash"))return;
+  if(S.shopId)render(); else loginScreen();
+},10000);
 
 function toast(msg,err){const t=$("#toast");t.textContent=msg;t.className="toast"+(err?" err":"");t.style.display="block";setTimeout(()=>t.style.display="none",2600);if(navigator.vibrate)navigator.vibrate(err?[60,40,60]:25)}
 function openSheet(html){$("#sheet").innerHTML=html;$("#overlay").classList.add("open")}
@@ -748,7 +804,7 @@ function startAuthListener(){
   if(authListening)return; authListening=true;
   auth.onAuthStateChanged(handleAuthState);
   // Watchdog: if no auth state arrives, show login instead of loading.
-  setTimeout(()=>{ if(!S.user&&$("#splash")) loginScreen(); },6000);
+  setTimeout(()=>{ if($("#splash")&&!S.shopId) loginScreen(); },8000);
 }
 if(isAndroid){
   // Do not settle a Google redirect or start the auth listener on
@@ -773,8 +829,16 @@ async function handleAuthState(user){
   if(pairCode&&/^[A-Z2-9]{6}$/.test(pairCode)){ pairScreen(pairCode); return; }
   /* keep native splash until shop/role destination is known */
   try{
-    const snap=await db.ref("users/"+user.uid).get();
-    const v=snap.val();
+    const cached=cachedSession(user.uid);
+    let v=null;
+    try{ v=(await withTimeout(db.ref("users/"+user.uid).get(),7000)).val(); }
+    catch(e){
+      // Network/RTDB hang: enter the cached shop immediately; live
+      // listeners and server rules still govern all data access.
+      if(cached){S.shopId=cached.shopId;S.role=cached.role;S.shopName=cached.shopName||"";
+        S.joinCode=cached.joinCode||"";S.member=cached.member||null;await loadShop();return;}
+      throw e;
+    }
     if(!v||!v.shopId){
       const intent=getIntent();
       if(intent&&intent.type==="employee"&&intent.code){
@@ -822,7 +886,7 @@ async function createShop(name){
   let code="";
   for(let attempt=0;attempt<8;attempt++){
     code=""; for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];
-    const taken=await db.ref("joinCodes/"+code).get();
+    const taken=await withTimeout(db.ref("joinCodes/"+code).get(),10000);
     if(!taken.exists())break;
     if(attempt===7)throw new Error("code-collision");
   }
@@ -830,20 +894,20 @@ async function createShop(name){
   upd[`shops/${uid}/profile`]={ownerUid:uid,name,joinCode:code,updatedAt:firebase.database.ServerValue.TIMESTAMP};
   upd[`joinCodes/${code}`]={shopId:uid};
   upd[`users/${uid}`]={shopId:uid,role:"trader"};
-  await db.ref().update(upd);
+  await withTimeout(db.ref().update(upd),10000);
   clearIntent(); S.shopId=uid; S.role="trader"; await loadShop();
 }
 async function joinShop(code){
   code=String(code||"").trim().toUpperCase();
   if(code.length!==6)throw new Error("bad-code");
-  const jc=await db.ref("joinCodes/"+code).get();
+  const jc=await withTimeout(db.ref("joinCodes/"+code).get(),10000);
   if(!jc.exists())throw new Error("bad-code");
   const shopId=jc.val().shopId, uid=S.user.uid, upd={};
   upd[`shops/${shopId}/members/${uid}`]={name:S.user.displayName||"موظف",role:"sales",active:false,
     permissions:{sales:true,purchasing:false,enterCost:false,viewCost:false,showTraders:false},
     target:50,sold:0,salesValue:0,createdAt:firebase.database.ServerValue.TIMESTAMP};
   upd[`users/${uid}`]={shopId,role:"sales"};
-  await db.ref().update(upd);
+  await withTimeout(db.ref().update(upd),10000);
   S.shopId=shopId; S.role="sales"; await loadShop();
 }
 
@@ -922,7 +986,7 @@ async function deviceInfo(){
   try{
     const hints=navigator.userAgentData;
     if(hints&&hints.getHighEntropyValues){
-      const v=await hints.getHighEntropyValues(["model","platform"]);
+      const v=await withTimeout(hints.getHighEntropyValues(["model","platform"]),1500);
       if(v&&v.model)name=v.model;
     }
   }catch(e){}
@@ -932,7 +996,7 @@ async function deviceInfo(){
     userName:(S.user&&S.user.displayName)||""};
 }
 async function fetchLicense(){
-  const token=await S.user.getIdToken();
+  const token=await withTimeout(S.user.getIdToken(),5000);
   const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),8000);
   try{
     const r=await fetch("https://pulse-admin-zeta.vercel.app/api/tradeboss-admin",{
@@ -1011,7 +1075,7 @@ async function licenseGate(){
   if(!S.user||!S.shopId)return false;
   startLicenseWatchers();
   try{
-    const data=await fetchLicense();
+    const data=await withTimeout(fetchLicense(),7000);
     const status=data.deviceBlocked?"device-blocked":((data.license&&data.license.status)||"active");
     const cfg=data.config||{};
     const key=platformKey();
@@ -1030,19 +1094,28 @@ async function licenseGate(){
 }
 
 async function loadShop(){
-  const prof=await db.ref(`shops/${S.shopId}/profile`).get();
-  if(prof.exists()){S.shopName=prof.val().name||"";S.joinCode=prof.val().joinCode||""}
+  try{
+    const prof=await withTimeout(db.ref(`shops/${S.shopId}/profile`).get(),5000);
+    if(prof.exists()){S.shopName=prof.val().name||"";S.joinCode=prof.val().joinCode||""}
+  }catch(e){ /* cached name/code already set; listeners refresh live */ }
   if(S.role!=="trader"){
-    const m=await db.ref(`shops/${S.shopId}/members/${S.user.uid}`).get();
-    S.member=m.val();
+    try{
+      const m=await withTimeout(db.ref(`shops/${S.shopId}/members/${S.user.uid}`).get(),5000);
+      S.member=m.val();
+    }catch(e){ if(!S.member)throw e; /* cached active member; rules govern data */ }
     if(!S.member||!S.member.active){ pendingScreen(); return; }
   }
+  cacheSession();
   if(await licenseGate())return;
   listen(`shops/${S.shopId}/devices`,v=>{
     S.devices=Object.entries(v||{}).map(([id,d])=>({id,...d}));
     render();
   });
   if(S.role==="trader"){
+    listen(`shops/${S.shopId}/members`,v=>{
+      S.members=Object.entries(v||{}).map(([id,m])=>({id,...m}));
+      render();
+    });
     listen(`shops/${S.shopId}/productsPrivate`,v=>{S.private=v||{};render()});
     listen(`shops/${S.shopId}/financePrivate`,v=>{
       S.finance={opening:(v&&v.settings&&v.settings.openingCapital)||0,
@@ -1073,7 +1146,8 @@ const specs=d=>[d.storage,(d.model||"").toLowerCase().includes("iphone")?"":d.ra
 
 function shell(inner){
   const tabs=[["devices","الأجهزة","devices"]];
-  if(canTraders())tabs.push(["traders","التجار","traders"]);
+  if(isTrader())tabs.push(["team","الفريق","traders"]);
+  if(canTraders())tabs.push(["traders","التجار","user"]);
   if(isTrader())tabs.push(["reports","التقارير","reports"]);
   tabs.push(["settings","الإعدادات","settings"]);
   return `<header><div class="shop">${esc(S.shopName)}<small>${S.devices.filter(d=>d.status!=="sold").length} جهاز متاح للبيع</small></div>
@@ -1087,6 +1161,7 @@ function render(){
   hideSplash();
   $("#app").innerHTML=shell(
     S.tab==="devices"?devicesTab():
+    S.tab==="team"&&isTrader()?teamTab():
     S.tab==="traders"?tradersTab():
     S.tab==="reports"?reportsTab():settingsTab());
   const q=$("#q"); if(q){q.value=S.q;q.oninput=e=>{S.q=e.target.value;const p=q.selectionStart;render();const n=$("#q");n.focus();n.setSelectionRange(p,p)}}
@@ -1243,6 +1318,120 @@ function ledgerTotals(sid){
   const purchases=sum(["purchase","opening"]),paid=sum(["payment"]),
         sales=sum(["sale","openingSale"]),received=sum(["receipt"]);
   return{purchases,paid,to:purchases-paid,sales,received,from:sales-received,entries:es.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))};
+}
+// ---- Team (الفريق): Android parity for the trader (30 Dec 2026) ----
+// Trader only; the employee interface never duplicates management.
+// All writes go to shops/{shopId}/members/{uid}, which server rules
+// restrict to the shop owner, so permissions are enforced server-side.
+const memberPerms=m=>({sales:true,purchasing:false,enterCost:false,viewCost:false,showTraders:false,...((m&&m.permissions)||{})});
+function memberPerformance(m){
+  const mine=S.devices.filter(d=>d.status==="sold"&&(d.soldBy===m.id||d.soldBy===m.name));
+  const count=Math.max(Number(m.sold||0),mine.length);
+  const value=Math.max(Number(m.salesValue||0),mine.reduce((a,d)=>a+(d.soldPrice||d.price||0),0));
+  const target=Math.max(1,Number(m.target||50));
+  return {count,value,target,pct:Math.min(999,Math.floor(count*100/target))};
+}
+function copyJoinCode(){
+  const done=()=>toast("تم نسخ رمز الانضمام.");
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(S.joinCode).then(done).catch(()=>toast("تعذّر النسخ.",1));
+  else{
+    const ta=document.createElement("textarea");ta.value=S.joinCode;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");done()}catch(e){toast("تعذّر النسخ.",1)}ta.remove();
+  }
+}
+function teamTab(){
+  const pending=S.members.filter(m=>!m.active), active=S.members.filter(m=>m.active);
+  const card=m=>{
+    const pf=memberPerformance(m);
+    return `<div class="card" onclick="memberSheet('${m.id}')">
+    <div class="row"><div class="card-main"><span class="avatar">${esc((m.name||"؟").trim().charAt(0)||"؟")}</span>
+    <div class="grow"><div class="model">${esc(m.name||"موظف")}</div>
+    <div class="specs">${m.active?"مفعّل، ويمكنه الدخول":"قيد المراجعة، في انتظار التفعيل"}</div></div></div>
+    <span class="chev">${icon("chevron","sm")}</span></div>
+    ${m.active?`<div class="progress"><i style="width:${Math.min(100,pf.pct)}%"></i></div>
+    <div class="specs">الإنجاز ${pf.pct}٪ · ${pf.count} / ${pf.target} جهاز · مبيعات ${money(pf.value)} جنيه</div>`:""}
+    </div>`;
+  };
+  return `<h2 class="section-title">${icon("traders")}الفريق</h2>
+  <div class="card" style="cursor:default">
+    <div class="row"><div><div class="specs">رمز انضمام الموظفين</div>
+    <div class="join-code">${esc(S.joinCode||"—")}</div></div>
+    ${S.joinCode?`<button class="btn" style="width:auto;margin:0;padding:12px 20px" onclick="copyJoinCode()">${icon("copy")}نسخ الرمز</button>`:""}
+    </div>
+    <p style="color:var(--mut);font-size:13px;margin:10px 0 0">يرسل الموظف طلب الانضمام بهذا الرمز، ويظل «قيد المراجعة» حتى تفعّله من هنا.</p>
+  </div>
+  ${pending.length?`<h2>في انتظار التفعيل (${pending.length})</h2>${pending.map(card).join("")}`:""}
+  <h2>الموظفون المفعّلون (${active.length})</h2>
+  ${active.length?active.map(card).join(""):'<div class="empty">لا يوجد موظفون مفعّلون بعد.</div>'}
+  ${!S.members.length?'<div class="empty">لا يوجد موظفون بعد. أرسل رمز الانضمام إلى فريقك لينضموا.</div>':""}`;
+}
+async function updateMember(id,patch){
+  const m=S.members.find(x=>x.id===id); if(!m)return;
+  const next={...m,...patch};
+  await db.ref(`shops/${S.shopId}/members/${id}`).update({
+    active:!!next.active,target:Math.max(1,Number(next.target||50)),
+    permissions:memberPerms(next)});
+  Object.assign(m,patch);
+}
+function memberSheet(id){
+  const m=S.members.find(x=>x.id===id); if(!m)return;
+  const pf=memberPerformance(m), perms=memberPerms(m);
+  const permRow=(key,label,desc)=>`<div class="perm-row"><div><b>${label}</b><small>${desc}</small></div>
+    <label class="switch"><input type="checkbox" ${perms[key]?"checked":""} onchange="togglePerm('${id}','${key}',this.checked)"><i></i></label></div>`;
+  openSheet(`<div class="center">
+    <div class="avatar" style="width:64px;height:64px;font-size:26px;margin:0 auto 10px">${esc((m.name||"؟").trim().charAt(0)||"؟")}</div>
+    <div class="model" style="font-size:22px">${esc(m.name||"موظف")}</div>
+    <div style="margin-top:8px"><span class="badge ${m.active?"b-av":"b-min"}">${m.active?"موظف مفعّل":"قيد المراجعة"}</span></div>
+    <div class="boxes">
+      <div class="box"><div class="k">الأجهزة المباعة</div><div class="v">${pf.count} / ${pf.target}</div><div class="k">جهاز</div></div>
+      <div class="box"><div class="k">الإنجاز</div><div class="v">${pf.pct}٪</div><div class="k">من الهدف</div></div>
+      <div class="box"><div class="k">قيمة المبيعات</div><div class="v">${money(pf.value)}</div><div class="k">جنيه</div></div>
+    </div>
+    <div class="progress"><i style="width:${Math.min(100,pf.pct)}%"></i></div></div>
+    ${!m.active?`<button class="btn green" onclick="activateMember('${id}')">${icon("check")}تفعيل الموظف الآن</button>`:""}
+    <h2>الصلاحيات</h2>
+    ${permRow("sales","البيع","بيع الأجهزة المتاحة وتسجيل المبيعات")}
+    ${permRow("purchasing","الشراء","تسجيل شراء جهاز وإرساله للاعتماد")}
+    ${permRow("enterCost","إدخال التكلفة","إدخال سعر الشراء عند تسجيل الشراء")}
+    ${permRow("viewCost","رؤية التكلفة","الاطلاع على أسعار الشراء والأرباح")}
+    ${permRow("showTraders","قسم التجار","رؤية التجار وأرقامهم وحساباتهم، وهو مخفي افتراضيًا")}
+    <h2>الهدف الشهري</h2>
+    <label>عدد الأجهزة المستهدف</label>
+    <div class="btns"><input id="m-target" inputmode="numeric" value="${pf.target}" style="flex:1">
+    <button class="btn" style="flex:0 0 130px" onclick="saveTarget('${id}')">${icon("check")}حفظ الهدف</button></div>
+    <button class="btn danger" onclick="deleteMemberSheet('${id}')">${icon("x")}حذف الموظف وإلغاء وصوله</button>
+    <button class="btn ghost" onclick="closeSheet()">${icon("back")}العودة إلى الفريق</button>`);
+}
+async function activateMember(id){
+  try{await updateMember(id,{active:true});toast("تم تفعيل الموظف.");memberSheet(id);render();}
+  catch(e){toast("تعذّر التفعيل.",1)}
+}
+async function togglePerm(id,key,on){
+  const m=S.members.find(x=>x.id===id); if(!m)return;
+  try{await updateMember(id,{permissions:{...memberPerms(m),[key]:on}});toast("تم حفظ الصلاحية.");}
+  catch(e){toast("تعذّر حفظ الصلاحية.",1);memberSheet(id);}
+}
+async function saveTarget(id){
+  const t=num($("#m-target").value);
+  if(t<=0)return toast("أدخل هدفًا صحيحًا.",1);
+  try{await updateMember(id,{target:t});toast("تم حفظ الهدف.");memberSheet(id);render();}
+  catch(e){toast("تعذّر حفظ الهدف.",1)}
+}
+function deleteMemberSheet(id){
+  const m=S.members.find(x=>x.id===id); if(!m)return;
+  openSheet(`<div class="center"><div class="state-icon">${icon("x")}</div>
+    <h2>حذف ${esc(m.name||"الموظف")}؟</h2>
+    <p style="color:var(--mut);line-height:1.9">سيُحذف من الفريق ويتوقف وصوله إلى بيانات المتجر فورًا. تبقى مبيعاته السابقة مسجلة في سجل المباع والتقارير باسمه.</p>
+    <button class="btn red" onclick="deleteMember('${id}')">${icon("x")}نعم، حذف الموظف</button>
+    <button class="btn ghost" onclick="memberSheet('${id}')">إلغاء</button></div>`);
+}
+async function deleteMember(id){
+  try{
+    await db.ref(`shops/${S.shopId}/members/${id}`).remove();
+    S.members=S.members.filter(x=>x.id!==id);
+    closeSheet();toast("تم حذف الموظف وإلغاء وصوله.");render();
+  }catch(e){toast("تعذّر الحذف.",1)}
 }
 function tradersTab(){
   return `<h2 class="section-title">${icon("traders")}التجار</h2>
