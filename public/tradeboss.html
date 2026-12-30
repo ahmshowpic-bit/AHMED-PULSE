@@ -146,12 +146,24 @@ function loginScreen(msg){
 }
 // Settle persistence + redirect result BEFORE showing login, otherwise
 // onAuthStateChanged fires null first on iOS and the returning user
-// lands back on the login screen.
-auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+// lands back on the login screen. But never wait forever: on iOS
+// (especially in-app browsers) getRedirectResult can hang without
+// resolving, which left the page stuck on "جارٍ التحميل…" (30 Dec 2026).
+// Race it against a timeout, then start listening anyway; a late
+// redirect result still signs the user in via onAuthStateChanged.
+let authListening=false;
+function startAuthListener(){
+  if(authListening)return; authListening=true;
+  auth.onAuthStateChanged(handleAuthState);
+  // Watchdog: if no auth state arrives, show login instead of loading.
+  setTimeout(()=>{ if(!S.user&&$("#app .empty")) loginScreen(); },6000);
+}
+const settleAuth=auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
   .catch(()=>{})
   .then(()=>auth.getRedirectResult())
-  .catch(e=>{console.error("Google redirect result failed",e&&e.code,e);setTimeout(()=>toast("تعذر إكمال تسجيل الدخول بجوجل"+(e&&e.code?" ("+e.code+")":""),1),300)})
-  .finally(()=>auth.onAuthStateChanged(handleAuthState));
+  .catch(e=>{console.error("Google redirect result failed",e&&e.code,e);setTimeout(()=>toast("تعذر إكمال تسجيل الدخول بجوجل"+(e&&e.code?" ("+e.code+")":""),1),300)});
+Promise.race([settleAuth,new Promise(r=>setTimeout(r,4000))])
+  .finally(startAuthListener);
 
 async function handleAuthState(user){
   S.unsubs.forEach(u=>u()); S.unsubs=[];
