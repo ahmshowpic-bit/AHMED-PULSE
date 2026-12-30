@@ -1,10 +1,10 @@
-const CACHE='tradeboss-web-v11';
+const CACHE='tradeboss-web-v12';
 const SHELL=['/tradeboss','/tradeboss-manifest.json','/tradeboss-icon-192.png','/tradeboss-icon-512.png','/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2','/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2','/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
-  if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/__/'))return;
+  if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/__/')||u.pathname.endsWith('.apk'))return; // never cache the APK
   // Page navigations are network-first: the Safari PWA kept serving a
   // stale cached login shell after deploys ("works in Chrome, dead in
   // Safari", 30 Dec 2026). Cache is only the offline fallback. Static

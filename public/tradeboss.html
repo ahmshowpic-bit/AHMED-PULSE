@@ -154,7 +154,9 @@ const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
 const isAndroid=/Android/i.test(navigator.userAgent);
 // On Android the native app is the install: never install the PWA there,
 // the install action downloads the signed APK instead (iPhone keeps PWA).
-const APK_URL="https://github.com/ahmshowpic-bit/AHMED-PULSE/releases/download/tradeboss-4.29-114/tradeboss-4.29-114-release.apk";
+// Own-domain proxy (vercel.json rewrite /tradeboss.apk): the customer
+// downloads from ahmed-pulse.vercel.app, GitHub never shows (30 Dec 2026).
+const APK_URL="/tradeboss.apk";
 function downloadApk(){const a=document.createElement("a");a.href=APK_URL;a.download="TradeBoss.apk";document.body.appendChild(a);a.click();a.remove();toast("جارٍ تنزيل تطبيق TradeBoss…")}
 // One Android install action only: the in-flow install card on the login
 // screen. A floating bar here duplicated that card and overlapped the
