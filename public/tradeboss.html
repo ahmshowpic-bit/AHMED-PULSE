@@ -15,13 +15,30 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TradeBoss">
 <style>
+@font-face{font-family:"IBM Plex Sans Arabic";src:url("/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url("/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url("/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url("/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2") format("woff2");font-weight:700;font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 button,input,select,a{touch-action:manipulation}
 :root{--bg:#F6F5F2;--card:#fff;--ink:#15181B;--mut:#6B7280;--org:#D64F0A;--grn:#12805C;--red:#C62828;--line:#ECE9E3}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;padding-bottom:96px}
-header{position:sticky;top:0;z-index:20;background:rgba(246,245,242,.92);backdrop-filter:blur(10px);padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.logo{font-weight:800;font-size:20px;direction:ltr}.logo b{color:var(--org)}.logo i{font-style:normal;color:var(--org);font-size:12px;vertical-align:top}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;padding-bottom:104px}
+header{position:sticky;top:0;z-index:20;background:rgba(246,245,242,.88);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid rgba(21,24,27,.05);padding:calc(env(safe-area-inset-top) + 10px) 16px 9px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{font-weight:800;font-size:20px;direction:ltr;letter-spacing:-.4px;display:inline-flex;align-items:flex-start;gap:1px}.logo b{color:var(--org)}.logo .crown{width:15px;height:15px;color:var(--org);margin-top:1px}
+.ic{width:22px;height:22px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic.sm{width:18px;height:18px}.ic.lg{width:28px;height:28px}
+button,input,select{font-family:inherit}
+.app-icon{width:82px;height:82px;border-radius:22px;box-shadow:0 14px 34px rgba(214,79,10,.20),0 2px 8px rgba(21,24,27,.10);margin-bottom:18px}
+.icon-tile{width:46px;height:46px;border-radius:14px;background:#FFF3EA;color:var(--org);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.icon-tile.green{background:#E7F5EF;color:var(--grn)}.icon-tile.grey{background:#F1EFEA;color:#555}
+.card-main{display:flex;align-items:center;gap:12px;min-width:0}.card-main .grow{flex:1;min-width:0}.chev{color:#B7B0A6;display:flex}
+.search-wrap{position:relative}.search-wrap .ic{position:absolute;right:15px;top:50%;transform:translateY(-50%);color:#9A948B;pointer-events:none}
+.search-wrap .search{padding-right:47px;box-shadow:0 1px 5px rgba(21,24,27,.04)}
+.section-title{display:flex;align-items:center;gap:9px}.section-title .ic{color:var(--org)}
+.state-icon{width:72px;height:72px;border-radius:24px;background:#FFF3EA;color:var(--org);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.state-icon .ic{width:34px;height:34px}
+.kv .klabel{display:flex;align-items:center;gap:8px}.kv .klabel .ic{width:19px;height:19px;color:var(--org)}
 .shop{font-weight:700;font-size:15px;text-align:right}.shop small{display:block;color:var(--mut);font-weight:400;font-size:12px}
 main{max-width:640px;margin:0 auto;padding:8px 14px}
 h2{font-size:19px;margin:10px 2px}
@@ -29,16 +46,16 @@ h2{font-size:19px;margin:10px 2px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px;scrollbar-width:none}
 .chip{flex:0 0 auto;padding:8px 16px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:14px;cursor:pointer}
 .chip.on{background:var(--org);color:#fff;border-color:var(--org)}
-.card{background:var(--card);border-radius:18px;padding:14px 16px;margin:10px 0;box-shadow:0 1px 4px rgba(0,0,0,.05);cursor:pointer}
+.card{background:var(--card);border:1px solid rgba(21,24,27,.035);border-radius:20px;padding:14px 16px;margin:10px 0;box-shadow:0 3px 14px rgba(21,24,27,.045);cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}.card:active{transform:scale(.985)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .model{font-weight:800;font-size:17px}.specs{color:var(--mut);font-size:13px;margin-top:3px}
 .price{font-weight:800;font-size:19px;direction:ltr;text-align:left}.price small{display:block;font-size:11px;color:var(--mut);font-weight:400}
 .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
 .b-av{background:#E3F4EC;color:var(--grn)}.b-sold{background:#F3E8E2;color:var(--org)}.b-cond{background:#F1EFEA;color:#555}.b-min{background:#FFF0E6;color:var(--org)}
-nav{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 12px);right:14px;left:14px;max-width:612px;margin:0 auto;z-index:30;display:flex;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border:1px solid rgba(0,0,0,.06);border-radius:26px;box-shadow:0 8px 28px rgba(0,0,0,.14);padding:6px}
-nav button{flex:1;border:0;background:transparent;padding:9px 2px;border-radius:20px;font-size:13px;font-weight:700;color:#444;cursor:pointer}
-nav button.on{background:var(--org);color:#fff}
-.btn{display:block;width:100%;padding:15px;border:0;border-radius:16px;background:var(--org);color:#fff;font-size:16px;font-weight:800;cursor:pointer;margin:10px 0}
+nav{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 12px);right:14px;left:14px;max-width:612px;margin:0 auto;z-index:30;display:flex;background:rgba(255,255,255,.86);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);border:1px solid rgba(21,24,27,.07);border-radius:28px;box-shadow:0 14px 36px rgba(21,24,27,.16);padding:6px}
+nav button{flex:1;border:0;background:transparent;padding:7px 2px 6px;border-radius:21px;font-size:11.5px;font-weight:700;color:#6B7280;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px}nav button .ic{width:23px;height:23px}
+nav button.on{background:#FFF0E6;color:var(--org)}nav button.on .ic{stroke-width:2.1}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:54px;padding:14px 16px;border:0;border-radius:17px;background:var(--org);color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin:10px 0;box-shadow:0 8px 20px rgba(214,79,10,.18);text-decoration:none}.btn:active{transform:scale(.985)}.btn .btn-text{display:flex;flex-direction:column;align-items:flex-start;line-height:1.35}.btn .btn-text small{font-size:12.5px;font-weight:500;opacity:.78}.btn.ghost,.btn.green{box-shadow:none}
 .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .btn.green{background:var(--grn)}.btn:disabled{opacity:.5}
 .btns{display:flex;gap:10px}.btns .btn{flex:1}
@@ -67,31 +84,42 @@ label{font-size:13px;color:var(--mut);font-weight:700}
 .login{position:fixed;inset:0;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px);background:var(--bg);overflow-y:auto;z-index:10}
 .login .logo{font-size:42px}.login p{color:var(--mut);margin:10px 0}
 .login .spacer{flex:1;min-height:12px}
-.install-card{width:100%;max-width:380px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.install-card{width:100%;max-width:380px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 8px 26px rgba(21,24,27,.06);text-align:right}.install-card .install-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-weight:700}.install-card .install-head .ic{color:var(--org)}
 .install-card p{margin:0 0 12px;font-size:14px}
 .install-bar{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 96px);right:14px;left:14px;max-width:612px;margin:0 auto;z-index:60;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.16);padding:12px;display:flex;align-items:center;gap:10px}
 .install-bar p{flex:1;margin:0;font-size:14px;font-weight:700;text-align:right}
 .install-bar button{border:0;border-radius:14px;background:var(--org);color:#fff;padding:12px 18px;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap}
 .install-bar .x{background:transparent;color:var(--mut);padding:8px;font-size:18px}
-.gbtn{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 26px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06);color:var(--ink);-webkit-appearance:none;appearance:none;font-family:inherit}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;background:#fff;border:1px solid var(--line);border-radius:17px;padding:14px 26px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(21,24,27,.06);color:var(--ink);-webkit-appearance:none;appearance:none;font-family:inherit}.gbtn .gmark{width:21px;height:21px;flex:0 0 auto}
 .gbtn:active{transform:scale(.98)}
 .gbtn:disabled{opacity:.65}
 .seg{display:flex;background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px;margin:10px 0}
 .seg button{flex:1;border:0;background:transparent;padding:10px;border-radius:12px;font-weight:700;cursor:pointer}
 .seg button.on{background:var(--org);color:#fff}
 a.tel{color:var(--org);font-weight:700;text-decoration:none}
+/* Native splash: the first and only thing painted until the destination
+   screen is known, so no skeleton/login/interface flash can show and
+   then be replaced (Ahmed, 30 Dec 2026). */
+.splash{position:fixed;inset:0;height:100dvh;z-index:100;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px);transition:opacity .28s ease}
+.splash.hide{opacity:0;pointer-events:none}
+.splash .app-icon{width:104px;height:104px;border-radius:28px;margin:0 0 22px;animation:splashIn .45s cubic-bezier(.2,.9,.25,1.15)}
+.splash .logo{font-size:38px}
+.splash p{color:var(--mut);margin:10px 0 0;font-size:15px}
+.splash .splash-bar{width:112px;height:4px;border-radius:99px;background:#F3E2D7;overflow:hidden;margin-top:34px}
+.splash .splash-bar i{display:block;height:100%;width:42%;border-radius:99px;background:var(--org);animation:splashLoad 1.05s ease-in-out infinite}
+@keyframes splashIn{from{opacity:0;transform:scale(.9) translateY(8px)}to{opacity:1;transform:none}}
+@keyframes splashLoad{0%{transform:translateX(150%)}100%{transform:translateX(-270%)}}
+@media (prefers-reduced-motion:reduce){.splash .app-icon,.splash .splash-bar i{animation:none}}
 </style>
 </head>
 <body>
-<div id="app"><div class="skel" aria-label="جارٍ التحميل">
-<header><div class="logo"><i>♛</i>Trade<b>Boss</b></div><div class="bar" style="width:90px"></div></header>
-<main><div class="bar" style="height:50px;border-radius:18px;background-color:#fff"></div>
-<div class="chips"><div class="bar" style="width:76px;height:36px;border-radius:999px"></div><div class="bar" style="width:76px;height:36px;border-radius:999px"></div><div class="bar" style="width:96px;height:36px;border-radius:999px"></div></div>
-<div class="card"><div class="bar" style="width:55%"></div><div class="bar" style="width:75%;margin-top:10px"></div><div class="bar" style="width:34%;margin-top:12px"></div></div>
-<div class="card"><div class="bar" style="width:48%"></div><div class="bar" style="width:70%;margin-top:10px"></div><div class="bar" style="width:34%;margin-top:12px"></div></div>
-<div class="card"><div class="bar" style="width:60%"></div><div class="bar" style="width:72%;margin-top:10px"></div><div class="bar" style="width:34%;margin-top:12px"></div></div>
-</main><nav><button class="on">الأجهزة</button><button>التجار</button><button>التقارير</button><button>الإعدادات</button></nav>
-</div></div>
+<div id="app"></div>
+<div class="splash" id="splash" role="status" aria-label="جارٍ فتح TradeBoss">
+  <img class="app-icon" src="/tradeboss-icon-512.png" alt="">
+  <div class="logo"><svg class="crown" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18l-1.5-9L14 13l-2-6-2 6-5.5-4L3 18Zm0 2h18v2H3v-2Z"/></svg>Trade<b>Boss</b></div>
+  <p>أسعار المتجر متاحة لفريق العمل لحظة بلحظة</p>
+  <div class="splash-bar" aria-hidden="true"><i></i></div>
+</div>
 <div class="toast" id="toast"></div>
 <div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
 
@@ -136,7 +164,7 @@ window.addEventListener("beforeinstallprompt",e=>{
   e.preventDefault(); // stop Chrome offering PWA install on Android
   if(!isAndroid||isStandalone||document.querySelector(".install-bar"))return;
   const bar=document.createElement("div");bar.className="install-bar";
-  bar.innerHTML='<p>ثبّت تطبيق TradeBoss على موبايلك</p><button id="apk-dl">تنزيل التطبيق</button><button class="x" id="apk-x" aria-label="إغلاق">✕</button>';
+  bar.innerHTML='<span class="icon-tile">'+icon('download')+'</span><p>تثبيت تطبيق TradeBoss على الهاتف</p><button id="apk-dl">تنزيل التطبيق</button><button class="x" id="apk-x" aria-label="إغلاق">'+icon('x','sm')+'</button>';
   document.body.appendChild(bar);
   bar.querySelector("#apk-dl").onclick=()=>{downloadApk();bar.remove()};
   bar.querySelector("#apk-x").onclick=()=>bar.remove();
@@ -146,6 +174,45 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const money=n=>Number(n||0).toLocaleString("en-US");
 const num=v=>{const n=parseInt(String(v||"").replace(/[^0-9-]/g,""),10);return isNaN(n)?0:n};
 let S={user:null,role:null,shopId:null,shopName:"",joinCode:"",member:null,devices:[],private:{},suppliers:[],ledger:{},finance:{opening:0,movements:[]},tab:"devices",filter:"available",q:"",unsubs:[]};
+// Native-style line icons (SF Symbols-like), inline SVG only: no emoji,
+// no web icon font, identical weight/radius across the whole app.
+const ICONS={
+ devices:'<rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M10.5 18.6h3"/>',
+ traders:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.7-3.2 2.7-4.8 5.5-4.8S13.8 16.8 14.5 20"/><path d="M15.5 5.4a3.2 3.2 0 0 1 0 5.7M17.2 15.5c1.8.6 3 2 3.4 4.5"/>',
+ reports:'<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>',
+ settings:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
+ store:'<path d="M4 10v10h16V10M3 6l1.2-3h15.6L21 6c0 2-1.5 3.5-3.5 3.5S14 8 14 6c0 2-1.5 3.5-3.5 3.5S7 8 7 6c0 2-1.5 3.5-3.5 3.5S3 8 3 6Z"/><path d="M9.5 20v-5h5v5"/>',
+ employee:'<rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="11" r="2.4"/><path d="M5.8 17c.6-1.8 1.8-2.7 3.2-2.7s2.6.9 3.2 2.7M15.5 10h3M15.5 14h3"/>',
+ search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ phone:'<path d="M5 4h4l1.5 5L8 11a13 13 0 0 0 5 5l2-2.5 5 1.5v4a2 2 0 0 1-2.2 2A17 17 0 0 1 3 6.2 2 2 0 0 1 5 4Z"/>',
+ message:'<path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12Z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/>',
+ copy:'<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+ logout:'<path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/>',
+ check:'<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.4 2.4 4.8-5.4"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+ chevron:'<path d="m14.5 5.5-6 6.5 6 6.5"/>',
+ edit:'<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="m14.5 6.5 3 3"/>',
+ tag:'<path d="M3.5 12.5v-9h9L21 12l-8.5 8.5L3.5 12.5Z"/><circle cx="8" cy="8" r="1.4"/>',
+ download:'<path d="M12 3v12M7 10.5 12 15.5l5-5M4 20h16"/>',
+ share:'<path d="M12 15V3M7.5 7 12 2.5 16.5 7"/><path d="M5 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/>',
+ link:'<path d="M10 14a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1L11 5.9"/><path d="M14 10a5 5 0 0 0-7.1 0L4.5 12.4a5 5 0 0 0 7.1 7.1L13 18.1"/>',
+ wallet:'<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H20v13H5.5A2.5 2.5 0 0 1 3 15.5v-8Z"/><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18"/><circle cx="16.5" cy="14" r="1.2"/>',
+ user:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.4-5.4 7-5.4s6.2 1.8 7 5.4"/>',
+ key:'<circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16 7l3 3M13.5 9.5l2 2"/>',
+ x:'<path d="m6 6 12 12M18 6 6 18"/>',
+ back:'<path d="m9.5 5.5 6 6.5-6 6.5"/>'
+};
+const icon=(n,cls="")=>`<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||""}</svg>`;
+const crown='<svg class="crown" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18l-1.5-9L14 13l-2-6-2 6-5.5-4L3 18Zm0 2h18v2H3v-2Z"/></svg>';
+const logoHtml=()=>`<div class="logo">${crown}Trade<b>Boss</b></div>`;
+const googleMark='<svg class="gmark" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.3-2.1 3.7-5.1 3.7-8.8Z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5l-3.9 3C3.2 21.3 7.3 24 12 24Z"/><path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-3.9-3C.5 8.2 0 10 0 12s.5 3.8 1.3 5.4l3.9-3Z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.2 2.7 1.3 6.6l3.9 3c.9-2.8 3.6-4.9 6.8-4.9Z"/></svg>';
+let splashHidden=false, splashShownAt=Date.now();
+function hideSplash(){
+  if(splashHidden)return; splashHidden=true;
+  const wait=Math.max(0,650-(Date.now()-splashShownAt));
+  setTimeout(()=>{const sp=$("#splash"); if(!sp)return; sp.classList.add("hide"); setTimeout(()=>sp.remove(),320);},wait);
+}
 
 function toast(msg,err){const t=$("#toast");t.textContent=msg;t.className="toast"+(err?" err":"");t.style.display="block";setTimeout(()=>t.style.display="none",2600);if(navigator.vibrate)navigator.vibrate(err?[60,40,60]:25)}
 function openSheet(html){$("#sheet").innerHTML=html;$("#overlay").classList.add("open")}
@@ -175,9 +242,9 @@ function startGoogle(intent,btn,label){
   // looked dead (30 Dec 2026). Persistence is settled at startup.
   const p=new firebase.auth.GoogleAuthProvider();
   p.setCustomParameters({prompt:"select_account"});
-  btn.disabled=true; const old=btn.textContent; btn.textContent="جارٍ فتح تسجيل الدخول…";
-  const restore=()=>{btn.disabled=false;btn.textContent=label||old};
-  const stuck=setTimeout(()=>{restore();toast("تعذر فتح تسجيل الدخول، حاول تاني",1)},8000);
+  btn.disabled=true; const old=btn.innerHTML; btn.textContent="جارٍ فتح تسجيل الدخول…";
+  const restore=()=>{btn.disabled=false;btn.innerHTML=old};
+  const stuck=setTimeout(()=>{restore();toast("تعذّر فتح تسجيل الدخول. حاول مرة أخرى.",1)},8000);
   auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
   // Safari (browser) + desktop: popup. Redirect in Safari loses the
   // result to storage partitioning/ITP and returns to the login screen,
@@ -192,48 +259,50 @@ function startGoogle(intent,btn,label){
     if(usePopup&&e&&["auth/popup-blocked","auth/popup-closed-by-user","auth/cancelled-popup-request","auth/operation-not-supported-in-this-environment"].includes(e.code)){
       auth.signInWithRedirect(p).catch(e2=>{
         console.error("Google redirect failed",e2&&e2.code,e2); restore();
-        toast("تعذر تسجيل الدخول بجوجل"+(e2&&e2.code?" ("+e2.code+")":""),1);
+        toast("تعذّر تسجيل الدخول باستخدام Google"+(e2&&e2.code?" ("+e2.code+")":""),1);
       });
       return;
     }
     restore();
-    toast("تعذر تسجيل الدخول بجوجل"+(e&&e.code?" ("+e.code+")":""),1);
+    toast("تعذّر تسجيل الدخول باستخدام Google"+(e&&e.code?" ("+e.code+")":""),1);
   });
 }
 
 function loginScreen(msg){
+  hideSplash();
   $("#app").innerHTML=`<div class="login">
     <div class="spacer"></div>
-    <div class="logo"><i>♛</i>Trade<b>Boss</b></div>
-    <p>أسعارك عند فريقك، لحظة بلحظة</p>
+    <img class="app-icon" src="/tradeboss-icon-512.png" alt="">
+    ${logoHtml()}
+    <p>أسعار المتجر متاحة لفريق العمل لحظة بلحظة</p>
     ${msg?`<p style="color:var(--red)">${esc(msg)}</p>`:""}
     <div style="width:100%;max-width:380px">
-      <button type="button" class="btn" id="reg-trader">تسجيل كتاجر — أنشئ محلك</button>
-      <button type="button" class="btn ghost" id="reg-employee">انضمام كموظف — بكود المحل</button>
+      <button type="button" class="btn" id="reg-trader">${icon("store")}<span class="btn-text">التسجيل كتاجر<small>إنشاء متجر جديد</small></span></button>
+      <button type="button" class="btn ghost" id="reg-employee">${icon("employee")}<span class="btn-text">الانضمام كموظف<small>باستخدام رمز المتجر</small></span></button>
       <div id="emp-box" style="display:none;text-align:right">
-        <label>كود انضمام المحل (من صاحب المحل)</label>
-        <input id="emp-code" placeholder="كود المحل" maxlength="6" autocomplete="off" style="direction:ltr;text-align:center;text-transform:uppercase;letter-spacing:3px;font-weight:800">
-        <button type="button" class="btn" id="emp-go">انضمام بجوجل</button>
+        <label>رمز انضمام المتجر (من صاحب المتجر)</label>
+        <input id="emp-code" placeholder="رمز المتجر" maxlength="6" autocomplete="off" style="direction:ltr;text-align:center;text-transform:uppercase;letter-spacing:3px;font-weight:800">
+        <button type="button" class="btn" id="emp-go">${googleMark}الانضمام باستخدام Google</button>
       </div>
-      <p style="font-size:13px;margin:16px 0 8px">عندك حساب بالفعل؟</p>
-      <button type="button" class="gbtn" id="glogin" style="margin:0 auto">تسجيل الدخول بجوجل</button>
-      <p style="font-size:13px">نفس حساب جوجل بتاع التطبيق، وبياناتك زي ما هي.</p>
+      <p style="font-size:13px;margin:16px 0 8px">هل لديك حساب بالفعل؟</p>
+      <button type="button" class="gbtn" id="glogin" style="margin:0 auto;width:100%">${googleMark}تسجيل الدخول باستخدام Google</button>
+      <p style="font-size:13px">استخدم حساب Google نفسه للوصول إلى بيانات متجرك.</p>
     </div>
     <div class="spacer"></div>
-    ${isAndroid&&!isStandalone?'<div class="install-card"><p>على أندرويد، التطبيق الأصلي أسرع وفيه الماسح والإشعارات.</p><button class="btn" id="apk-login" style="margin:0">تنزيل تطبيق أندرويد</button></div>':""}
-    ${isIOS&&!isStandalone?'<div class="install-card"><p style="margin:0">للتثبيت على الشاشة الرئيسية: اضغط زر المشاركة في سفاري، ثم «إضافة إلى الشاشة الرئيسية».</p></div>':""}
+    ${isAndroid&&!isStandalone?'<div class="install-card"><div class="install-head">'+icon('download')+'تطبيق Android</div><p>يوفر التطبيق الأصلي الماسح والإشعارات وأداءً أسرع.</p><button class="btn" id="apk-login" style="margin:0">'+icon('download')+'تنزيل تطبيق Android</button></div>':""}
+    ${isIOS&&!isStandalone?'<div class="install-card"><div class="install-head">'+icon('share')+'التثبيت على الشاشة الرئيسية</div><p style="margin:0">اضغط زر المشاركة في Safari ثم اختر «إضافة إلى الشاشة الرئيسية».</p></div>':""}
   </div>`;
   const apkBtn=$("#apk-login"); if(apkBtn)apkBtn.onclick=downloadApk;
-  $("#glogin").onclick=e=>startGoogle(null,e.currentTarget,"تسجيل الدخول بجوجل");
-  $("#reg-trader").onclick=e=>startGoogle({type:"trader"},e.currentTarget,"تسجيل كتاجر — أنشئ محلك");
+  $("#glogin").onclick=e=>startGoogle(null,e.currentTarget,"تسجيل الدخول باستخدام Google");
+  $("#reg-trader").onclick=e=>startGoogle({type:"trader"},e.currentTarget,"التسجيل كتاجر — إنشاء متجر جديد");
   $("#reg-employee").onclick=()=>{
     const box=$("#emp-box"); box.style.display="block";
     $("#reg-employee").style.display="none"; $("#emp-code").focus();
   };
   $("#emp-go").onclick=e=>{
     const code=$("#emp-code").value.trim().toUpperCase();
-    if(code.length!==6)return toast("الكود 6 حروف وأرقام",1);
-    startGoogle({type:"employee",code},e.currentTarget,"انضمام بجوجل");
+    if(code.length!==6)return toast("يتكوّن رمز الانضمام من 6 أحرف وأرقام.",1);
+    startGoogle({type:"employee",code},e.currentTarget,"الانضمام باستخدام Google");
   };
 }
 // Settle persistence + redirect result BEFORE showing login, otherwise
@@ -248,12 +317,12 @@ function startAuthListener(){
   if(authListening)return; authListening=true;
   auth.onAuthStateChanged(handleAuthState);
   // Watchdog: if no auth state arrives, show login instead of loading.
-  setTimeout(()=>{ if(!S.user&&$("#app .skel")) loginScreen(); },6000);
+  setTimeout(()=>{ if(!S.user&&$("#splash")) loginScreen(); },6000);
 }
 const settleAuth=auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
   .catch(()=>{})
   .then(()=>auth.getRedirectResult())
-  .catch(e=>{console.error("Google redirect result failed",e&&e.code,e);setTimeout(()=>toast("تعذر إكمال تسجيل الدخول بجوجل"+(e&&e.code?" ("+e.code+")":""),1),300)});
+  .catch(e=>{console.error("Google redirect result failed",e&&e.code,e);setTimeout(()=>toast("تعذر إكمال تسجيل الدخول باستخدام Google"+(e&&e.code?" ("+e.code+")":""),1),300)});
 Promise.race([settleAuth,new Promise(r=>setTimeout(r,4000))])
   .finally(startAuthListener);
 
@@ -263,34 +332,35 @@ async function handleAuthState(user){
   S.user=user;
   const pairCode=new URLSearchParams(location.search).get("pair");
   if(pairCode&&/^[A-Z2-9]{6}$/.test(pairCode)){ pairScreen(pairCode); return; }
-  $("#app").innerHTML='<div class="empty">جارٍ فتح المحل…</div>';
+  /* keep native splash until shop/role destination is known */
   try{
     const snap=await db.ref("users/"+user.uid).get();
     const v=snap.val();
     if(!v||!v.shopId){
       const intent=getIntent();
       if(intent&&intent.type==="employee"&&intent.code){
-        $("#app").innerHTML='<div class="empty">جارٍ الانضمام للمحل…</div>';
+        /* keep native splash during join */
         try{ await joinShop(intent.code); clearIntent(); return; }
-        catch(e){ roleScreen("employee","تعذر الانضمام، اتأكد من الكود وحاول تاني"); return; }
+        catch(e){ roleScreen("employee","تعذّر الانضمام. تحقق من رمز المتجر وحاول مرة أخرى."); return; }
       }
       roleScreen(intent?intent.type:null); return;
     }
     clearIntent();
     S.shopId=v.shopId; S.role=v.role;
     await loadShop();
-  }catch(e){ loginScreen("تعذر تحميل البيانات، حاول تاني"); }
+  }catch(e){ loginScreen("تعذّر تحميل البيانات. حاول مرة أخرى."); }
 }
 
 
 function pairScreen(code){
+  hideSplash();
   $("#app").innerHTML=`<div class="login">
-    <div class="logo"><i>♛</i>Trade<b>Boss</b></div>
-    <h2>ربط تطبيق ويندوز</h2>
-    <p>هيتم تسجيل الدخول في تطبيق ويندوز بنفس حسابك:<br><b>${esc(S.user.displayName||S.user.email||"")}</b></p>
+    ${logoHtml()}
+    <div class="state-icon">${icon("link")}</div><h2>ربط تطبيق Windows</h2>
+    <p>سيتم تسجيل الدخول في تطبيق Windows باستخدام حسابك:<br><b>${esc(S.user.displayName||S.user.email||"")}</b></p>
     <p style="font-size:22px;font-weight:800;direction:ltr">${esc(code)}</p>
-    <p style="font-size:13px">اتأكد إن الكود ده هو اللي ظاهر في التطبيق على الكومبيوتر.</p>
-    <button class="btn" id="pair-ok" style="max-width:320px">نعم، اربط التطبيق</button>
+    <p style="font-size:13px">تأكد من مطابقة هذا الرمز للرمز الظاهر في التطبيق على الحاسوب.</p>
+    <button class="btn" id="pair-ok" style="max-width:320px">${icon("check")}نعم، تأكيد الربط</button>
     <button class="btn ghost" id="pair-no" style="max-width:320px">إلغاء</button>
   </div>`;
   $("#pair-no").onclick=()=>{history.replaceState(null,"","/tradeboss");location.reload();};
@@ -302,9 +372,9 @@ function pairScreen(code){
         method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({action:"approve",code,idToken})});
       if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error("approve-"+r.status+(d.error?"-"+d.error:""));}
-      $("#app").innerHTML=`<div class="login"><div class="logo"><i>♛</i>Trade<b>Boss</b></div>
-        <h2>تم الربط ✓</h2><p>ارجع لتطبيق ويندوز، هتلاقيه فتح بحسابك.</p></div>`;
-    }catch(e){ console.error("pair approve failed",e); toast("تعذر الربط، حاول تاني"+(e&&e.message&&e.message!=="approve"?" ("+e.message+")":""),1); $("#pair-ok").disabled=false; }
+      $("#app").innerHTML=`<div class="login">${logoHtml()}
+        <div class="state-icon">${icon("check")}</div><h2>تم الربط بنجاح</h2><p>عد إلى تطبيق Windows، وستجده مفتوحًا بحسابك.</p></div>`;
+    }catch(e){ console.error("pair approve failed",e); toast("تعذّر إتمام الربط. حاول مرة أخرى."+(e&&e.message&&e.message!=="approve"?" ("+e.message+")":""),1); $("#pair-ok").disabled=false; }
   };
 }
 
@@ -339,29 +409,30 @@ async function joinShop(code){
 }
 
 function roleScreen(mode,msg){
+  hideSplash();
   const intent=getIntent();
   const empCode=intent&&intent.type==="employee"?intent.code:"";
   const traderBox=`<div id="box-trader" style="text-align:right">
-      <label>اسم المحل (أول مرة بس)</label>
-      <input id="shopname" placeholder="اسم المحل">
-      <button class="btn" id="mkshop">إنشاء المحل</button>
+      <label>اسم المتجر (يُدخل مرة واحدة عند التسجيل)</label>
+      <input id="shopname" placeholder="اسم المتجر">
+      <button class="btn" id="mkshop">${icon("store")}إنشاء المتجر</button>
     </div>`;
   const empBox=`<div id="box-employee" style="text-align:right">
-      <label>كود انضمام المحل (من صاحب المحل)</label>
-      <input id="joincode" placeholder="كود المحل" maxlength="6" value="${esc(empCode)}" style="direction:ltr;text-align:center;text-transform:uppercase;letter-spacing:3px;font-weight:800">
-      <button class="btn" id="join">انضمام للمحل</button>
-      <p style="font-size:13px">بعد الانضمام هتفضل «قيد المراجعة» لحد ما صاحب المحل يفعّلك.</p>
+      <label>رمز انضمام المتجر (من صاحب المتجر)</label>
+      <input id="joincode" placeholder="رمز المتجر" maxlength="6" value="${esc(empCode)}" style="direction:ltr;text-align:center;text-transform:uppercase;letter-spacing:3px;font-weight:800">
+      <button class="btn" id="join">${icon("employee")}الانضمام إلى المتجر</button>
+      <p style="font-size:13px">بعد الانضمام، سيظل الحساب «قيد المراجعة» حتى يعتمده صاحب المتجر.</p>
     </div>`;
   $("#app").innerHTML=`<div class="login">
     <div class="spacer"></div>
-    <div class="logo"><i>♛</i>Trade<b>Boss</b></div>
+    ${logoHtml()}
     <p>أهلًا ${esc(S.user.displayName||"")}</p>
     ${msg?`<p style="color:var(--red)">${esc(msg)}</p>`:""}
     <div style="width:100%;max-width:380px">
-      ${mode==="employee"?empBox+`<button class="btn ghost" id="switch-trader">أنا صاحب محل — تسجيل كتاجر</button>`
-        :mode==="trader"?traderBox+`<button class="btn ghost" id="switch-employee">أنا موظف — انضمام بكود المحل</button>`
-        :traderBox+`<p style="font-size:13px;margin:14px 0 4px">أو انضم كموظف:</p>`+empBox}
-      <button class="btn ghost" id="out">تسجيل الخروج</button>
+      ${mode==="employee"?empBox+`<button class="btn ghost" id="switch-trader">${icon("store")}التسجيل بصفتي صاحب متجر</button>`
+        :mode==="trader"?traderBox+`<button class="btn ghost" id="switch-employee">${icon("employee")}الانضمام بصفتي موظفًا باستخدام رمز المتجر</button>`
+        :traderBox+`<p style="font-size:13px;margin:14px 0 4px">أو الانضمام بصفتي موظفًا:</p>`+empBox}
+      <button class="btn ghost" id="out">${icon("logout")}تسجيل الخروج</button>
     </div>
     <div class="spacer"></div></div>`;
   $("#out").onclick=()=>{clearIntent();auth.signOut()};
@@ -369,18 +440,18 @@ function roleScreen(mode,msg){
   const swE=$("#switch-employee"); if(swE)swE.onclick=()=>{saveIntent("employee");roleScreen("employee")};
   const mk=$("#mkshop");
   if(mk)mk.onclick=async()=>{
-    const name=$("#shopname").value.trim(); if(!name)return toast("اكتب اسم المحل",1);
-    mk.disabled=true; mk.textContent="جارٍ إنشاء المحل…";
+    const name=$("#shopname").value.trim(); if(!name)return toast("أدخل اسم المتجر",1);
+    mk.disabled=true; mk.textContent="جارٍ إنشاء المتجر…";
     try{await createShop(name)}
-    catch(e){mk.disabled=false;mk.textContent="إنشاء المحل";toast("تعذر إنشاء المحل، حاول تاني",1)}
+    catch(e){mk.disabled=false;mk.innerHTML=icon("store")+"إنشاء المتجر";toast("تعذّر إنشاء المتجر. حاول مرة أخرى.",1)}
   };
   const jn=$("#join");
   if(jn)jn.onclick=async()=>{
     const code=$("#joincode").value.trim().toUpperCase();
-    if(code.length!==6)return toast("الكود 6 حروف وأرقام",1);
+    if(code.length!==6)return toast("يتكوّن رمز الانضمام من 6 أحرف وأرقام.",1);
     jn.disabled=true; jn.textContent="جارٍ الانضمام…";
     try{await joinShop(code);clearIntent()}
-    catch(e){jn.disabled=false;jn.textContent="انضمام للمحل";toast("تعذر الانضمام، اتأكد من الكود",1)}
+    catch(e){jn.disabled=false;jn.innerHTML=icon("employee")+"الانضمام إلى المتجر";toast("تعذّر الانضمام. تحقق من رمز المتجر.",1)}
   };
 }
 
@@ -416,11 +487,12 @@ async function loadShop(){
   render();
 }
 function pendingScreen(){
+  hideSplash();
   $("#app").innerHTML=`<div class="login">
-    <div class="logo"><i>♛</i>Trade<b>Boss</b></div>
-    <h2>قيد المراجعة</h2><p>طلبك وصل لصاحب المحل، وهتدخل أول ما يفعّل حسابك.</p>
-    <button class="btn ghost" style="max-width:300px" onclick="location.reload()">تحديث</button>
-    <button class="btn ghost" style="max-width:300px" id="out2">تسجيل الخروج</button></div>`;
+    ${logoHtml()}
+    <div class="state-icon">${icon("clock")}</div><h2>قيد المراجعة</h2><p>تم إرسال طلبك إلى صاحب المتجر، وسيتاح الدخول بعد اعتماد الحساب.</p>
+    <button class="btn ghost" style="max-width:300px" onclick="location.reload()">إعادة المحاولة</button>
+    <button class="btn ghost" style="max-width:300px" id="out2">${icon("logout")}تسجيل الخروج</button></div>`;
   $("#out2").onclick=()=>auth.signOut();
 }
 const isTrader=()=>S.role==="trader";
@@ -429,18 +501,19 @@ const costOf=d=>(S.private[d.id]&&S.private[d.id].cost)||0;
 const specs=d=>[d.storage,(d.model||"").toLowerCase().includes("iphone")?"":d.ram,d.colour].filter(Boolean).join(" · ");
 
 function shell(inner){
-  const tabs=[["devices","الأجهزة"]];
-  if(canTraders())tabs.push(["traders","التجار"]);
-  if(isTrader())tabs.push(["reports","التقارير"]);
-  tabs.push(["settings","الإعدادات"]);
+  const tabs=[["devices","الأجهزة","devices"]];
+  if(canTraders())tabs.push(["traders","التجار","traders"]);
+  if(isTrader())tabs.push(["reports","التقارير","reports"]);
+  tabs.push(["settings","الإعدادات","settings"]);
   return `<header><div class="shop">${esc(S.shopName)}<small>${S.devices.filter(d=>d.status!=="sold").length} جهاز متاح للبيع</small></div>
-    <div class="logo"><i>♛</i>Trade<b>Boss</b></div></header>
+    ${logoHtml()}</header>
     <main>${inner}</main>
-    <nav>${tabs.map(([k,t])=>`<button class="${S.tab===k?"on":""}" onclick="go('${k}')">${t}</button>`).join("")}</nav>`;
+    <nav>${tabs.map(([k,t,ic])=>`<button class="${S.tab===k?"on":""}" onclick="go('${k}')" aria-label="${t}">${icon(ic)}<span>${t}</span></button>`).join("")}</nav>`;
 }
 function go(t){S.tab=t;render();window.scrollTo(0,0)}
 function render(){
   if(!S.shopId)return;
+  hideSplash();
   $("#app").innerHTML=shell(
     S.tab==="devices"?devicesTab():
     S.tab==="traders"?tradersTab():
@@ -452,27 +525,28 @@ function devicesTab(){
   const q=S.q.trim().toLowerCase();
   if(q)list=list.filter(d=>JSON.stringify([d.model,d.colour,d.storage,d.ram,d.condition,d.imei1,d.imei2]).toLowerCase().includes(q));
   list.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-  return `<input class="search" id="q" placeholder="اسم الجهاز أو IMEI…">
+  return `<div class="search-wrap">${icon("search")}<input class="search" id="q" placeholder="ابحث باسم الجهاز أو رقم IMEI"></div>
   <div class="chips">
-    <button class="chip ${S.filter==="available"?"on":""}" onclick="S.filter='available';render()">المتاح</button>
-    <button class="chip ${S.filter==="sold"?"on":""}" onclick="S.filter='sold';render()">سجل المباعة</button>
+    <button class="chip ${S.filter==="available"?"on":""}" onclick="S.filter='available';render()">المتاحة</button>
+    <button class="chip ${S.filter==="sold"?"on":""}" onclick="S.filter='sold';render()">سجل الأجهزة المباعة</button>
   </div>
-  ${isTrader()?`<button class="btn" onclick="addDevice()">+ إضافة جهاز</button>`:
-    (S.member&&S.member.permissions&&(S.member.permissions.purchasing||S.member.permissions.canBuy))?`<button class="btn" onclick="addDevice()">+ تسجيل شراء جهاز</button>`:""}
+  ${isTrader()?`<button class="btn" onclick="addDevice()">${icon("plus")}إضافة جهاز</button>`:
+    (S.member&&S.member.permissions&&(S.member.permissions.purchasing||S.member.permissions.canBuy))?`<button class="btn" onclick="addDevice()">${icon("plus")}تسجيل شراء جهاز</button>`:""}
   ${list.length?list.map(d=>`<div class="card" onclick="deviceSheet('${d.id}')">
-    <div class="row"><div><div class="model">${esc(d.model)}</div><div class="specs">${esc(specs(d))}</div></div>
-    <div class="price">${money(d.status==="sold"?(d.soldPrice||d.price):d.price)}<small>جنيه</small></div></div>
+    <div class="row"><div class="card-main"><span class="icon-tile">${icon("devices")}</span><div class="grow"><div class="model">${esc(d.model)}</div><div class="specs">${esc(specs(d))}</div></div></div>
+    <div style="display:flex;align-items:center;gap:4px"><div class="price">${money(d.status==="sold"?(d.soldPrice||d.price):d.price)}<small>جنيه</small></div><span class="chev">${icon("chevron","sm")}</span></div></div>
     <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
       <span class="badge ${d.status==="sold"?"b-sold":"b-av"}">${d.status==="sold"?"مباع":"متاح للبيع"}</span>
       ${d.condition?`<span class="badge b-cond">${esc(d.condition)}</span>`:""}
-      ${d.minPrice?`<span class="badge b-min">أقل سعر ${money(d.minPrice)}</span>`:""}
-    </div></div>`).join(""):'<div class="empty">لا توجد أجهزة هنا بعد</div>'}`;
+      ${d.minPrice?`<span class="badge b-min">الحد الأدنى ${money(d.minPrice)}</span>`:""}
+    </div></div>`).join(""):'<div class="empty">لا توجد أجهزة مسجلة هنا.</div>'}`;
 }
 function deviceSheet(id){
   const d=S.devices.find(x=>x.id===id); if(!d)return;
   const sold=d.status==="sold", cost=costOf(d);
   const kv=(k,v,ar)=>v?`<div class="kv"><span>${k}</span><b class="${ar?"ar":""}">${esc(v)}</b></div>`:"";
   openSheet(`<div class="center">
+    <div class="state-icon" style="margin-bottom:10px">${icon("devices")}</div>
     <div class="model" style="font-size:22px">${esc(d.model)}</div>
     <div class="specs">${esc(specs(d))}</div>
     <div style="margin-top:8px"><span class="badge ${sold?"b-sold":"b-av"}">${sold?"مباع":"متاح للبيع"}${d.condition?" · "+esc(d.condition):""}</span></div>
@@ -484,13 +558,13 @@ function deviceSheet(id){
     ${kv("المساحة",d.storage)}${kv("الرام",d.ram)}${kv("اللون",d.colour)}${kv("الحالة",d.condition,1)}
     ${kv("مصدر الشراء",d.supplier,1)}
     ${isTrader()&&cost?kv("سعر الشراء",money(cost)+" جنيه",1):""}
-    ${isTrader()&&cost?kv(sold?"المكسب":"المكسب المتوقع",money((sold?(d.soldPrice||d.price):d.price)-cost)+" جنيه",1):""}
-    ${sold?kv("باعه",d.soldByName,1):""}
+    ${isTrader()&&cost?kv(sold?"الربح":"الربح المتوقع",money((sold?(d.soldPrice||d.price):d.price)-cost)+" جنيه",1):""}
+    ${sold?kv("تم البيع بواسطة",d.soldByName,1):""}
     ${!sold?`<div class="btns">
-      <button class="btn green" onclick="sellSheet('${d.id}')">بيع الجهاز</button>
-      ${isTrader()?`<button class="btn ghost" onclick="priceSheet('${d.id}')">تعديل السعر</button>`:""}
+      <button class="btn green" onclick="sellSheet('${d.id}')">${icon("tag")}بيع الجهاز</button>
+      ${isTrader()?`<button class="btn ghost" onclick="priceSheet('${d.id}')">${icon("edit")}تعديل السعر</button>`:""}
     </div>`:""}
-    <button class="btn ghost" onclick="closeSheet()">إغلاق</button>`);
+    <button class="btn ghost" onclick="closeSheet()">${icon("x")}إغلاق</button>`);
 }
 function sellSheet(id){
   const d=S.devices.find(x=>x.id===id); if(!d)return;
@@ -498,17 +572,17 @@ function sellSheet(id){
     <label>سعر البيع النهائي (جنيه)</label>
     <input id="sellprice" inputmode="numeric" value="${d.price||""}">
     ${d.minPrice?`<p style="color:var(--mut);font-size:13px">أقل سعر بيع: ${money(d.minPrice)} جنيه</p>`:""}
-    <div class="btns"><button class="btn green" onclick="confirmSell('${d.id}')">تأكيد البيع</button>
-    <button class="btn ghost" onclick="deviceSheet('${d.id}')">رجوع</button></div>`);
+    <div class="btns"><button class="btn green" onclick="confirmSell('${d.id}')">${icon("check")}تأكيد البيع</button>
+    <button class="btn ghost" onclick="deviceSheet('${d.id}')">${icon("back")}العودة</button></div>`);
 }
 async function confirmSell(id){
   const d=S.devices.find(x=>x.id===id); const price=num($("#sellprice").value);
-  if(price<=0)return toast("اكتب سعر البيع",1);
-  if(d.minPrice&&price<d.minPrice)return toast("السعر أقل من أقل سعر بيع",1);
-  openSheet(`<h2 class="center">تأكيد أخير</h2>
+  if(price<=0)return toast("أدخل سعر البيع.",1);
+  if(d.minPrice&&price<d.minPrice)return toast("السعر أقل من الحد الأدنى لسعر البيع.",1);
+  openSheet(`<h2 class="center">التأكيد النهائي</h2>
     <p class="center">بيع ${esc(d.model)} بـ <b>${money(price)}</b> جنيه؟</p>
-    <div class="btns"><button class="btn green" id="dosell">نعم، بيع الجهاز</button>
-    <button class="btn ghost" onclick="sellSheet('${d.id}')">رجوع للتعديل</button></div>`);
+    <div class="btns"><button class="btn green" id="dosell">${icon("check")}نعم، تأكيد البيع</button>
+    <button class="btn ghost" onclick="sellSheet('${d.id}')">العودة للتعديل</button></div>`);
   $("#dosell").onclick=async()=>{
     const upd={}, base=`shops/${S.shopId}/devices/${id}`;
     upd[base+"/status"]="sold"; upd[base+"/soldBy"]=S.user.uid;
@@ -532,15 +606,15 @@ function priceSheet(id){
   openSheet(`<h2 class="center">تعديل السعر</h2>
     <label>سعر البيع (جنيه)</label><input id="np" inputmode="numeric" value="${d.price||""}">
     <label>أقل سعر بيع (جنيه)</label><input id="nmin" inputmode="numeric" value="${d.minPrice||""}">
-    <div class="btns"><button class="btn" id="savep">حفظ</button>
-    <button class="btn ghost" onclick="deviceSheet('${d.id}')">رجوع</button></div>`);
+    <div class="btns"><button class="btn" id="savep">${icon("check")}حفظ</button>
+    <button class="btn ghost" onclick="deviceSheet('${d.id}')">${icon("back")}العودة</button></div>`);
   $("#savep").onclick=async()=>{
     const price=num($("#np").value), min=num($("#nmin").value);
-    if(price<=0)return toast("اكتب سعر البيع",1);
-    if(min>price)return toast("أقل سعر أكبر من سعر البيع",1);
+    if(price<=0)return toast("أدخل سعر البيع.",1);
+    if(min>price)return toast("الحد الأدنى أكبر من سعر البيع.",1);
     try{await db.ref(`shops/${S.shopId}/devices/${id}`).update({price,minPrice:min,updatedAt:firebase.database.ServerValue.TIMESTAMP});
-      closeSheet();toast("اتحفظ السعر");}
-    catch(e){toast("تعذر الحفظ",1)}
+      closeSheet();toast("تم حفظ السعر.");}
+    catch(e){toast("تعذّر الحفظ.",1)}
   };
 }
 function addDevice(){
@@ -551,22 +625,22 @@ function addDevice(){
     <div class="btns"><div style="flex:1"><label>المساحة</label>
       <select id="f-storage"><option>16GB</option><option>32GB</option><option selected>64GB</option><option>128GB</option><option>256GB</option><option>512GB</option><option>1TB</option></select></div>
     <div style="flex:1"><label>الرام</label>
-      <select id="f-ram"><option value="">بدون</option><option>2GB RAM</option><option>3GB RAM</option><option selected>4GB RAM</option><option>6GB RAM</option><option>8GB RAM</option><option>12GB RAM</option></select></div></div>
+      <select id="f-ram"><option value="">غير محدد</option><option>2GB RAM</option><option>3GB RAM</option><option selected>4GB RAM</option><option>6GB RAM</option><option>8GB RAM</option><option>12GB RAM</option></select></div></div>
     <label>اللون</label><input id="f-colour" placeholder="مثال: Phantom Black">
     <label>الحالة</label><select id="f-cond"><option>جديد</option><option>شبه جديد</option><option selected>مستعمل</option></select>
     <label>سعر الشراء (جنيه)</label><input id="f-cost" inputmode="numeric">
     ${isTrader()?`<label>سعر البيع (جنيه)</label><input id="f-price" inputmode="numeric">
     <label>أقل سعر بيع (جنيه)</label><input id="f-min" inputmode="numeric">`:""}
-    <div class="btns"><button class="btn" id="save-dev">${isTrader()?"إضافة الجهاز":"إرسال للاعتماد"}</button>
+    <div class="btns"><button class="btn" id="save-dev">${icon("plus")}${isTrader()?"إضافة الجهاز":"إرسال للاعتماد"}</button>
     <button class="btn ghost" onclick="closeSheet()">إلغاء</button></div>`);
   $("#save-dev").onclick=async()=>{
     const g=id=>$("#"+id).value.trim();
     const model=g("f-model"), imei1=g("f-imei1").replace(/\D/g,""), imei2=g("f-imei2").replace(/\D/g,"");
-    if(!model)return toast("اكتب اسم الجهاز",1);
-    if(imei1.length!==15)return toast("IMEI 1 لازم 15 رقم",1);
-    if(imei2&&imei2.length!==15)return toast("IMEI 2 لازم 15 رقم",1);
+    if(!model)return toast("أدخل اسم الجهاز.",1);
+    if(imei1.length!==15)return toast("يجب أن يتكوّن IMEI 1 من 15 رقمًا.",1);
+    if(imei2&&imei2.length!==15)return toast("يجب أن يتكوّن IMEI 2 من 15 رقمًا.",1);
     if(S.devices.some(d=>d.status!=="sold"&&(d.imei1===imei1||d.imei2===imei1)))
-      return toast("الجهاز موجود في المخزون",1);
+      return toast("الجهاز موجود بالفعل في المخزون.",1);
     const soldOld=S.devices.find(d=>d.status==="sold"&&(d.imei1===imei1||d.imei2===imei1));
     const base={model,storage:g("f-storage"),ram:g("f-ram"),colour:g("f-colour"),condition:g("f-cond"),
       imei1,imei2,supplier:"",supplierId:"",battery:"",screen:"",opened:"",waterproof:"",faceId:"",note:"",
@@ -575,8 +649,8 @@ function addDevice(){
     try{
       if(isTrader()){
         const price=num(g("f-price")), min=num(g("f-min"));
-        if(price<=0)return toast("اكتب سعر البيع",1);
-        if(cost>price&&!confirm("سعر البيع أقل من سعر الشراء، تكمل؟"))return;
+        if(price<=0)return toast("أدخل سعر البيع.",1);
+        if(cost>price&&!confirm("سعر البيع أقل من سعر الشراء. هل تريد المتابعة؟"))return;
         const id=db.ref(`shops/${S.shopId}/devices`).push().key, upd={};
         upd[`shops/${S.shopId}/devices/${id}`]={...base,price,minPrice:min,hidden:false,status:"available",
           soldBy:"",soldPrice:0,soldAt:0,soldByName:"",soldToSupplierId:"",soldToName:"",updatedAt:firebase.database.ServerValue.TIMESTAMP};
@@ -586,10 +660,10 @@ function addDevice(){
         const id=db.ref(`shops/${S.shopId}/purchases`).push().key;
         await db.ref(`shops/${S.shopId}/purchases/${id}`).set({...base,cost,buyerUid:S.user.uid,
           buyerName:S.user.displayName||"",status:"pending",deviceId:id});
-        toast("وصل للاعتماد");
+        toast("تم إرسال طلب الشراء للاعتماد.");
       }
       closeSheet();
-    }catch(e){toast("تعذر الحفظ",1)}
+    }catch(e){toast("تعذّر الحفظ.",1)}
   };
 }
 function ledgerTotals(sid){
@@ -600,59 +674,59 @@ function ledgerTotals(sid){
   return{purchases,paid,to:purchases-paid,sales,received,from:sales-received,entries:es.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))};
 }
 function tradersTab(){
-  return `<h2>التجار</h2>
-  ${isTrader()?`<button class="btn" onclick="addTrader()">+ إضافة تاجر</button>`:""}
+  return `<h2 class="section-title">${icon("traders")}التجار</h2>
+  ${isTrader()?`<button class="btn" onclick="addTrader()">${icon("plus")}إضافة تاجر</button>`:""}
   ${S.suppliers.length?S.suppliers.map(s=>{const t=ledgerTotals(s.id);return `<div class="card" onclick="traderSheet('${s.id}')">
-    <div class="row"><div><div class="model">${esc(s.name)}</div><div class="specs" style="direction:ltr;text-align:right">${esc(s.phone||"")}</div></div></div>
+    <div class="row"><div class="card-main"><span class="icon-tile">${icon("user")}</span><div class="grow"><div class="model">${esc(s.name)}</div><div class="specs" style="direction:ltr;text-align:right">${esc(s.phone||"")}</div></div></div><span class="chev">${icon("chevron","sm")}</span></div>
     <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
       <span class="badge b-min">مستحق له ${money(t.to)}</span>
       <span class="badge b-av">مستحق منه ${money(t.from)}</span>
-    </div></div>`}).join(""):'<div class="empty">لا يوجد تجار بعد</div>'}`;
+    </div></div>`}).join(""):'<div class="empty">لا يوجد تجار مسجلون.</div>'}`;
 }
 function addTrader(){
   openSheet(`<h2 class="center">إضافة تاجر</h2>
     <label>الاسم</label><input id="t-name">
     <label>رقم الهاتف</label><input id="t-phone" inputmode="tel" style="direction:ltr">
-    <div class="btns"><button class="btn" id="t-save">حفظ</button>
+    <div class="btns"><button class="btn" id="t-save">${icon("check")}حفظ</button>
     <button class="btn ghost" onclick="closeSheet()">إلغاء</button></div>`);
   $("#t-save").onclick=async()=>{
     const name=$("#t-name").value.trim(), phone=$("#t-phone").value.trim();
-    if(!name)return toast("اكتب الاسم",1);
+    if(!name)return toast("أدخل الاسم.",1);
     try{await db.ref(`shops/${S.shopId}/suppliersPrivate`).push({name,phone,note:"",createdAt:firebase.database.ServerValue.TIMESTAMP});
       closeSheet();toast("تمت إضافة التاجر");}
-    catch(e){toast("تعذر الحفظ",1)}
+    catch(e){toast("تعذّر الحفظ.",1)}
   };
 }
 function traderSheet(id){
   const s=S.suppliers.find(x=>x.id===id); if(!s)return; const t=ledgerTotals(id);
-  const typeAr={purchase:"مشتريات منه",opening:"رصيد افتتاحي له",payment:"دفعت له",sale:"مبيعات له",openingSale:"رصيد افتتاحي منه",receipt:"حصّلت منه"};
-  openSheet(`<div class="center"><div class="model" style="font-size:22px">${esc(s.name)}</div>
+  const typeAr={purchase:"مشتريات من التاجر",opening:"رصيد افتتاحي مستحق له",payment:"دفعة إلى التاجر",sale:"مبيعات إلى التاجر",openingSale:"رصيد افتتاحي مستحق منه",receipt:"تحصيل من التاجر"};
+  openSheet(`<div class="center"><div class="state-icon" style="margin-bottom:10px">${icon("user")}</div><div class="model" style="font-size:22px">${esc(s.name)}</div>
     ${s.phone?`<div class="specs" style="direction:ltr">${esc(s.phone)}</div>
-    <div class="btns"><a class="btn ghost" style="text-decoration:none;text-align:center" href="tel:${esc(s.phone)}">اتصال</a>
-    <a class="btn green" style="text-decoration:none;text-align:center" href="https://wa.me/2${esc(s.phone.replace(/^0/,""))}" target="_blank">واتساب</a></div>`:""}
+    <div class="btns"><a class="btn ghost" style="text-decoration:none;text-align:center" href="tel:${esc(s.phone)}">${icon("phone")}اتصال</a>
+    <a class="btn green" style="text-decoration:none;text-align:center" href="https://wa.me/2${esc(s.phone.replace(/^0/,""))}" target="_blank">${icon("message")}WhatsApp</a></div>`:""}
     <div class="boxes">
       <div class="box"><div class="k">مستحق له</div><div class="v">${money(t.to)}</div><div class="k">جنيه</div></div>
       <div class="box"><div class="k">مستحق منه</div><div class="v">${money(t.from)}</div><div class="k">جنيه</div></div>
     </div></div>
     ${isTrader()?`<div class="btns">
-      <button class="btn" onclick="ledgerSheet('${id}','payment')">دفعة له</button>
-      <button class="btn green" onclick="ledgerSheet('${id}','receipt')">تحصيل منه</button></div>`:""}
+      <button class="btn" onclick="ledgerSheet('${id}','payment')">${icon("wallet")}سداد دفعة</button>
+      <button class="btn green" onclick="ledgerSheet('${id}','receipt')">${icon("check")}تسجيل تحصيل</button></div>`:""}
     <h2>كشف الحساب</h2>
-    ${t.entries.length?t.entries.map(e=>`<div class="kv"><span>${esc(typeAr[e.type]||e.type)}${e.model?" · "+esc(e.model):""}</span><b>${money(e.amount)}</b></div>`).join(""):'<div class="empty">لا توجد حركات بعد</div>'}
-    <button class="btn ghost" onclick="closeSheet()">إغلاق</button>`);
+    ${t.entries.length?t.entries.map(e=>`<div class="kv"><span>${esc(typeAr[e.type]||e.type)}${e.model?" · "+esc(e.model):""}</span><b>${money(e.amount)}</b></div>`).join(""):'<div class="empty">لا توجد حركات مسجلة.</div>'}
+    <button class="btn ghost" onclick="closeSheet()">${icon("x")}إغلاق</button>`);
 }
 function ledgerSheet(sid,type){
   openSheet(`<h2 class="center">${type==="payment"?"دفعة للتاجر":"تحصيل من التاجر"}</h2>
     <label>المبلغ (جنيه)</label><input id="l-amt" inputmode="numeric">
     <label>ملاحظة (اختياري)</label><input id="l-note">
-    <div class="btns"><button class="btn" id="l-save">حفظ</button>
-    <button class="btn ghost" onclick="traderSheet('${sid}')">رجوع</button></div>`);
+    <div class="btns"><button class="btn" id="l-save">${icon("check")}حفظ</button>
+    <button class="btn ghost" onclick="traderSheet('${sid}')">${icon("back")}العودة</button></div>`);
   $("#l-save").onclick=async()=>{
-    const amount=num($("#l-amt").value); if(amount<=0)return toast("اكتب المبلغ",1);
+    const amount=num($("#l-amt").value); if(amount<=0)return toast("أدخل المبلغ.",1);
     try{await db.ref(`shops/${S.shopId}/supplierLedger/${sid}`).push({type,amount,deviceId:"",model:"",
       note:$("#l-note").value.trim(),byUid:S.user.uid,createdAt:firebase.database.ServerValue.TIMESTAMP});
-      toast("اتحفظت الحركة");traderSheet(sid);}
-    catch(e){toast("تعذر الحفظ",1)}
+      toast("تم حفظ الحركة.");traderSheet(sid);}
+    catch(e){toast("تعذّر الحفظ.",1)}
   };
 }
 function reportsTab(){
@@ -668,27 +742,27 @@ function reportsTab(){
   const drawer=S.finance.opening+revenue+cashIn-cashOut;
   const capital=drawer+stockCost+receivables-payables;
   const box=(k,v)=>`<div class="box"><div class="k">${k}</div><div class="v">${money(v)}</div><div class="k">جنيه</div></div>`;
-  return `<h2>التقارير</h2>
+  return `<h2 class="section-title">${icon("reports")}التقارير</h2>
   <div class="stat">${box("رأس المال",capital)}${box("درج الأرباح",revenue-soldCost)}</div>
   <div class="stat">${box("المبيعات",revenue)}${box("أجهزة مباعة",sold.length)}</div>
-  <div class="stat">${box("المخزون بسعر الشراء",stockCost)}${box("ربح متوقع في المخزون",expected)}</div>
+  <div class="stat">${box("المخزون بسعر الشراء",stockCost)}${box("الربح المتوقع للمخزون",expected)}</div>
   <div class="stat">${box("مستحق من التجار",receivables)}${box("مستحق للتجار",payables)}</div>
-  <h2>آخر المبيعات</h2>
+  <h2>أحدث المبيعات</h2>
   ${sold.length?sold.sort((a,b)=>(b.soldAt||0)-(a.soldAt||0)).slice(0,30).map(d=>`<div class="card" onclick="deviceSheet('${d.id}')">
     <div class="row"><div><div class="model">${esc(d.model)}</div>
     <div class="specs">${d.soldAt?new Date(d.soldAt).toLocaleDateString("en-GB"):""}${d.soldByName?" · "+esc(d.soldByName):""}</div></div>
-    <div class="price">${money(d.soldPrice||d.price)}<small>جنيه</small></div></div></div>`).join(""):'<div class="empty">لا توجد مبيعات بعد</div>'}`;
+    <div class="price">${money(d.soldPrice||d.price)}<small>جنيه</small></div></div></div>`).join(""):'<div class="empty">لا توجد مبيعات مسجلة.</div>'}`;
 }
 function settingsTab(){
-  return `<h2>الإعدادات</h2>
+  return `<h2 class="section-title">${icon("settings")}الإعدادات</h2>
   <div class="card" style="cursor:default">
-    <div class="kv"><span>المحل</span><b class="ar">${esc(S.shopName)}</b></div>
-    ${isTrader()&&S.joinCode?`<div class="kv"><span>كود الانضمام</span><b>${esc(S.joinCode)}</b></div>`:""}
-    <div class="kv"><span>الحساب</span><b class="ar">${esc(S.user.displayName||S.user.email||"")}</b></div>
+    <div class="kv"><span class="klabel">${icon("store")}المتجر</span><b class="ar">${esc(S.shopName)}</b></div>
+    ${isTrader()&&S.joinCode?`<div class="kv"><span class="klabel">${icon("key")}رمز الانضمام</span><b>${esc(S.joinCode)}</b></div>`:""}
+    <div class="kv"><span class="klabel">${icon("user")}الحساب</span><b class="ar">${esc(S.user.displayName||S.user.email||"")}</b></div>
   </div>
-  ${isTrader()&&S.joinCode?`<button class="btn ghost" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(S.joinCode)}');toast('اتنسخ الكود')">نسخ كود الانضمام</button>`:""}
-  <p style="color:var(--mut);font-size:13px">نسخة المتصفح للبيع والأسعار والتجار والتقارير. الماسح والإشعارات والتحديث الداخلي في تطبيق أندرويد.</p>
-  <button class="btn ghost" onclick="auth.signOut()">تسجيل الخروج</button>`;
+  ${isTrader()&&S.joinCode?`<button class="btn ghost" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(S.joinCode)}');toast('تم نسخ رمز الانضمام.')">${icon("copy")}نسخ رمز الانضمام</button>`:""}
+  <p style="color:var(--mut);font-size:13px">تتيح هذه النسخة إدارة الأسعار والمبيعات والتجار والتقارير. تتوفر الماسح والإشعارات والتحديث الداخلي في تطبيق Android.</p>
+  <button class="btn ghost" onclick="auth.signOut()">${icon("logout")}تسجيل الخروج</button>`;
 }
 </script>
 </body>
