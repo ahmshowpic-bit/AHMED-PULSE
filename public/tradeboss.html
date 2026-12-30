@@ -205,8 +205,8 @@ function roleScreen(){
       const jc=await db.ref("joinCodes/"+code).get();
       if(!jc.exists())return toast("الكود غير صحيح",1);
       const shopId=jc.val().shopId, uid=S.user.uid, upd={};
-      upd[`shops/${shopId}/members/${uid}`]={name:S.user.displayName||"موظف",active:false,
-        permissions:{canSell:true,canBuy:false,enterCost:false,viewCost:false,showTraders:false},
+      upd[`shops/${shopId}/members/${uid}`]={name:S.user.displayName||"موظف",role:"sales",active:false,
+        permissions:{sales:true,purchasing:false,enterCost:false,viewCost:false,showTraders:false},
         target:50,sold:0,salesValue:0,createdAt:firebase.database.ServerValue.TIMESTAMP};
       upd[`users/${uid}`]={shopId,role:"sales"};
       await db.ref().update(upd); S.shopId=shopId; S.role="sales"; await loadShop();
@@ -288,7 +288,7 @@ function devicesTab(){
     <button class="chip ${S.filter==="sold"?"on":""}" onclick="S.filter='sold';render()">سجل المباعة</button>
   </div>
   ${isTrader()?`<button class="btn" onclick="addDevice()">+ إضافة جهاز</button>`:
-    (S.member&&S.member.permissions&&S.member.permissions.canBuy)?`<button class="btn" onclick="addDevice()">+ تسجيل شراء جهاز</button>`:""}
+    (S.member&&S.member.permissions&&(S.member.permissions.purchasing||S.member.permissions.canBuy))?`<button class="btn" onclick="addDevice()">+ تسجيل شراء جهاز</button>`:""}
   ${list.length?list.map(d=>`<div class="card" onclick="deviceSheet('${d.id}')">
     <div class="row"><div><div class="model">${esc(d.model)}</div><div class="specs">${esc(specs(d))}</div></div>
     <div class="price">${money(d.status==="sold"?(d.soldPrice||d.price):d.price)}<small>جنيه</small></div></div>
