@@ -70,8 +70,11 @@ a.tel{color:var(--org);font-weight:700;text-decoration:none}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
+// Same-origin auth handler (proxied in vercel.json): iOS Safari/PWA partitions
+// third-party storage, so a cross-domain firebaseapp.com redirect result is
+// lost and login loops back to this screen, especially switching accounts.
 firebase.initializeApp({
-  apiKey:"AIzaSyAl_avgEZHML9vilLBwzaproNGhn-skpdo",authDomain:"ahmedpluse-e0454.firebaseapp.com",databaseURL:"https://ahmedpluse-e0454-default-rtdb.firebaseio.com",
+  apiKey:"AIzaSyAl_avgEZHML9vilLBwzaproNGhn-skpdo",authDomain:(location.protocol==="https:"?location.hostname:"ahmedpluse-e0454.firebaseapp.com"),databaseURL:"https://ahmedpluse-e0454-default-rtdb.firebaseio.com",
   projectId:"ahmedpluse-e0454",appId:"1:55125771259:web:2c3c5e04e343473cbe015e",messagingSenderId:"55125771259"
 });
 const auth=firebase.auth(), db=firebase.database();
@@ -101,6 +104,7 @@ function loginScreen(msg){
   </div>`;
   $("#glogin").onclick=async()=>{
     const p=new firebase.auth.GoogleAuthProvider();
+    p.setCustomParameters({prompt:"select_account"});
     try{
       await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
       if(isIOS||isStandalone||/Android/i.test(navigator.userAgent)) await auth.signInWithRedirect(p);
@@ -114,9 +118,16 @@ function loginScreen(msg){
     }
   };
 }
-auth.getRedirectResult().catch(e=>{console.error("Google redirect result failed",e&&e.code,e);setTimeout(()=>toast("تعذر إكمال تسجيل الدخول بجوجل"+(e&&e.code?" ("+e.code+")":""),1),300)});
+// Settle persistence + redirect result BEFORE showing login, otherwise
+// onAuthStateChanged fires null first on iOS and the returning user
+// lands back on the login screen.
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+  .catch(()=>{})
+  .then(()=>auth.getRedirectResult())
+  .catch(e=>{console.error("Google redirect result failed",e&&e.code,e);setTimeout(()=>toast("تعذر إكمال تسجيل الدخول بجوجل"+(e&&e.code?" ("+e.code+")":""),1),300)})
+  .finally(()=>auth.onAuthStateChanged(handleAuthState));
 
-auth.onAuthStateChanged(async user=>{
+async function handleAuthState(user){
   S.unsubs.forEach(u=>u()); S.unsubs=[];
   if(!user){S.user=null;loginScreen();return}
   S.user=user;
@@ -130,7 +141,7 @@ auth.onAuthStateChanged(async user=>{
     S.shopId=v.shopId; S.role=v.role;
     await loadShop();
   }catch(e){ loginScreen("تعذر تحميل البيانات، حاول تاني"); }
-});
+}
 
 
 function pairScreen(code){
