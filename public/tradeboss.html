@@ -107,13 +107,24 @@ firebase.initializeApp({
   projectId:"ahmedpluse-e0454",appId:"1:55125771259:web:2c3c5e04e343473cbe015e",messagingSenderId:"55125771259"
 });
 const auth=firebase.auth(), db=firebase.database();
-// No zoom (Ahmed, 30 Dec 2026): iOS Safari ignores user-scalable=no in the
-// browser, and double-taps were zooming the login screen instead of
-// pressing the button. Block pinch gestures + double-tap zoom outright.
-["gesturestart","gesturechange","gestureend"].forEach(ev=>
-  document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
-document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
-if("serviceWorker" in navigator){navigator.serviceWorker.register("/tradeboss-sw.js",{scope:"/tradeboss"}).catch(()=>{})}
+// No zoom (Ahmed, 30 Dec 2026): viewport user-scalable=no (respected by
+// the installed PWA) + touch-action:manipulation on html/body/buttons
+// stops double-tap zoom. Do NOT preventDefault Safari gesture/dblclick
+// events: that interfered with tap handling on iOS Safari and made the
+// login button look dead there while Chrome worked (30 Dec 2026).
+if("serviceWorker" in navigator){
+  // A stale cached shell was a prime suspect for "works in Chrome, dead
+  // in Safari": the Safari PWA kept serving the old login screen from
+  // cache. Check for a new worker on every open and reload once when it
+  // takes over, so fixes actually reach the installed app.
+  let swReloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{
+    if(swReloaded||sessionStorage.getItem("tb_sw_reloaded"))return;
+    swReloaded=true; sessionStorage.setItem("tb_sw_reloaded","1"); location.reload();
+  });
+  navigator.serviceWorker.register("/tradeboss-sw.js",{scope:"/tradeboss"})
+    .then(r=>r.update()).catch(()=>{});
+}
 const isStandalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
 const isAndroid=/Android/i.test(navigator.userAgent);
@@ -142,49 +153,87 @@ function closeSheet(){$("#overlay").classList.remove("open")}
 $("#overlay").addEventListener("click",e=>{if(e.target.id==="overlay")closeSheet()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 
+// Registration intent chosen BEFORE Google sign-in (Ahmed, 30 Dec 2026:
+// «ضيف خيار تسجيل كتاجر ايضا» + employee join). Stored locally so it
+// survives the Google redirect round-trip, especially in the iOS PWA.
+function saveIntent(type,code){
+  try{localStorage.setItem("tb_intent",JSON.stringify({type,code:code||"",ts:Date.now()}))}catch(e){}
+}
+function getIntent(){
+  try{
+    const v=JSON.parse(localStorage.getItem("tb_intent")||"null");
+    if(v&&Date.now()-v.ts<60*60*1000&&(v.type==="trader"||v.type==="employee"))return v;
+  }catch(e){}
+  return null;
+}
+function clearIntent(){try{localStorage.removeItem("tb_intent")}catch(e){}}
+
+function startGoogle(intent,btn,label){
+  if(intent)saveIntent(intent.type,intent.code); else clearIntent();
+  // Fire sign-in synchronously inside the tap: awaiting anything first
+  // loses the user gesture and Safari silently drops it, so the button
+  // looked dead (30 Dec 2026). Persistence is settled at startup.
+  const p=new firebase.auth.GoogleAuthProvider();
+  p.setCustomParameters({prompt:"select_account"});
+  btn.disabled=true; const old=btn.textContent; btn.textContent="جارٍ فتح تسجيل الدخول…";
+  const restore=()=>{btn.disabled=false;btn.textContent=label||old};
+  const stuck=setTimeout(()=>{restore();toast("تعذر فتح تسجيل الدخول، حاول تاني",1)},8000);
+  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
+  // Safari (browser) + desktop: popup. Redirect in Safari loses the
+  // result to storage partitioning/ITP and returns to the login screen,
+  // while Chrome worked (Ahmed, 30 Dec 2026). Same-domain auth handler
+  // makes the popup round-trip first-party. Installed PWA and Android
+  // keep redirect (popup cannot return into a standalone app).
+  const usePopup=!isStandalone&&!isAndroid;
+  const go=usePopup?auth.signInWithPopup(p):auth.signInWithRedirect(p);
+  go.then(()=>{ if(usePopup)clearTimeout(stuck); }).catch(e=>{
+    clearTimeout(stuck);
+    console.error("Google sign-in failed",e&&e.code,e);
+    if(usePopup&&e&&["auth/popup-blocked","auth/popup-closed-by-user","auth/cancelled-popup-request","auth/operation-not-supported-in-this-environment"].includes(e.code)){
+      auth.signInWithRedirect(p).catch(e2=>{
+        console.error("Google redirect failed",e2&&e2.code,e2); restore();
+        toast("تعذر تسجيل الدخول بجوجل"+(e2&&e2.code?" ("+e2.code+")":""),1);
+      });
+      return;
+    }
+    restore();
+    toast("تعذر تسجيل الدخول بجوجل"+(e&&e.code?" ("+e.code+")":""),1);
+  });
+}
+
 function loginScreen(msg){
   $("#app").innerHTML=`<div class="login">
     <div class="spacer"></div>
     <div class="logo"><i>♛</i>Trade<b>Boss</b></div>
     <p>أسعارك عند فريقك، لحظة بلحظة</p>
     ${msg?`<p style="color:var(--red)">${esc(msg)}</p>`:""}
-    <button type="button" class="gbtn" id="glogin" style="margin-top:14px">تسجيل الدخول بجوجل</button>
-    <p style="font-size:13px">نفس حساب جوجل بتاع التطبيق، وبياناتك زي ما هي.</p>
+    <div style="width:100%;max-width:380px">
+      <button type="button" class="btn" id="reg-trader">تسجيل كتاجر — أنشئ محلك</button>
+      <button type="button" class="btn ghost" id="reg-employee">انضمام كموظف — بكود المحل</button>
+      <div id="emp-box" style="display:none;text-align:right">
+        <label>كود انضمام المحل (من صاحب المحل)</label>
+        <input id="emp-code" placeholder="كود المحل" maxlength="6" autocomplete="off" style="direction:ltr;text-align:center;text-transform:uppercase;letter-spacing:3px;font-weight:800">
+        <button type="button" class="btn" id="emp-go">انضمام بجوجل</button>
+      </div>
+      <p style="font-size:13px;margin:16px 0 8px">عندك حساب بالفعل؟</p>
+      <button type="button" class="gbtn" id="glogin" style="margin:0 auto">تسجيل الدخول بجوجل</button>
+      <p style="font-size:13px">نفس حساب جوجل بتاع التطبيق، وبياناتك زي ما هي.</p>
+    </div>
     <div class="spacer"></div>
     ${isAndroid&&!isStandalone?'<div class="install-card"><p>على أندرويد، التطبيق الأصلي أسرع وفيه الماسح والإشعارات.</p><button class="btn" id="apk-login" style="margin:0">تنزيل تطبيق أندرويد</button></div>':""}
     ${isIOS&&!isStandalone?'<div class="install-card"><p style="margin:0">للتثبيت على الشاشة الرئيسية: اضغط زر المشاركة في سفاري، ثم «إضافة إلى الشاشة الرئيسية».</p></div>':""}
   </div>`;
   const apkBtn=$("#apk-login"); if(apkBtn)apkBtn.onclick=downloadApk;
-  const gBtn=$("#glogin");
-  gBtn.onclick=()=>{
-    // Fire sign-in synchronously inside the tap: awaiting anything first
-    // (setPersistence hung on iOS) loses the user gesture and Safari
-    // silently drops the redirect, so the button looked dead (30 Dec 2026).
-    // Persistence is already settled at startup; re-assert without waiting.
-    const p=new firebase.auth.GoogleAuthProvider();
-    p.setCustomParameters({prompt:"select_account"});
-    gBtn.disabled=true; gBtn.textContent="جارٍ فتح تسجيل الدخول…";
-    const restore=()=>{gBtn.disabled=false;gBtn.textContent="تسجيل الدخول بجوجل"};
-    // If we are still here after a few seconds the redirect never left:
-    // say so and let him tap again instead of a silent dead button.
-    const stuck=setTimeout(()=>{restore();toast("تعذر فتح تسجيل الدخول، حاول تاني",1)},6000);
-    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
-    const go=(isIOS||isStandalone||isAndroid)
-      ? auth.signInWithRedirect(p)
-      : auth.signInWithPopup(p);
-    go.then(()=>{ if(!isIOS&&!isStandalone&&!isAndroid)clearTimeout(stuck); }).catch(e=>{
-      clearTimeout(stuck);
-      console.error("Google sign-in failed",e&&e.code,e);
-      if(!isIOS&&!isStandalone&&e&&["auth/popup-blocked","auth/popup-closed-by-user","auth/cancelled-popup-request"].includes(e.code)){
-        auth.signInWithRedirect(p).catch(e2=>{
-          console.error("Google redirect failed",e2&&e2.code,e2); restore();
-          toast("تعذر تسجيل الدخول بجوجل"+(e2&&e2.code?" ("+e2.code+")":""),1);
-        });
-        return;
-      }
-      restore();
-      toast("تعذر تسجيل الدخول بجوجل"+(e&&e.code?" ("+e.code+")":""),1);
-    });
+  $("#glogin").onclick=e=>startGoogle(null,e.currentTarget,"تسجيل الدخول بجوجل");
+  $("#reg-trader").onclick=e=>startGoogle({type:"trader"},e.currentTarget,"تسجيل كتاجر — أنشئ محلك");
+  $("#reg-employee").onclick=()=>{
+    const box=$("#emp-box"); box.style.display="block";
+    $("#reg-employee").style.display="none"; $("#emp-code").focus();
+  };
+  $("#emp-go").onclick=e=>{
+    const code=$("#emp-code").value.trim().toUpperCase();
+    if(code.length!==6)return toast("الكود 6 حروف وأرقام",1);
+    startGoogle({type:"employee",code},e.currentTarget,"انضمام بجوجل");
   };
 }
 // Settle persistence + redirect result BEFORE showing login, otherwise
@@ -218,7 +267,16 @@ async function handleAuthState(user){
   try{
     const snap=await db.ref("users/"+user.uid).get();
     const v=snap.val();
-    if(!v||!v.shopId){ roleScreen(); return; }
+    if(!v||!v.shopId){
+      const intent=getIntent();
+      if(intent&&intent.type==="employee"&&intent.code){
+        $("#app").innerHTML='<div class="empty">جارٍ الانضمام للمحل…</div>';
+        try{ await joinShop(intent.code); clearIntent(); return; }
+        catch(e){ roleScreen("employee","تعذر الانضمام، اتأكد من الكود وحاول تاني"); return; }
+      }
+      roleScreen(intent?intent.type:null); return;
+    }
+    clearIntent();
     S.shopId=v.shopId; S.role=v.role;
     await loadShop();
   }catch(e){ loginScreen("تعذر تحميل البيانات، حاول تاني"); }
@@ -250,43 +308,79 @@ function pairScreen(code){
   };
 }
 
-function roleScreen(){
-  $("#app").innerHTML=`<div class="login">
-    <div class="logo"><i>♛</i>Trade<b>Boss</b></div>
-    <p>أهلًا ${esc(S.user.displayName||"")}</p>
-    <div style="width:100%;max-width:380px;text-align:right">
-      <label>اسم المحل (لصاحب المحل، أول مرة بس)</label>
+async function createShop(name){
+  const chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  let code="";
+  for(let attempt=0;attempt<8;attempt++){
+    code=""; for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];
+    const taken=await db.ref("joinCodes/"+code).get();
+    if(!taken.exists())break;
+    if(attempt===7)throw new Error("code-collision");
+  }
+  const uid=S.user.uid, upd={};
+  upd[`shops/${uid}/profile`]={ownerUid:uid,name,joinCode:code,updatedAt:firebase.database.ServerValue.TIMESTAMP};
+  upd[`joinCodes/${code}`]={shopId:uid};
+  upd[`users/${uid}`]={shopId:uid,role:"trader"};
+  await db.ref().update(upd);
+  clearIntent(); S.shopId=uid; S.role="trader"; await loadShop();
+}
+async function joinShop(code){
+  code=String(code||"").trim().toUpperCase();
+  if(code.length!==6)throw new Error("bad-code");
+  const jc=await db.ref("joinCodes/"+code).get();
+  if(!jc.exists())throw new Error("bad-code");
+  const shopId=jc.val().shopId, uid=S.user.uid, upd={};
+  upd[`shops/${shopId}/members/${uid}`]={name:S.user.displayName||"موظف",role:"sales",active:false,
+    permissions:{sales:true,purchasing:false,enterCost:false,viewCost:false,showTraders:false},
+    target:50,sold:0,salesValue:0,createdAt:firebase.database.ServerValue.TIMESTAMP};
+  upd[`users/${uid}`]={shopId,role:"sales"};
+  await db.ref().update(upd);
+  S.shopId=shopId; S.role="sales"; await loadShop();
+}
+
+function roleScreen(mode,msg){
+  const intent=getIntent();
+  const empCode=intent&&intent.type==="employee"?intent.code:"";
+  const traderBox=`<div id="box-trader" style="text-align:right">
+      <label>اسم المحل (أول مرة بس)</label>
       <input id="shopname" placeholder="اسم المحل">
       <button class="btn" id="mkshop">إنشاء المحل</button>
-      <label>أو كود الانضمام (للموظف)</label>
-      <input id="joincode" placeholder="كود المحل" style="direction:ltr;text-align:center;text-transform:uppercase">
-      <button class="btn ghost" id="join">انضمام للمحل</button>
+    </div>`;
+  const empBox=`<div id="box-employee" style="text-align:right">
+      <label>كود انضمام المحل (من صاحب المحل)</label>
+      <input id="joincode" placeholder="كود المحل" maxlength="6" value="${esc(empCode)}" style="direction:ltr;text-align:center;text-transform:uppercase;letter-spacing:3px;font-weight:800">
+      <button class="btn" id="join">انضمام للمحل</button>
+      <p style="font-size:13px">بعد الانضمام هتفضل «قيد المراجعة» لحد ما صاحب المحل يفعّلك.</p>
+    </div>`;
+  $("#app").innerHTML=`<div class="login">
+    <div class="spacer"></div>
+    <div class="logo"><i>♛</i>Trade<b>Boss</b></div>
+    <p>أهلًا ${esc(S.user.displayName||"")}</p>
+    ${msg?`<p style="color:var(--red)">${esc(msg)}</p>`:""}
+    <div style="width:100%;max-width:380px">
+      ${mode==="employee"?empBox+`<button class="btn ghost" id="switch-trader">أنا صاحب محل — تسجيل كتاجر</button>`
+        :mode==="trader"?traderBox+`<button class="btn ghost" id="switch-employee">أنا موظف — انضمام بكود المحل</button>`
+        :traderBox+`<p style="font-size:13px;margin:14px 0 4px">أو انضم كموظف:</p>`+empBox}
       <button class="btn ghost" id="out">تسجيل الخروج</button>
-    </div></div>`;
-  $("#out").onclick=()=>auth.signOut();
-  $("#mkshop").onclick=async()=>{
+    </div>
+    <div class="spacer"></div></div>`;
+  $("#out").onclick=()=>{clearIntent();auth.signOut()};
+  const swT=$("#switch-trader"); if(swT)swT.onclick=()=>{saveIntent("trader");roleScreen("trader")};
+  const swE=$("#switch-employee"); if(swE)swE.onclick=()=>{saveIntent("employee");roleScreen("employee")};
+  const mk=$("#mkshop");
+  if(mk)mk.onclick=async()=>{
     const name=$("#shopname").value.trim(); if(!name)return toast("اكتب اسم المحل",1);
-    const chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let code="";
-    for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];
-    const uid=S.user.uid, upd={};
-    upd[`shops/${uid}/profile`]={ownerUid:uid,name,joinCode:code,updatedAt:firebase.database.ServerValue.TIMESTAMP};
-    upd[`joinCodes/${code}`]={shopId:uid};
-    upd[`users/${uid}`]={shopId:uid,role:"trader"};
-    try{await db.ref().update(upd);S.shopId=uid;S.role="trader";await loadShop();}
-    catch(e){toast("تعذر إنشاء المحل",1)}
+    mk.disabled=true; mk.textContent="جارٍ إنشاء المحل…";
+    try{await createShop(name)}
+    catch(e){mk.disabled=false;mk.textContent="إنشاء المحل";toast("تعذر إنشاء المحل، حاول تاني",1)}
   };
-  $("#join").onclick=async()=>{
-    const code=$("#joincode").value.trim().toUpperCase(); if(code.length!==6)return toast("الكود 6 حروف وأرقام",1);
-    try{
-      const jc=await db.ref("joinCodes/"+code).get();
-      if(!jc.exists())return toast("الكود غير صحيح",1);
-      const shopId=jc.val().shopId, uid=S.user.uid, upd={};
-      upd[`shops/${shopId}/members/${uid}`]={name:S.user.displayName||"موظف",role:"sales",active:false,
-        permissions:{sales:true,purchasing:false,enterCost:false,viewCost:false,showTraders:false},
-        target:50,sold:0,salesValue:0,createdAt:firebase.database.ServerValue.TIMESTAMP};
-      upd[`users/${uid}`]={shopId,role:"sales"};
-      await db.ref().update(upd); S.shopId=shopId; S.role="sales"; await loadShop();
-    }catch(e){toast("تعذر الانضمام",1)}
+  const jn=$("#join");
+  if(jn)jn.onclick=async()=>{
+    const code=$("#joincode").value.trim().toUpperCase();
+    if(code.length!==6)return toast("الكود 6 حروف وأرقام",1);
+    jn.disabled=true; jn.textContent="جارٍ الانضمام…";
+    try{await joinShop(code);clearIntent()}
+    catch(e){jn.disabled=false;jn.textContent="انضمام للمحل";toast("تعذر الانضمام، اتأكد من الكود",1)}
   };
 }
 
