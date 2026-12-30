@@ -70,16 +70,11 @@ a.tel{color:var(--org);font-weight:700;text-decoration:none}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
-// authDomain MUST stay the default firebaseapp.com until
-// https://ahmed-pulse.vercel.app/__/auth/handler is added to the Google
-// Cloud OAuth web client's Authorized redirect URIs. The same-domain
-// handler is already proxied in vercel.json, but Google rejects it with
-// Error 400 redirect_uri_mismatch while that URI is unregistered, which
-// blocks login for every web user. Once the URI is registered and has
-// propagated, flip authDomain to location.hostname so iOS Safari/PWA
-// stops partitioning the redirect result (login loop on account switch).
+// Same-domain auth handler (proxied in vercel.json); redirect URI registered
+// in Google Cloud OAuth web client 30 Dec 2026. Keeps iOS Safari/PWA from
+// partitioning the Google redirect result (login loop on account switch).
 firebase.initializeApp({
-  apiKey:"AIzaSyAl_avgEZHML9vilLBwzaproNGhn-skpdo",authDomain:"ahmedpluse-e0454.firebaseapp.com",databaseURL:"https://ahmedpluse-e0454-default-rtdb.firebaseio.com",
+  apiKey:"AIzaSyAl_avgEZHML9vilLBwzaproNGhn-skpdo",authDomain:location.hostname,databaseURL:"https://ahmedpluse-e0454-default-rtdb.firebaseio.com",
   projectId:"ahmedpluse-e0454",appId:"1:55125771259:web:2c3c5e04e343473cbe015e",messagingSenderId:"55125771259"
 });
 const auth=firebase.auth(), db=firebase.database();
