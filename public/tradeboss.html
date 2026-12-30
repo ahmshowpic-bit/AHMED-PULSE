@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>TradeBoss</title>
+<link rel="icon" href="/tradeboss-icon-192.png">
+<link rel="apple-touch-icon" href="/tradeboss-icon-192.png">
+<link rel="manifest" href="/tradeboss-manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TradeBoss">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#F6F5F2;--card:#fff;--ink:#15181B;--mut:#6B7280;--org:#D64F0A;--grn:#12805C;--red:#C62828;--line:#ECE9E3}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;padding-bottom:96px}
+header{position:sticky;top:0;z-index:20;background:rgba(246,245,242,.92);backdrop-filter:blur(10px);padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{font-weight:800;font-size:20px;direction:ltr}.logo b{color:var(--org)}.logo i{font-style:normal;color:var(--org);font-size:12px;vertical-align:top}
+.shop{font-weight:700;font-size:15px;text-align:right}.shop small{display:block;color:var(--mut);font-weight:400;font-size:12px}
+main{max-width:640px;margin:0 auto;padding:8px 14px}
+h2{font-size:19px;margin:10px 2px}
+.search{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:18px;font-size:16px;background:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px;scrollbar-width:none}
+.chip{flex:0 0 auto;padding:8px 16px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:14px;cursor:pointer}
+.chip.on{background:var(--org);color:#fff;border-color:var(--org)}
+.card{background:var(--card);border-radius:18px;padding:14px 16px;margin:10px 0;box-shadow:0 1px 4px rgba(0,0,0,.05);cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.model{font-weight:800;font-size:17px}.specs{color:var(--mut);font-size:13px;margin-top:3px}
+.price{font-weight:800;font-size:19px;direction:ltr;text-align:left}.price small{display:block;font-size:11px;color:var(--mut);font-weight:400}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.b-av{background:#E3F4EC;color:var(--grn)}.b-sold{background:#F3E8E2;color:var(--org)}.b-cond{background:#F1EFEA;color:#555}.b-min{background:#FFF0E6;color:var(--org)}
+nav{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 12px);right:14px;left:14px;max-width:612px;margin:0 auto;z-index:30;display:flex;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border:1px solid rgba(0,0,0,.06);border-radius:26px;box-shadow:0 8px 28px rgba(0,0,0,.14);padding:6px}
+nav button{flex:1;border:0;background:transparent;padding:9px 2px;border-radius:20px;font-size:13px;font-weight:700;color:#444;cursor:pointer}
+nav button.on{background:var(--org);color:#fff}
+.btn{display:block;width:100%;padding:15px;border:0;border-radius:16px;background:var(--org);color:#fff;font-size:16px;font-weight:800;cursor:pointer;margin:10px 0}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.green{background:var(--grn)}.btn:disabled{opacity:.5}
+.btns{display:flex;gap:10px}.btns .btn{flex:1}
+input,select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:14px;font-size:16px;background:#fff;margin:5px 0 10px}
+label{font-size:13px;color:var(--mut);font-weight:700}
+.overlay{position:fixed;inset:0;background:rgba(20,18,16,.45);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.sheet{background:#fff;border-radius:24px;max-width:520px;width:100%;max-height:92dvh;overflow-y:auto;padding:20px;animation:pop .22s ease}
+@keyframes pop{from{transform:scale(.96) translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.center{text-align:center}
+.boxes{display:flex;gap:10px;margin:12px 0}.box{flex:1;background:#FAF8F5;border-radius:16px;padding:12px;text-align:center}
+.box .v{font-weight:800;font-size:20px}.box .k{color:var(--mut);font-size:12px}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.kv span:first-child{color:var(--mut)}.kv b{text-align:left;direction:ltr;word-break:break-all}
+.kv b.ar{direction:rtl}
+.stat{display:flex;gap:10px}.stat .box .v{font-size:18px}
+.empty{text-align:center;color:var(--mut);padding:44px 10px}
+.toast{position:fixed;bottom:104px;right:50%;transform:translateX(50%);background:var(--grn);color:#fff;padding:12px 22px;border-radius:999px;font-weight:700;z-index:80;display:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.toast.err{background:var(--red)}
+.login{min-height:88dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.login .logo{font-size:38px}.login p{color:var(--mut)}
+.gbtn{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 26px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.seg{display:flex;background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px;margin:10px 0}
+.seg button{flex:1;border:0;background:transparent;padding:10px;border-radius:12px;font-weight:700;cursor:pointer}
+.seg button.on{background:var(--org);color:#fff}
+a.tel{color:var(--org);font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<div id="app"><div class="empty">جارٍ التحميل…</div></div>
+<div class="toast" id="toast"></div>
+<div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyAl_avgEZHML9vilLBwzaproNGhn-skpdo",authDomain:"ahmedpluse-e0454.firebaseapp.com",databaseURL:"https://ahmedpluse-e0454-default-rtdb.firebaseio.com",
+  projectId:"ahmedpluse-e0454",appId:"1:55125771259:web:2c3c5e04e343473cbe015e",messagingSenderId:"55125771259"
+});
+const auth=firebase.auth(), db=firebase.database();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("/tradeboss-sw.js",{scope:"/tradeboss"}).catch(()=>{})}
+const isStandalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>Number(n||0).toLocaleString("en-US");
+const num=v=>{const n=parseInt(String(v||"").replace(/[^0-9-]/g,""),10);return isNaN(n)?0:n};
+let S={user:null,role:null,shopId:null,shopName:"",joinCode:"",member:null,devices:[],private:{},suppliers:[],ledger:{},finance:{opening:0,movements:[]},tab:"devices",filter:"available",q:"",unsubs:[]};
+
+function toast(msg,err){const t=$("#toast");t.textContent=msg;t.className="toast"+(err?" err":"");t.style.display="block";setTimeout(()=>t.style.display="none",2600);if(navigator.vibrate)navigator.vibrate(err?[60,40,60]:25)}
+function openSheet(html){$("#sheet").innerHTML=html;$("#overlay").classList.add("open")}
+function closeSheet(){$("#overlay").classList.remove("open")}
+$("#overlay").addEventListener("click",e=>{if(e.target.id==="overlay")closeSheet()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+
+function loginScreen(msg){
+  $("#app").innerHTML=`<div class="login">
+    <div class="logo"><i>♛</i>Trade<b>Boss</b></div>
+    <p>أسعارك عند فريقك، لحظة بلحظة</p>
+    ${msg?`<p style="color:var(--red)">${esc(msg)}</p>`:""}
+    <button class="gbtn" id="glogin">تسجيل الدخول بجوجل</button>
+    <p style="font-size:13px">نفس حساب جوجل بتاع التطبيق، وبياناتك زي ما هي.</p>
+    ${isIOS&&!isStandalone?'<p style="font-size:13px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px">للتثبيت على الشاشة الرئيسية: اضغط زر المشاركة في سفاري، ثم «إضافة إلى الشاشة الرئيسية».</p>':""}
+  </div>`;
+  $("#glogin").onclick=async()=>{
+    const p=new firebase.auth.GoogleAuthProvider();
+    try{ await auth.signInWithPopup(p); }
+    catch(e){ try{ await auth.signInWithRedirect(p); }catch(e2){ toast("تعذر تسجيل الدخول بجوجل",1); } }
+  };
+}
+auth.getRedirectResult().catch(()=>{});
+
+auth.onAuthStateChanged(async user=>{
+  S.unsubs.forEach(u=>u()); S.unsubs=[];
+  if(!user){S.user=null;loginScreen();return}
+  S.user=user;
+  $("#app").innerHTML='<div class="empty">جارٍ فتح المحل…</div>';
+  try{
+    const snap=await db.ref("users/"+user.uid).get();
+    const v=snap.val();
+    if(!v||!v.shopId){ roleScreen(); return; }
+    S.shopId=v.shopId; S.role=v.role;
+    await loadShop();
+  }catch(e){ loginScreen("تعذر تحميل البيانات، حاول تاني"); }
+});
+
+function roleScreen(){
+  $("#app").innerHTML=`<div class="login">
+    <div class="logo"><i>♛</i>Trade<b>Boss</b></div>
+    <p>أهلًا ${esc(S.user.displayName||"")}</p>
+    <div style="width:100%;max-width:380px;text-align:right">
+      <label>اسم المحل (لصاحب المحل، أول مرة بس)</label>
+      <input id="shopname" placeholder="اسم المحل">
+      <button class="btn" id="mkshop">إنشاء المحل</button>
+      <label>أو كود الانضمام (للموظف)</label>
+      <input id="joincode" placeholder="كود المحل" style="direction:ltr;text-align:center;text-transform:uppercase">
+      <button class="btn ghost" id="join">انضمام للمحل</button>
+      <button class="btn ghost" id="out">تسجيل الخروج</button>
+    </div></div>`;
+  $("#out").onclick=()=>auth.signOut();
+  $("#mkshop").onclick=async()=>{
+    const name=$("#shopname").value.trim(); if(!name)return toast("اكتب اسم المحل",1);
+    const chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let code="";
+    for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];
+    const uid=S.user.uid, upd={};
+    upd[`shops/${uid}/profile`]={ownerUid:uid,name,joinCode:code,updatedAt:firebase.database.ServerValue.TIMESTAMP};
+    upd[`joinCodes/${code}`]={shopId:uid};
+    upd[`users/${uid}`]={shopId:uid,role:"trader"};
+    try{await db.ref().update(upd);S.shopId=uid;S.role="trader";await loadShop();}
+    catch(e){toast("تعذر إنشاء المحل",1)}
+  };
+  $("#join").onclick=async()=>{
+    const code=$("#joincode").value.trim().toUpperCase(); if(code.length!==6)return toast("الكود 6 حروف وأرقام",1);
+    try{
+      const jc=await db.ref("joinCodes/"+code).get();
+      if(!jc.exists())return toast("الكود غير صحيح",1);
+      const shopId=jc.val().shopId, uid=S.user.uid, upd={};
+      upd[`shops/${shopId}/members/${uid}`]={name:S.user.displayName||"موظف",active:false,
+        permissions:{canSell:true,canBuy:false,enterCost:false,viewCost:false,showTraders:false},
+        target:50,sold:0,salesValue:0,createdAt:firebase.database.ServerValue.TIMESTAMP};
+      upd[`users/${uid}`]={shopId,role:"sales"};
+      await db.ref().update(upd); S.shopId=shopId; S.role="sales"; await loadShop();
+    }catch(e){toast("تعذر الانضمام",1)}
+  };
+}
+
+function listen(path,fn){
+  const r=db.ref(path); const h=r.on("value",s=>fn(s.val()),()=>{});
+  S.unsubs.push(()=>r.off("value",h));
+}
+async function loadShop(){
+  const prof=await db.ref(`shops/${S.shopId}/profile`).get();
+  if(prof.exists()){S.shopName=prof.val().name||"";S.joinCode=prof.val().joinCode||""}
+  if(S.role!=="trader"){
+    const m=await db.ref(`shops/${S.shopId}/members/${S.user.uid}`).get();
+    S.member=m.val();
+    if(!S.member||!S.member.active){ pendingScreen(); return; }
+  }
+  listen(`shops/${S.shopId}/devices`,v=>{
+    S.devices=Object.entries(v||{}).map(([id,d])=>({id,...d}));
+    render();
+  });
+  if(S.role==="trader"){
+    listen(`shops/${S.shopId}/productsPrivate`,v=>{S.private=v||{};render()});
+    listen(`shops/${S.shopId}/financePrivate`,v=>{
+      S.finance={opening:(v&&v.settings&&v.settings.openingCapital)||0,
+        movements:Object.entries((v&&v.movements)||{}).map(([id,m])=>({id,...m}))};
+      render();
+    });
+  }
+  if(S.role==="trader"||(S.member&&S.member.permissions&&S.member.permissions.showTraders)){
+    listen(`shops/${S.shopId}/suppliersPrivate`,v=>{
+      S.suppliers=Object.entries(v||{}).map(([id,s])=>({id,...s}));render()});
+    listen(`shops/${S.shopId}/supplierLedger`,v=>{S.ledger=v||{};render()});
+  }
+  render();
+}
+function pendingScreen(){
+  $("#app").innerHTML=`<div class="login">
+    <div class="logo"><i>♛</i>Trade<b>Boss</b></div>
+    <h2>قيد المراجعة</h2><p>طلبك وصل لصاحب المحل، وهتدخل أول ما يفعّل حسابك.</p>
+    <button class="btn ghost" style="max-width:300px" onclick="location.reload()">تحديث</button>
+    <button class="btn ghost" style="max-width:300px" id="out2">تسجيل الخروج</button></div>`;
+  $("#out2").onclick=()=>auth.signOut();
+}
+const isTrader=()=>S.role==="trader";
+const canTraders=()=>isTrader()||(S.member&&S.member.permissions&&S.member.permissions.showTraders);
+const costOf=d=>(S.private[d.id]&&S.private[d.id].cost)||0;
+const specs=d=>[d.storage,(d.model||"").toLowerCase().includes("iphone")?"":d.ram,d.colour].filter(Boolean).join(" · ");
+
+function shell(inner){
+  const tabs=[["devices","الأجهزة"]];
+  if(canTraders())tabs.push(["traders","التجار"]);
+  if(isTrader())tabs.push(["reports","التقارير"]);
+  tabs.push(["settings","الإعدادات"]);
+  return `<header><div class="shop">${esc(S.shopName)}<small>${S.devices.filter(d=>d.status!=="sold").length} جهاز متاح للبيع</small></div>
+    <div class="logo"><i>♛</i>Trade<b>Boss</b></div></header>
+    <main>${inner}</main>
+    <nav>${tabs.map(([k,t])=>`<button class="${S.tab===k?"on":""}" onclick="go('${k}')">${t}</button>`).join("")}</nav>`;
+}
+function go(t){S.tab=t;render();window.scrollTo(0,0)}
+function render(){
+  if(!S.shopId)return;
+  $("#app").innerHTML=shell(
+    S.tab==="devices"?devicesTab():
+    S.tab==="traders"?tradersTab():
+    S.tab==="reports"?reportsTab():settingsTab());
+  const q=$("#q"); if(q){q.value=S.q;q.oninput=e=>{S.q=e.target.value;const p=q.selectionStart;render();const n=$("#q");n.focus();n.setSelectionRange(p,p)}}
+}
+function devicesTab(){
+  let list=S.devices.filter(d=>S.filter==="sold"?d.status==="sold":d.status!=="sold");
+  const q=S.q.trim().toLowerCase();
+  if(q)list=list.filter(d=>JSON.stringify([d.model,d.colour,d.storage,d.ram,d.condition,d.imei1,d.imei2]).toLowerCase().includes(q));
+  list.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  return `<input class="search" id="q" placeholder="اسم الجهاز أو IMEI…">
+  <div class="chips">
+    <button class="chip ${S.filter==="available"?"on":""}" onclick="S.filter='available';render()">المتاح</button>
+    <button class="chip ${S.filter==="sold"?"on":""}" onclick="S.filter='sold';render()">سجل المباعة</button>
+  </div>
+  ${isTrader()?`<button class="btn" onclick="addDevice()">+ إضافة جهاز</button>`:
+    (S.member&&S.member.permissions&&S.member.permissions.canBuy)?`<button class="btn" onclick="addDevice()">+ تسجيل شراء جهاز</button>`:""}
+  ${list.length?list.map(d=>`<div class="card" onclick="deviceSheet('${d.id}')">
+    <div class="row"><div><div class="model">${esc(d.model)}</div><div class="specs">${esc(specs(d))}</div></div>
+    <div class="price">${money(d.status==="sold"?(d.soldPrice||d.price):d.price)}<small>جنيه</small></div></div>
+    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+      <span class="badge ${d.status==="sold"?"b-sold":"b-av"}">${d.status==="sold"?"مباع":"متاح للبيع"}</span>
+      ${d.condition?`<span class="badge b-cond">${esc(d.condition)}</span>`:""}
+      ${d.minPrice?`<span class="badge b-min">أقل سعر ${money(d.minPrice)}</span>`:""}
+    </div></div>`).join(""):'<div class="empty">لا توجد أجهزة هنا بعد</div>'}`;
+}
+function deviceSheet(id){
+  const d=S.devices.find(x=>x.id===id); if(!d)return;
+  const sold=d.status==="sold", cost=costOf(d);
+  const kv=(k,v,ar)=>v?`<div class="kv"><span>${k}</span><b class="${ar?"ar":""}">${esc(v)}</b></div>`:"";
+  openSheet(`<div class="center">
+    <div class="model" style="font-size:22px">${esc(d.model)}</div>
+    <div class="specs">${esc(specs(d))}</div>
+    <div style="margin-top:8px"><span class="badge ${sold?"b-sold":"b-av"}">${sold?"مباع":"متاح للبيع"}${d.condition?" · "+esc(d.condition):""}</span></div>
+    <div class="boxes">
+      <div class="box"><div class="k">${sold?"سعر البيع":"سعر البيع"}</div><div class="v">${money(sold?(d.soldPrice||d.price):d.price)}</div><div class="k">جنيه</div></div>
+      ${d.minPrice?`<div class="box"><div class="k">أقل سعر بيع</div><div class="v">${money(d.minPrice)}</div><div class="k">جنيه</div></div>`:""}
+    </div></div>
+    ${kv("IMEI 1",d.imei1)}${kv("IMEI 2",d.imei2)}
+    ${kv("المساحة",d.storage)}${kv("الرام",d.ram)}${kv("اللون",d.colour)}${kv("الحالة",d.condition,1)}
+    ${kv("مصدر الشراء",d.supplier,1)}
+    ${isTrader()&&cost?kv("سعر الشراء",money(cost)+" جنيه",1):""}
+    ${isTrader()&&cost?kv(sold?"المكسب":"المكسب المتوقع",money((sold?(d.soldPrice||d.price):d.price)-cost)+" جنيه",1):""}
+    ${sold?kv("باعه",d.soldByName,1):""}
+    ${!sold?`<div class="btns">
+      <button class="btn green" onclick="sellSheet('${d.id}')">بيع الجهاز</button>
+      ${isTrader()?`<button class="btn ghost" onclick="priceSheet('${d.id}')">تعديل السعر</button>`:""}
+    </div>`:""}
+    <button class="btn ghost" onclick="closeSheet()">إغلاق</button>`);
+}
+function sellSheet(id){
+  const d=S.devices.find(x=>x.id===id); if(!d)return;
+  openSheet(`<h2 class="center">بيع ${esc(d.model)}</h2>
+    <label>سعر البيع النهائي (جنيه)</label>
+    <input id="sellprice" inputmode="numeric" value="${d.price||""}">
+    ${d.minPrice?`<p style="color:var(--mut);font-size:13px">أقل سعر بيع: ${money(d.minPrice)} جنيه</p>`:""}
+    <div class="btns"><button class="btn green" onclick="confirmSell('${d.id}')">تأكيد البيع</button>
+    <button class="btn ghost" onclick="deviceSheet('${d.id}')">رجوع</button></div>`);
+}
+async function confirmSell(id){
+  const d=S.devices.find(x=>x.id===id); const price=num($("#sellprice").value);
+  if(price<=0)return toast("اكتب سعر البيع",1);
+  if(d.minPrice&&price<d.minPrice)return toast("السعر أقل من أقل سعر بيع",1);
+  openSheet(`<h2 class="center">تأكيد أخير</h2>
+    <p class="center">بيع ${esc(d.model)} بـ <b>${money(price)}</b> جنيه؟</p>
+    <div class="btns"><button class="btn green" id="dosell">نعم، بيع الجهاز</button>
+    <button class="btn ghost" onclick="sellSheet('${d.id}')">رجوع للتعديل</button></div>`);
+  $("#dosell").onclick=async()=>{
+    const upd={}, base=`shops/${S.shopId}/devices/${id}`;
+    upd[base+"/status"]="sold"; upd[base+"/soldBy"]=S.user.uid;
+    upd[base+"/soldPrice"]=price; upd[base+"/soldAt"]=firebase.database.ServerValue.TIMESTAMP;
+    upd[base+"/soldByName"]=S.user.displayName||"";
+    if(!isTrader()){
+      const key=db.ref(`shops/${S.shopId}/sales`).push().key;
+      upd[`shops/${S.shopId}/sales/${key}`]={deviceId:id,sellerUid:S.user.uid,soldPrice:price,priceAtSale:price,soldAt:firebase.database.ServerValue.TIMESTAMP};
+    }
+    try{await db.ref().update(upd);closeSheet();toast("تم تسجيل البيع");}
+    catch(e){
+      // Older employee field rules: retry without soldByName
+      delete upd[base+"/soldByName"];
+      try{await db.ref().update(upd);closeSheet();toast("تم تسجيل البيع");}
+      catch(e2){toast("تعذر تسجيل البيع",1)}
+    }
+  };
+}
+function priceSheet(id){
+  const d=S.devices.find(x=>x.id===id);
+  openSheet(`<h2 class="center">تعديل السعر</h2>
+    <label>سعر البيع (جنيه)</label><input id="np" inputmode="numeric" value="${d.price||""}">
+    <label>أقل سعر بيع (جنيه)</label><input id="nmin" inputmode="numeric" value="${d.minPrice||""}">
+    <div class="btns"><button class="btn" id="savep">حفظ</button>
+    <button class="btn ghost" onclick="deviceSheet('${d.id}')">رجوع</button></div>`);
+  $("#savep").onclick=async()=>{
+    const price=num($("#np").value), min=num($("#nmin").value);
+    if(price<=0)return toast("اكتب سعر البيع",1);
+    if(min>price)return toast("أقل سعر أكبر من سعر البيع",1);
+    try{await db.ref(`shops/${S.shopId}/devices/${id}`).update({price,minPrice:min,updatedAt:firebase.database.ServerValue.TIMESTAMP});
+      closeSheet();toast("اتحفظ السعر");}
+    catch(e){toast("تعذر الحفظ",1)}
+  };
+}
+function addDevice(){
+  openSheet(`<h2 class="center">${isTrader()?"إضافة جهاز":"تسجيل شراء جهاز"}</h2>
+    <label>اسم الجهاز</label><input id="f-model" placeholder="مثال: Samsung A12">
+    <label>IMEI 1</label><input id="f-imei1" inputmode="numeric" style="direction:ltr">
+    <label>IMEI 2 (اختياري)</label><input id="f-imei2" inputmode="numeric" style="direction:ltr">
+    <div class="btns"><div style="flex:1"><label>المساحة</label>
+      <select id="f-storage"><option>16GB</option><option>32GB</option><option selected>64GB</option><option>128GB</option><option>256GB</option><option>512GB</option><option>1TB</option></select></div>
+    <div style="flex:1"><label>الرام</label>
+      <select id="f-ram"><option value="">بدون</option><option>2GB RAM</option><option>3GB RAM</option><option selected>4GB RAM</option><option>6GB RAM</option><option>8GB RAM</option><option>12GB RAM</option></select></div></div>
+    <label>اللون</label><input id="f-colour" placeholder="مثال: Phantom Black">
+    <label>الحالة</label><select id="f-cond"><option>جديد</option><option>شبه جديد</option><option selected>مستعمل</option></select>
+    <label>سعر الشراء (جنيه)</label><input id="f-cost" inputmode="numeric">
+    ${isTrader()?`<label>سعر البيع (جنيه)</label><input id="f-price" inputmode="numeric">
+    <label>أقل سعر بيع (جنيه)</label><input id="f-min" inputmode="numeric">`:""}
+    <div class="btns"><button class="btn" id="save-dev">${isTrader()?"إضافة الجهاز":"إرسال للاعتماد"}</button>
+    <button class="btn ghost" onclick="closeSheet()">إلغاء</button></div>`);
+  $("#save-dev").onclick=async()=>{
+    const g=id=>$("#"+id).value.trim();
+    const model=g("f-model"), imei1=g("f-imei1").replace(/\D/g,""), imei2=g("f-imei2").replace(/\D/g,"");
+    if(!model)return toast("اكتب اسم الجهاز",1);
+    if(imei1.length!==15)return toast("IMEI 1 لازم 15 رقم",1);
+    if(imei2&&imei2.length!==15)return toast("IMEI 2 لازم 15 رقم",1);
+    if(S.devices.some(d=>d.status!=="sold"&&(d.imei1===imei1||d.imei2===imei1)))
+      return toast("الجهاز موجود في المخزون",1);
+    const soldOld=S.devices.find(d=>d.status==="sold"&&(d.imei1===imei1||d.imei2===imei1));
+    const base={model,storage:g("f-storage"),ram:g("f-ram"),colour:g("f-colour"),condition:g("f-cond"),
+      imei1,imei2,supplier:"",supplierId:"",battery:"",screen:"",opened:"",waterproof:"",faceId:"",note:"",
+      previousDeviceId:soldOld?soldOld.id:"",createdAt:firebase.database.ServerValue.TIMESTAMP};
+    const cost=num(g("f-cost"));
+    try{
+      if(isTrader()){
+        const price=num(g("f-price")), min=num(g("f-min"));
+        if(price<=0)return toast("اكتب سعر البيع",1);
+        if(cost>price&&!confirm("سعر البيع أقل من سعر الشراء، تكمل؟"))return;
+        const id=db.ref(`shops/${S.shopId}/devices`).push().key, upd={};
+        upd[`shops/${S.shopId}/devices/${id}`]={...base,price,minPrice:min,hidden:false,status:"available",
+          soldBy:"",soldPrice:0,soldAt:0,soldByName:"",soldToSupplierId:"",soldToName:"",updatedAt:firebase.database.ServerValue.TIMESTAMP};
+        if(cost>0)upd[`shops/${S.shopId}/productsPrivate/${id}`]={cost,updatedAt:firebase.database.ServerValue.TIMESTAMP};
+        await db.ref().update(upd); toast("تمت إضافة الجهاز");
+      }else{
+        const id=db.ref(`shops/${S.shopId}/purchases`).push().key;
+        await db.ref(`shops/${S.shopId}/purchases/${id}`).set({...base,cost,buyerUid:S.user.uid,
+          buyerName:S.user.displayName||"",status:"pending",deviceId:id});
+        toast("وصل للاعتماد");
+      }
+      closeSheet();
+    }catch(e){toast("تعذر الحفظ",1)}
+  };
+}
+function ledgerTotals(sid){
+  const es=Object.values(S.ledger[sid]||{});
+  const sum=ts=>es.filter(e=>ts.includes(e.type)).reduce((a,e)=>a+Number(e.amount||0),0);
+  const purchases=sum(["purchase","opening"]),paid=sum(["payment"]),
+        sales=sum(["sale","openingSale"]),received=sum(["receipt"]);
+  return{purchases,paid,to:purchases-paid,sales,received,from:sales-received,entries:es.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))};
+}
+function tradersTab(){
+  return `<h2>التجار</h2>
+  ${isTrader()?`<button class="btn" onclick="addTrader()">+ إضافة تاجر</button>`:""}
+  ${S.suppliers.length?S.suppliers.map(s=>{const t=ledgerTotals(s.id);return `<div class="card" onclick="traderSheet('${s.id}')">
+    <div class="row"><div><div class="model">${esc(s.name)}</div><div class="specs" style="direction:ltr;text-align:right">${esc(s.phone||"")}</div></div></div>
+    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+      <span class="badge b-min">مستحق له ${money(t.to)}</span>
+      <span class="badge b-av">مستحق منه ${money(t.from)}</span>
+    </div></div>`}).join(""):'<div class="empty">لا يوجد تجار بعد</div>'}`;
+}
+function addTrader(){
+  openSheet(`<h2 class="center">إضافة تاجر</h2>
+    <label>الاسم</label><input id="t-name">
+    <label>رقم الهاتف</label><input id="t-phone" inputmode="tel" style="direction:ltr">
+    <div class="btns"><button class="btn" id="t-save">حفظ</button>
+    <button class="btn ghost" onclick="closeSheet()">إلغاء</button></div>`);
+  $("#t-save").onclick=async()=>{
+    const name=$("#t-name").value.trim(), phone=$("#t-phone").value.trim();
+    if(!name)return toast("اكتب الاسم",1);
+    try{await db.ref(`shops/${S.shopId}/suppliersPrivate`).push({name,phone,note:"",createdAt:firebase.database.ServerValue.TIMESTAMP});
+      closeSheet();toast("تمت إضافة التاجر");}
+    catch(e){toast("تعذر الحفظ",1)}
+  };
+}
+function traderSheet(id){
+  const s=S.suppliers.find(x=>x.id===id); if(!s)return; const t=ledgerTotals(id);
+  const typeAr={purchase:"مشتريات منه",opening:"رصيد افتتاحي له",payment:"دفعت له",sale:"مبيعات له",openingSale:"رصيد افتتاحي منه",receipt:"حصّلت منه"};
+  openSheet(`<div class="center"><div class="model" style="font-size:22px">${esc(s.name)}</div>
+    ${s.phone?`<div class="specs" style="direction:ltr">${esc(s.phone)}</div>
+    <div class="btns"><a class="btn ghost" style="text-decoration:none;text-align:center" href="tel:${esc(s.phone)}">اتصال</a>
+    <a class="btn green" style="text-decoration:none;text-align:center" href="https://wa.me/2${esc(s.phone.replace(/^0/,""))}" target="_blank">واتساب</a></div>`:""}
+    <div class="boxes">
+      <div class="box"><div class="k">مستحق له</div><div class="v">${money(t.to)}</div><div class="k">جنيه</div></div>
+      <div class="box"><div class="k">مستحق منه</div><div class="v">${money(t.from)}</div><div class="k">جنيه</div></div>
+    </div></div>
+    ${isTrader()?`<div class="btns">
+      <button class="btn" onclick="ledgerSheet('${id}','payment')">دفعة له</button>
+      <button class="btn green" onclick="ledgerSheet('${id}','receipt')">تحصيل منه</button></div>`:""}
+    <h2>كشف الحساب</h2>
+    ${t.entries.length?t.entries.map(e=>`<div class="kv"><span>${esc(typeAr[e.type]||e.type)}${e.model?" · "+esc(e.model):""}</span><b>${money(e.amount)}</b></div>`).join(""):'<div class="empty">لا توجد حركات بعد</div>'}
+    <button class="btn ghost" onclick="closeSheet()">إغلاق</button>`);
+}
+function ledgerSheet(sid,type){
+  openSheet(`<h2 class="center">${type==="payment"?"دفعة للتاجر":"تحصيل من التاجر"}</h2>
+    <label>المبلغ (جنيه)</label><input id="l-amt" inputmode="numeric">
+    <label>ملاحظة (اختياري)</label><input id="l-note">
+    <div class="btns"><button class="btn" id="l-save">حفظ</button>
+    <button class="btn ghost" onclick="traderSheet('${sid}')">رجوع</button></div>`);
+  $("#l-save").onclick=async()=>{
+    const amount=num($("#l-amt").value); if(amount<=0)return toast("اكتب المبلغ",1);
+    try{await db.ref(`shops/${S.shopId}/supplierLedger/${sid}`).push({type,amount,deviceId:"",model:"",
+      note:$("#l-note").value.trim(),byUid:S.user.uid,createdAt:firebase.database.ServerValue.TIMESTAMP});
+      toast("اتحفظت الحركة");traderSheet(sid);}
+    catch(e){toast("تعذر الحفظ",1)}
+  };
+}
+function reportsTab(){
+  const sold=S.devices.filter(d=>d.status==="sold"), stock=S.devices.filter(d=>d.status!=="sold");
+  const revenue=sold.reduce((a,d)=>a+(d.soldPrice||d.price||0),0);
+  const soldCost=sold.reduce((a,d)=>a+costOf(d),0);
+  const stockCost=stock.reduce((a,d)=>a+costOf(d),0);
+  const expected=stock.reduce((a,d)=>a+(d.price||0)-costOf(d),0);
+  let receivables=0,payables=0;
+  S.suppliers.forEach(s=>{const t=ledgerTotals(s.id);receivables+=Math.max(t.from,0);payables+=Math.max(t.to,0)});
+  const cashIn=S.finance.movements.filter(m=>m.type==="deposit").reduce((a,m)=>a+Number(m.amount||0),0);
+  const cashOut=S.finance.movements.filter(m=>m.type!=="deposit").reduce((a,m)=>a+Number(m.amount||0),0);
+  const drawer=S.finance.opening+revenue+cashIn-cashOut;
+  const capital=drawer+stockCost+receivables-payables;
+  const box=(k,v)=>`<div class="box"><div class="k">${k}</div><div class="v">${money(v)}</div><div class="k">جنيه</div></div>`;
+  return `<h2>التقارير</h2>
+  <div class="stat">${box("رأس المال",capital)}${box("درج الأرباح",revenue-soldCost)}</div>
+  <div class="stat">${box("المبيعات",revenue)}${box("أجهزة مباعة",sold.length)}</div>
+  <div class="stat">${box("المخزون بسعر الشراء",stockCost)}${box("ربح متوقع في المخزون",expected)}</div>
+  <div class="stat">${box("مستحق من التجار",receivables)}${box("مستحق للتجار",payables)}</div>
+  <h2>آخر المبيعات</h2>
+  ${sold.length?sold.sort((a,b)=>(b.soldAt||0)-(a.soldAt||0)).slice(0,30).map(d=>`<div class="card" onclick="deviceSheet('${d.id}')">
+    <div class="row"><div><div class="model">${esc(d.model)}</div>
+    <div class="specs">${d.soldAt?new Date(d.soldAt).toLocaleDateString("en-GB"):""}${d.soldByName?" · "+esc(d.soldByName):""}</div></div>
+    <div class="price">${money(d.soldPrice||d.price)}<small>جنيه</small></div></div></div>`).join(""):'<div class="empty">لا توجد مبيعات بعد</div>'}`;
+}
+function settingsTab(){
+  return `<h2>الإعدادات</h2>
+  <div class="card" style="cursor:default">
+    <div class="kv"><span>المحل</span><b class="ar">${esc(S.shopName)}</b></div>
+    ${isTrader()&&S.joinCode?`<div class="kv"><span>كود الانضمام</span><b>${esc(S.joinCode)}</b></div>`:""}
+    <div class="kv"><span>الحساب</span><b class="ar">${esc(S.user.displayName||S.user.email||"")}</b></div>
+  </div>
+  ${isTrader()&&S.joinCode?`<button class="btn ghost" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(S.joinCode)}');toast('اتنسخ الكود')">نسخ كود الانضمام</button>`:""}
+  <p style="color:var(--mut);font-size:13px">نسخة المتصفح للبيع والأسعار والتجار والتقارير. الماسح والإشعارات والتحديث الداخلي في تطبيق أندرويد.</p>
+  <button class="btn ghost" onclick="auth.signOut()">تسجيل الخروج</button>`;
+}
+</script>
+</body>
+</html>

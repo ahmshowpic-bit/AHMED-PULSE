@@ -1,0 +1,18 @@
+{
+  "name": "TradeBoss",
+  "short_name": "TradeBoss",
+  "description": "أسعارك عند فريقك، لحظة بلحظة",
+  "start_url": "/tradeboss",
+  "scope": "/tradeboss",
+  "display": "standalone",
+  "background_color": "#F6F5F2",
+  "theme_color": "#ffffff",
+  "orientation": "portrait",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    { "src": "/tradeboss-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/tradeboss-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/tradeboss-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
