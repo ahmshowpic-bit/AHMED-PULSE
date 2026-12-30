@@ -50,10 +50,18 @@ label{font-size:13px;color:var(--mut);font-weight:700}
 .kv b.ar{direction:rtl}
 .stat{display:flex;gap:10px}.stat .box .v{font-size:18px}
 .empty{text-align:center;color:var(--mut);padding:44px 10px}
+#app>.empty{position:fixed;inset:0;height:100dvh;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:10}
 .toast{position:fixed;bottom:104px;right:50%;transform:translateX(50%);background:var(--grn);color:#fff;padding:12px 22px;border-radius:999px;font-weight:700;z-index:80;display:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 .toast.err{background:var(--red)}
-.login{min-height:88dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
-.login .logo{font-size:38px}.login p{color:var(--mut)}
+.login{position:fixed;inset:0;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px);background:var(--bg);overflow-y:auto;z-index:10}
+.login .logo{font-size:42px}.login p{color:var(--mut);margin:10px 0}
+.login .spacer{flex:1;min-height:12px}
+.install-card{width:100%;max-width:380px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.install-card p{margin:0 0 12px;font-size:14px}
+.install-bar{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 96px);right:14px;left:14px;max-width:612px;margin:0 auto;z-index:60;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.16);padding:12px;display:flex;align-items:center;gap:10px}
+.install-bar p{flex:1;margin:0;font-size:14px;font-weight:700;text-align:right}
+.install-bar button{border:0;border-radius:14px;background:var(--org);color:#fff;padding:12px 18px;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap}
+.install-bar .x{background:transparent;color:var(--mut);padding:8px;font-size:18px}
 .gbtn{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 26px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06)}
 .seg{display:flex;background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px;margin:10px 0}
 .seg button{flex:1;border:0;background:transparent;padding:10px;border-radius:12px;font-weight:700;cursor:pointer}
@@ -81,6 +89,20 @@ const auth=firebase.auth(), db=firebase.database();
 if("serviceWorker" in navigator){navigator.serviceWorker.register("/tradeboss-sw.js",{scope:"/tradeboss"}).catch(()=>{})}
 const isStandalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
+const isAndroid=/Android/i.test(navigator.userAgent);
+// On Android the native app is the install: never install the PWA there,
+// the install action downloads the signed APK instead (iPhone keeps PWA).
+const APK_URL="https://github.com/ahmshowpic-bit/AHMED-PULSE/releases/download/tradeboss-4.29-114/tradeboss-4.29-114-release.apk";
+function downloadApk(){const a=document.createElement("a");a.href=APK_URL;a.download="TradeBoss.apk";document.body.appendChild(a);a.click();a.remove();toast("جارٍ تنزيل تطبيق TradeBoss…")}
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault(); // stop Chrome offering PWA install on Android
+  if(!isAndroid||isStandalone||document.querySelector(".install-bar"))return;
+  const bar=document.createElement("div");bar.className="install-bar";
+  bar.innerHTML='<p>ثبّت تطبيق TradeBoss على موبايلك</p><button id="apk-dl">تنزيل التطبيق</button><button class="x" id="apk-x" aria-label="إغلاق">✕</button>';
+  document.body.appendChild(bar);
+  bar.querySelector("#apk-dl").onclick=()=>{downloadApk();bar.remove()};
+  bar.querySelector("#apk-x").onclick=()=>bar.remove();
+});
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>Number(n||0).toLocaleString("en-US");
@@ -95,13 +117,17 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 
 function loginScreen(msg){
   $("#app").innerHTML=`<div class="login">
+    <div class="spacer"></div>
     <div class="logo"><i>♛</i>Trade<b>Boss</b></div>
     <p>أسعارك عند فريقك، لحظة بلحظة</p>
     ${msg?`<p style="color:var(--red)">${esc(msg)}</p>`:""}
-    <button class="gbtn" id="glogin">تسجيل الدخول بجوجل</button>
+    <button class="gbtn" id="glogin" style="margin-top:14px">تسجيل الدخول بجوجل</button>
     <p style="font-size:13px">نفس حساب جوجل بتاع التطبيق، وبياناتك زي ما هي.</p>
-    ${isIOS&&!isStandalone?'<p style="font-size:13px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px">للتثبيت على الشاشة الرئيسية: اضغط زر المشاركة في سفاري، ثم «إضافة إلى الشاشة الرئيسية».</p>':""}
+    <div class="spacer"></div>
+    ${isAndroid&&!isStandalone?'<div class="install-card"><p>على أندرويد، التطبيق الأصلي أسرع وفيه الماسح والإشعارات.</p><button class="btn" id="apk-login" style="margin:0">تنزيل تطبيق أندرويد</button></div>':""}
+    ${isIOS&&!isStandalone?'<div class="install-card"><p style="margin:0">للتثبيت على الشاشة الرئيسية: اضغط زر المشاركة في سفاري، ثم «إضافة إلى الشاشة الرئيسية».</p></div>':""}
   </div>`;
+  const apkBtn=$("#apk-login"); if(apkBtn)apkBtn.onclick=downloadApk;
   $("#glogin").onclick=async()=>{
     const p=new firebase.auth.GoogleAuthProvider();
     p.setCustomParameters({prompt:"select_account"});
