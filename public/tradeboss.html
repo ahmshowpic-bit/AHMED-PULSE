@@ -962,10 +962,10 @@ function licenseBlockedScreen(status,cfg){
   hideSplash();
   const maintenance=!!(cfg&&cfg.maintenance);
   const platformOff=status==="platform-off";
-  const title=maintenance?"التطبيق في الصيانة"
+  const title=status==="device-blocked"?"هذا الجهاز محظور":maintenance?"التطبيق في الصيانة"
     :platformOff?"الخدمة غير متاحة على هذا الجهاز"
     :status==="suspended"?"ترخيص المتجر موقوف":"انتهى ترخيص المتجر";
-  const body=platformOff?"أوقفت إدارة TradeBoss الخدمة على هذا النوع من الأجهزة مؤقتًا. بيانات المتجر محفوظة كما هي."
+  const body=status==="device-blocked"?"حظرت إدارة TradeBoss هذا الجهاز من الدخول. بيانات المتجر محفوظة كما هي، وتواصل مع الإدارة لإلغاء الحظر.":platformOff?"أوقفت إدارة TradeBoss الخدمة على هذا النوع من الأجهزة مؤقتًا. بيانات المتجر محفوظة كما هي."
     :maintenance&&cfg.maintenanceMessage?cfg.maintenanceMessage
     :"بيانات المتجر محفوظة كما هي. تواصل مع إدارة TradeBoss لتجديد الترخيص أو إعادة تفعيله.";
   const support=cfg&&cfg.supportWhatsApp
@@ -986,7 +986,7 @@ async function licenseGate(){
   if(!S.user||!S.shopId)return false;
   try{
     const data=await fetchLicense();
-    const status=(data.license&&data.license.status)||"active";
+    const status=data.deviceBlocked?"device-blocked":((data.license&&data.license.status)||"active");
     const cfg=data.config||{};
     const key=platformKey();
     if(cfg.platforms&&cfg.platforms[key]===false){
@@ -994,15 +994,28 @@ async function licenseGate(){
     }
     const maintenanceHere=cfg.maintenance&&
       !(cfg.maintenancePlatforms&&cfg.maintenancePlatforms[key]===false);
-    if(maintenanceHere||status==="suspended"||status==="expired"){
+    if(maintenanceHere||status==="suspended"||status==="expired"||status==="device-blocked"){
       licenseBlockedScreen(status,{...cfg,maintenance:maintenanceHere}); return true;
     }
     announcementOnce(cfg);
+    if(licenseBlocked){licenseBlocked=false;location.reload();return false}
   }catch(e){ /* fail-open: never lock a shop on a server/network error */ }
   if(!licenseTimer){
-    licenseTimer=setInterval(()=>{
-      if(S.user&&S.shopId&&!licenseBlocked)licenseGate();
-    },5*60*1000);
+    // Verify on open (loadShop), on focus/return, every minute while
+    // open (covers the daily requirement), and near-instantly when the
+    // admin panel bumps settings/tradebossAdminSignal over RTDB.
+    licenseTimer=setInterval(()=>{if(S.user&&S.shopId)licenseGate()},60*1000);
+    let sigT=null;
+    try{
+      db.ref("settings/tradebossAdminSignal").on("value",()=>{
+        if(!S.user||!S.shopId)return;
+        clearTimeout(sigT);sigT=setTimeout(()=>licenseGate(),250);
+      },()=>{});
+    }catch(e){}
+    document.addEventListener("visibilitychange",()=>{
+      if(!document.hidden&&S.user&&S.shopId)licenseGate();
+    });
+    window.addEventListener("focus",()=>{if(S.user&&S.shopId)licenseGate()});
   }
   return false;
 }
