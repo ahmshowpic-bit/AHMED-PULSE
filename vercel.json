@@ -4,17 +4,20 @@
   "outputDirectory": "dist",
   "redirects": [
     {
-      "source": "/",
-      "destination": "/tradeboss",
-      "permanent": false
-    },
-    {
       "source": "/download",
       "destination": "/tradeboss.apk",
       "permanent": false
     }
   ],
   "rewrites": [
+    {
+      "source": "/",
+      "destination": "/site.html"
+    },
+    {
+      "source": "/site",
+      "destination": "/site.html"
+    },
     {
       "source": "/__/auth/:path*",
       "destination": "https://ahmedpluse-e0454.firebaseapp.com/__/auth/:path*"

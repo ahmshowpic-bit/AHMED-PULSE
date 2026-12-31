@@ -4,11 +4,10 @@
 // to release-assets.githubusercontent.com, so stream it server-side.
 // Range is forwarded so downloads can resume on slow connections.
 import { Readable } from "node:stream";
+import { latestAndroid } from "./_latest.js";
 
 export const config = { maxDuration: 60 };
 
-const UPSTREAM =
-  "https://github.com/ahmshowpic-bit/AHMED-PULSE/releases/download/tradeboss-4.34-119/tradeboss-4.34-119-release.apk";
 
 export default async function handler(req, res) {
   if (req.method !== "GET" && req.method !== "HEAD") {
@@ -19,7 +18,8 @@ export default async function handler(req, res) {
   if (req.headers.range) headers.range = req.headers.range;
   let upstream;
   try {
-    upstream = await fetch(UPSTREAM, { headers, redirect: "follow" });
+    const latest = await latestAndroid();
+    upstream = await fetch(latest.apkUrl, { headers, redirect: "follow" });
   } catch (e) {
     res.statusCode = 502;
     return res.end("Download unavailable, try again.");

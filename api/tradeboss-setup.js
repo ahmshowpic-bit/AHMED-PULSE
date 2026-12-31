@@ -4,11 +4,11 @@
 // to release-assets.githubusercontent.com, so stream it server-side.
 // Range is forwarded so downloads can resume on slow connections.
 import { Readable } from "node:stream";
+import { WINDOWS_LATEST } from "./_latest.js";
 
 export const config = { maxDuration: 60 };
 
-const UPSTREAM =
-  "https://github.com/ahmshowpic-bit/AHMED-PULSE/releases/download/tradeboss-windows-1.5.0/TradeBoss-Setup-1.5.0.exe";
+const UPSTREAM = WINDOWS_LATEST.upstream;
 
 export default async function handler(req, res) {
   if (req.method !== "GET" && req.method !== "HEAD") {
