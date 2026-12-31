@@ -41,6 +41,10 @@
     {
       "source": "/TradeBoss-Setup.exe",
       "destination": "/api/tradeboss-setup"
+    },
+    {
+      "source": "/site-latest.json",
+      "destination": "/api/site-latest"
     }
   ],
   "headers": [

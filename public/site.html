@@ -602,7 +602,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     if (size) parts.push(size);
     if (parts.length) document.getElementById(id).textContent = parts.join(" • ");
   }
-  fetch("/api/site-latest")
+  fetch("/site-latest.json")
     .then(function(r){ return r.ok ? r.json() : Promise.reject(new Error(r.status)); })
     .then(function(data){
       if (!data) return;
