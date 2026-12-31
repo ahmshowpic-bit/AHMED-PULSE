@@ -555,10 +555,12 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
         '<div class="price">' + esc(fmtPrice(plan.price)) +
           (plan.period ? ' <small>/ ' + esc(plan.period) + "</small>" : "") + "</div>" +
         (fmtEmployees(plan.employees) ? '<div class="employees">' + esc(fmtEmployees(plan.employees)) + "</div>" : "") +
-        '<p class="note">' + esc(plan.note || "جميع مميزات TradeBoss، مع تجربة مجانية لمدة 7 أيام.") + "</p>" +
-        '<div class="employees">' + esc(/الاحترافية|الأعمال|professional|business/i.test(plan.name || "")
-          ? "يشمل حساب شريك (تاجر مشارك) يدير المتجر كاملًا"
-          : "لا يشمل حساب الشريك — متاح في الاحترافية والأعمال") + "</div>" +
+        '<p class="note">' + esc(plan.note || "تجربة مجانية لمدة 7 أيام.") + "</p>" +
+        '<div class="employees" style="text-align:right;line-height:2">' +
+          (/الأساسية|basic/i.test(plan.name||"")
+            ? "✓ الإبلاغ عن الأجهزة المُبلَّغ عنها<br>✓ أندرويد وآيفون وويندوز"
+            : "✓ شريك تاجر يدير المحل معك<br>✓ فحص الأجهزة المُبلَّغ عنها وقسم البلاغات<br>✓ الإبلاغ عن الأجهزة") +
+        "</div>" +
         (Number(plan.price) > 0 && plan.period !== "سنوي"
           ? '<div class="employees">سنويًا ' + esc(fmtPrice(Number(plan.price) * 10)) + " بدل " + esc(fmtPrice(Number(plan.price) * 12)) + "</div>" : "") +
         '<button class="btn btn-primary" data-subscribe="' + esc(plan.name||"") + '" data-period="شهري">اشترك شهريًا</button>' +

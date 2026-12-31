@@ -1,4 +1,4 @@
-// TradeBoss PWA service worker v28 (30 Dec 2026).
+// TradeBoss PWA service worker v29 (30 Dec 2026).
 // Ahmed's installed iPhone PWA stayed on the splash after v20: on a weak
 // network the old worker answered navigations from its stale cached shell
 // after 3.5s, and that shell's boot hung. v26 makes the update
@@ -7,8 +7,8 @@
 // navigations are network-first (no-store) with the cache only as a
 // bounded-wait/offline fallback, and the page's inline guard clears
 // everything and reloads if boot still does not complete.
-const CACHE='tradeboss-web-v28';
-const SHELL=['/tradeboss','/tradeboss-manifest.json?v=28','/tradeboss-icon-192.png?v=28','/tradeboss-icon-512.png?v=28','/fonts/noto-kufi-arabic-regular.woff2?v=28','/fonts/noto-kufi-arabic-bold.woff2?v=28','/fonts/noto-kufi-arabic-extrabold.woff2?v=28'];
+const CACHE='tradeboss-web-v29';
+const SHELL=['/tradeboss','/tradeboss-manifest.json?v=29','/tradeboss-icon-192.png?v=29','/tradeboss-icon-512.png?v=29','/fonts/noto-kufi-arabic-regular.woff2?v=29','/fonts/noto-kufi-arabic-bold.woff2?v=29','/fonts/noto-kufi-arabic-extrabold.woff2?v=29'];
 let replacingOld=false;
 self.addEventListener('install',e=>{
   e.waitUntil((async()=>{
