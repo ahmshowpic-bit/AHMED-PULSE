@@ -16,10 +16,10 @@ export const ANDROID_MANIFEST_URL =
   "https://github.com/ahmshowpic-bit/AHMED-PULSE/releases/latest/download/update-manifest.json";
 
 export const ANDROID_FALLBACK = {
-  versionName: "4.34",
+  versionName: "4.35",
   apkUrl:
-    "https://github.com/ahmshowpic-bit/AHMED-PULSE/releases/download/tradeboss-4.34-119/tradeboss-4.34-119-release.apk",
-  sizeBytes: 43986432
+    "https://github.com/ahmshowpic-bit/AHMED-PULSE/releases/download/tradeboss-4.35-120/tradeboss-4.35-120-release.apk",
+  sizeBytes: 32506733
 };
 
 // Latest Android build straight from the release manifest the app itself
@@ -41,6 +41,6 @@ export async function latestAndroid() {
       notes: String(m.notes || "")
     };
   } catch {
-    return { ...ANDROID_FALLBACK, versionCode: 119, notes: "" };
+    return { ...ANDROID_FALLBACK, versionCode: 120, notes: "" };
   }
 }
