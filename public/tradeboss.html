@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>TradeBoss</title>
-<link rel="icon" href="/tradeboss-icon-192.png?v=27">
-<link rel="apple-touch-icon" href="/tradeboss-icon-192.png?v=27">
-<link rel="manifest" href="/tradeboss-manifest.json?v=27">
+<link rel="icon" href="/tradeboss-icon-192.png?v=28">
+<link rel="apple-touch-icon" href="/tradeboss-icon-192.png?v=28">
+<link rel="manifest" href="/tradeboss-manifest.json?v=28">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
@@ -15,11 +15,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TradeBoss">
 <style>
-@font-face{font-family:"Noto Kufi Arabic";src:url("/fonts/noto-kufi-arabic-regular.woff2?v=27") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Noto Kufi Arabic";src:url("/fonts/noto-kufi-arabic-medium.woff2?v=27") format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:"Noto Kufi Arabic";src:url("/fonts/noto-kufi-arabic-semibold.woff2?v=27") format("woff2");font-weight:600;font-display:swap}
-@font-face{font-family:"Noto Kufi Arabic";src:url("/fonts/noto-kufi-arabic-bold.woff2?v=27") format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"Noto Kufi Arabic";src:url("/fonts/noto-kufi-arabic-extrabold.woff2?v=27") format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Noto Kufi Arabic";src:url("/fonts/noto-kufi-arabic-regular.woff2?v=28") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Noto Kufi Arabic";src:url("/fonts/noto-kufi-arabic-medium.woff2?v=28") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Noto Kufi Arabic";src:url("/fonts/noto-kufi-arabic-semibold.woff2?v=28") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Noto Kufi Arabic";src:url("/fonts/noto-kufi-arabic-bold.woff2?v=28") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Noto Kufi Arabic";src:url("/fonts/noto-kufi-arabic-extrabold.woff2?v=28") format("woff2");font-weight:800;font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 button,input,select,a{touch-action:manipulation}
@@ -250,7 +250,7 @@ main.slide-back{animation:slideBack .22s ease}
 <body>
 <div id="app"></div>
 <div class="splash" id="splash" role="status" aria-label="جارٍ فتح TradeBoss">
-  <img class="app-icon" src="/tradeboss-icon-512.png?v=27" alt="">
+  <img class="app-icon" src="/tradeboss-icon-512.png?v=28" alt="">
   <div class="logo"><svg class="crown" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18l-1.5-9L14 13l-2-6-2 6-5.5-4L3 18Zm0 2h18v2H3v-2Z"/></svg>Trade<b>Boss</b></div>
   <p>أسعار المتجر متاحة لفريق العمل لحظة بلحظة</p>
   <div class="splash-bar" aria-hidden="true"><i></i></div>
@@ -394,7 +394,7 @@ if("serviceWorker" in navigator){
     if(swReloaded||sessionStorage.getItem("tb_sw_reloaded_v26"))return;
     swReloaded=true; sessionStorage.setItem("tb_sw_reloaded_v26","1"); location.reload();
   });
-  navigator.serviceWorker.register("/tradeboss-sw.js?v=27",{scope:"/tradeboss",updateViaCache:"none"})
+  navigator.serviceWorker.register("/tradeboss-sw.js?v=28",{scope:"/tradeboss",updateViaCache:"none"})
     .then(r=>{
       if(r.waiting)r.waiting.postMessage("SKIP_WAITING");
       r.addEventListener("updatefound",()=>{
@@ -429,7 +429,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>"\u2066"+Number(n||0).toLocaleString("en-US")+"\u2069";
 const num=v=>{const n=parseInt(String(v||"").replace(/[^0-9-]/g,""),10);return isNaN(n)?0:n};
-let S={user:null,role:null,shopId:null,shopName:"",joinCode:"",member:null,members:[],devices:[],hiddenDevices:[],purchases:[],purchasesPrivate:{},sales:[],private:{},suppliers:[],ledger:{},finance:{opening:0,movements:[]},financeBlocked:false,tab:"devices",section:null,filter:"available",q:"",soldQ:"",repQ:"",repPeriod:"month",repSeller:"",repTrader:"",colourFilter:"",storageFilter:"",condFilter:"الكل",supportCfg:null,trialEndsAt:0,unsubs:[]};
+let S={user:null,role:null,shopId:null,shopName:"",joinCode:"",member:null,members:[],devices:[],hiddenDevices:[],purchases:[],purchasesPrivate:{},sales:[],private:{},suppliers:[],ledger:{},finance:{opening:0,movements:[]},financeBlocked:false,tab:"devices",section:null,filter:"available",q:"",soldQ:"",repQ:"",repPeriod:"month",repSeller:"",repTrader:"",colourFilter:"",storageFilter:"",condFilter:"الكل",supportCfg:null,trialEndsAt:0,license:null,unsubs:[]};
 // Native-style line icons (SF Symbols-like), inline SVG only: no emoji,
 // no web icon font, identical weight/radius across the whole app.
 const ICONS={
@@ -1066,7 +1066,7 @@ function androidDownloadScreen(){
   hideSplash();
   $("#app").innerHTML=`<div class="login">
     <div class="spacer"></div>
-    <img class="app-icon" src="/tradeboss-icon-512.png?v=27" alt="">
+    <img class="app-icon" src="/tradeboss-icon-512.png?v=28" alt="">
     ${logoHtml()}
     <p>أسعار المتجر متاحة لفريق العمل لحظة بلحظة</p>
     <div style="width:100%;max-width:380px">
@@ -1085,7 +1085,7 @@ function loginScreen(msg,canRetry){
   hideSplash();
   $("#app").innerHTML=`<div class="login">
     <div class="spacer"></div>
-    <img class="app-icon" src="/tradeboss-icon-512.png?v=27" alt="">
+    <img class="app-icon" src="/tradeboss-icon-512.png?v=28" alt="">
     ${logoHtml()}
     <p>أسعار المتجر متاحة لفريق العمل لحظة بلحظة</p>
     ${msg?`<p style="color:var(--red)">${esc(msg)}</p>`:""}
@@ -1093,6 +1093,7 @@ function loginScreen(msg,canRetry){
       ${canRetry?`<button type="button" class="btn" id="retry-load">${icon("check")}<span class="btn-text">إعادة المحاولة<small>أنت مسجّل الدخول بالفعل</small></span></button>`:""}
       <button type="button" class="btn" id="reg-trader">${icon("store")}<span class="btn-text">التسجيل كتاجر<small>إنشاء متجر جديد</small></span></button>
       <button type="button" class="btn ghost" id="reg-employee">${icon("employee")}<span class="btn-text">الانضمام كموظف<small>باستخدام رمز المتجر</small></span></button>
+      <button type="button" class="btn ghost" id="reg-partner">${icon("traders")}<span class="btn-text">الانضمام كشريك<small>باستخدام رمز المتجر، وباعتماد صاحب المتجر</small></span></button>
       <div id="emp-box" style="display:none;text-align:right">
         <label>رمز انضمام المتجر (من صاحب المتجر)</label>
         <input id="emp-code" placeholder="رمز المتجر" maxlength="6" autocomplete="off" style="direction:ltr;text-align:center;text-transform:uppercase;letter-spacing:3px;font-weight:800">
@@ -1108,14 +1109,18 @@ function loginScreen(msg,canRetry){
   if(canRetry)$("#retry-load").onclick=e=>startGoogle(null,e.currentTarget,"إعادة المحاولة");
   $("#glogin").onclick=e=>startGoogle(null,e.currentTarget,"تسجيل الدخول باستخدام Google");
   $("#reg-trader").onclick=e=>startGoogle({type:"trader"},e.currentTarget,"التسجيل كتاجر — إنشاء متجر جديد");
-  $("#reg-employee").onclick=()=>{
+  let joinKind="employee";
+  const showJoin=kind=>{joinKind=kind;
     const box=$("#emp-box"); box.style.display="block";
-    $("#reg-employee").style.display="none"; $("#emp-code").focus();
-  };
+    $("#reg-employee").style.display="none"; $("#reg-partner").style.display="none";
+    $("#emp-go").innerHTML=googleMark+(kind==="partner"?"الانضمام كشريك باستخدام Google":"الانضمام كموظف باستخدام Google");
+    $("#emp-code").focus();};
+  $("#reg-employee").onclick=()=>showJoin("employee");
+  $("#reg-partner").onclick=()=>showJoin("partner");
   $("#emp-go").onclick=e=>{
     const code=$("#emp-code").value.trim().toUpperCase();
     if(code.length!==6)return toast("يتكوّن رمز الانضمام من 6 أحرف وأرقام.",1);
-    startGoogle({type:"employee",code},e.currentTarget,"الانضمام باستخدام Google");
+    startGoogle({type:joinKind,code},e.currentTarget,"الانضمام باستخدام Google");
   };
 }
 // Settle persistence + redirect result BEFORE showing login, otherwise
@@ -1177,10 +1182,10 @@ async function handleAuthStateInner(user){
     }
     if(!v||!v.shopId){
       const intent=getIntent();
-      if(intent&&intent.type==="employee"&&intent.code){
+      if(intent&&(intent.type==="employee"||intent.type==="partner")&&intent.code){
         /* keep native splash during join */
-        try{ await joinShop(intent.code); clearIntent(); return; }
-        catch(e){ roleScreen("employee","تعذّر الانضمام. تحقق من رمز المتجر وحاول مرة أخرى."); return; }
+        try{ await joinShop(intent.code,intent.type); clearIntent(); return; }
+        catch(e){ roleScreen(intent.type,"تعذّر الانضمام. تحقق من رمز المتجر وحاول مرة أخرى."); return; }
       }
       roleScreen(intent?intent.type:null); return;
     }
@@ -1238,50 +1243,68 @@ async function createShop(name){
   await dbRootUpdate(upd);
   clearIntent(); S.shopId=uid; S.role="trader"; await loadShop();
 }
-async function joinShop(code){
+async function joinShop(code,kind){
   code=String(code||"").trim().toUpperCase();
   if(code.length!==6)throw new Error("bad-code");
   const jc=await readPath("joinCodes/"+code);
   if(!jc.exists())throw new Error("bad-code");
   const shopId=jc.val().shopId, uid=S.user.uid, upd={};
-  upd[`shops/${shopId}/members/${uid}`]={name:S.user.displayName||"موظف",role:"sales",active:false,
-    permissions:{sales:true,purchasing:false,enterCost:false,viewCost:false,showTraders:false},
+  const partner=kind==="partner";
+  // An existing membership (e.g. an active partner signing in again)
+  // is never overwritten or reset to pending by re-joining.
+  const existing=await readPath(`shops/${shopId}/members/${uid}`);
+  if(existing.exists()){
+    const role=existing.val().role==="partner"?"partner":"sales";
+    upd[`users/${uid}`]={shopId,role};
+    await dbRootUpdate(upd);
+    S.shopId=shopId; S.role=role; await loadShop(); return;
+  }
+  upd[`shops/${shopId}/members/${uid}`]={name:S.user.displayName||(partner?"شريك":"موظف"),
+    role:partner?"partner":"sales",active:false,
+    permissions:partner
+      ?{sales:true,purchasing:true,enterCost:true,viewCost:true,showTraders:true}
+      :{sales:true,purchasing:false,enterCost:false,viewCost:false,showTraders:false},
     target:50,sold:0,salesValue:0,createdAt:firebase.database.ServerValue.TIMESTAMP};
-  upd[`users/${uid}`]={shopId,role:"sales"};
+  upd[`users/${uid}`]={shopId,role:partner?"partner":"sales"};
   await dbRootUpdate(upd);
-  S.shopId=shopId; S.role="sales"; await loadShop();
+  S.shopId=shopId; S.role=partner?"partner":"sales"; await loadShop();
 }
 
 function roleScreen(mode,msg){
   hideSplash();
   const intent=getIntent();
-  const empCode=intent&&intent.type==="employee"?intent.code:"";
+  const empCode=intent&&(intent.type==="employee"||intent.type==="partner")?intent.code:"";
   const traderBox=`<div id="box-trader" style="text-align:right">
       <label>اسم المتجر (يُدخل مرة واحدة عند التسجيل)</label>
       <input id="shopname" placeholder="اسم المتجر">
       <button class="btn" id="mkshop">${icon("store")}إنشاء المتجر</button>
     </div>`;
-  const empBox=`<div id="box-employee" style="text-align:right">
+  const joinBox=kind=>`<div id="box-${kind}" style="text-align:right">
       <label>رمز انضمام المتجر (من صاحب المتجر)</label>
       <input id="joincode" placeholder="رمز المتجر" maxlength="6" value="${esc(empCode)}" style="direction:ltr;text-align:center;text-transform:uppercase;letter-spacing:3px;font-weight:800">
-      <button class="btn" id="join">${icon("employee")}الانضمام إلى المتجر</button>
-      <p style="font-size:13px">بعد الانضمام، سيظل الحساب «قيد المراجعة» حتى يعتمده صاحب المتجر.</p>
+      <button class="btn" id="join">${icon(kind==="partner"?"traders":"employee")}${kind==="partner"?"الانضمام إلى المتجر كشريك":"الانضمام إلى المتجر كموظف"}</button>
+      <p style="font-size:13px">بعد الانضمام، سيظل الحساب «قيد المراجعة» حتى يعتمده صاحب المتجر.${kind==="partner"?" وبعد الاعتماد يدير الشريك المتجر كاملًا كصاحبه، عدا الاشتراك وحذف المتجر وإدارة الشركاء.":""}</p>
     </div>`;
+  const empBox=joinBox("employee"), partnerBox=joinBox("partner");
   $("#app").innerHTML=`<div class="login">
     <div class="spacer"></div>
     ${logoHtml()}
     <p>أهلًا ${esc(S.user.displayName||"")}</p>
     ${msg?`<p style="color:var(--red)">${esc(msg)}</p>`:""}
     <div style="width:100%;max-width:380px">
-      ${mode==="employee"?empBox+`<button class="btn ghost" id="switch-trader">${icon("store")}التسجيل بصفتي صاحب متجر</button>`
-        :mode==="trader"?traderBox+`<button class="btn ghost" id="switch-employee">${icon("employee")}الانضمام بصفتي موظفًا باستخدام رمز المتجر</button>`
-        :traderBox+`<p style="font-size:13px;margin:14px 0 4px">أو الانضمام بصفتي موظفًا:</p>`+empBox}
+      ${mode==="employee"?empBox+`<button class="btn ghost" id="switch-partner">${icon("traders")}الانضمام بصفتي شريكًا باستخدام رمز المتجر</button><button class="btn ghost" id="switch-trader">${icon("store")}التسجيل بصفتي صاحب متجر</button>`
+        :mode==="partner"?partnerBox+`<button class="btn ghost" id="switch-employee">${icon("employee")}الانضمام بصفتي موظفًا باستخدام رمز المتجر</button><button class="btn ghost" id="switch-trader">${icon("store")}التسجيل بصفتي صاحب متجر</button>`
+        :mode==="trader"?traderBox+`<button class="btn ghost" id="switch-employee">${icon("employee")}الانضمام بصفتي موظفًا باستخدام رمز المتجر</button><button class="btn ghost" id="switch-partner">${icon("traders")}الانضمام بصفتي شريكًا باستخدام رمز المتجر</button>`
+        :traderBox+`<p style="font-size:13px;margin:14px 0 4px">أو الانضمام إلى متجر قائم:</p>`
+          +`<button class="btn ghost" id="switch-employee">${icon("employee")}الانضمام بصفتي موظفًا باستخدام رمز المتجر</button>`
+          +`<button class="btn ghost" id="switch-partner">${icon("traders")}الانضمام بصفتي شريكًا باستخدام رمز المتجر</button>`}
       <button class="btn ghost" id="out">${icon("logout")}تسجيل الخروج</button>
     </div>
     <div class="spacer"></div></div>`;
   $("#out").onclick=()=>{clearIntent();auth.signOut()};
   const swT=$("#switch-trader"); if(swT)swT.onclick=()=>{saveIntent("trader");roleScreen("trader")};
   const swE=$("#switch-employee"); if(swE)swE.onclick=()=>{saveIntent("employee");roleScreen("employee")};
+  const swP=$("#switch-partner"); if(swP)swP.onclick=()=>{saveIntent("partner");roleScreen("partner")};
   const mk=$("#mkshop");
   if(mk)mk.onclick=async()=>{
     const name=$("#shopname").value.trim(); if(!name)return toast("أدخل اسم المتجر",1);
@@ -1294,8 +1317,8 @@ function roleScreen(mode,msg){
     const code=$("#joincode").value.trim().toUpperCase();
     if(code.length!==6)return toast("يتكوّن رمز الانضمام من 6 أحرف وأرقام.",1);
     jn.disabled=true; jn.textContent="جارٍ الانضمام…";
-    try{await joinShop(code);clearIntent()}
-    catch(e){jn.disabled=false;jn.innerHTML=icon("employee")+"الانضمام إلى المتجر";toast("تعذّر الانضمام. تحقق من رمز المتجر.",1)}
+    try{await joinShop(code,mode==="partner"?"partner":"employee");clearIntent()}
+    catch(e){jn.disabled=false;jn.innerHTML=icon(mode==="partner"?"traders":"employee")+(mode==="partner"?"الانضمام إلى المتجر كشريك":"الانضمام إلى المتجر كموظف");toast("تعذّر الانضمام. تحقق من رمز المتجر.",1)}
   };
 }
 
@@ -1445,17 +1468,17 @@ function licenseBlockedScreen(status,cfg){
   hideSplash();
   const maintenance=!!(cfg&&cfg.maintenance);
   const platformOff=status==="platform-off";
-  const title=status==="device-blocked"?"هذا الجهاز محظور":maintenance?"التطبيق في الصيانة"
+  const title=status==="partner-plan"?"حساب الشريك غير مشمول في باقة المتجر":status==="device-blocked"?"هذا الجهاز محظور":maintenance?"التطبيق في الصيانة"
     :platformOff?"الخدمة غير متاحة على هذا الجهاز"
     :status==="suspended"?"ترخيص المتجر موقوف":(cfg&&cfg.trialExpired)?"انتهت الفترة التجريبية":"انتهى ترخيص المتجر";
-  const body=status==="device-blocked"?"حظرت إدارة TradeBoss هذا الجهاز من الدخول. بيانات المتجر محفوظة كما هي، وتواصل مع الإدارة لإلغاء الحظر.":platformOff?"أوقفت إدارة TradeBoss الخدمة على هذا النوع من الأجهزة مؤقتًا. بيانات المتجر محفوظة كما هي."
+  const body=status==="partner-plan"?"باقة هذا المتجر هي الأساسية، وحساب الشريك (التاجر المشارك) متاح في الباقتين الاحترافية والأعمال. اطلب من صاحب المتجر ترقية الاشتراك، وستدخل فور الترقية دون أي تغيير في البيانات.":status==="device-blocked"?"حظرت إدارة TradeBoss هذا الجهاز من الدخول. بيانات المتجر محفوظة كما هي، وتواصل مع الإدارة لإلغاء الحظر.":platformOff?"أوقفت إدارة TradeBoss الخدمة على هذا النوع من الأجهزة مؤقتًا. بيانات المتجر محفوظة كما هي."
     :maintenance&&cfg.maintenanceMessage?cfg.maintenanceMessage
     :(cfg&&cfg.trialExpired)?"انتهت الفترة التجريبية المجانية لهذا المتجر. بيانات المتجر محفوظة كما هي، وتواصل مع الإدارة لتفعيل الترخيص ومتابعة العمل."
     :"بيانات المتجر محفوظة كما هي. تواصل مع إدارة TradeBoss لتجديد الترخيص أو إعادة تفعيله.";
   const support=supportHtml(cfg);
   $("#app").innerHTML=`<div class="login">
     <div class="spacer"></div>
-    <img class="app-icon" src="/tradeboss-icon-512.png?v=27" alt="">
+    <img class="app-icon" src="/tradeboss-icon-512.png?v=28" alt="">
     ${logoHtml()}
     <div class="state-icon" style="margin-top:18px">${icon(maintenance?"settings":"key")}</div>
     <h2>${title}</h2><p style="max-width:380px;line-height:1.9">${esc(body)}</p>
@@ -1515,7 +1538,11 @@ async function licenseGate(){
     if(maintenanceHere||status==="suspended"||status==="expired"||status==="device-blocked"){
       licenseBlockedScreen(status,{...cfg,maintenance:maintenanceHere,trialExpired:status==="expired"&&!!(data.license&&data.license.trialEndsAt)}); return true;
     }
-    S.supportCfg=cfg; S.trialEndsAt=(data.license&&data.license.trialEndsAt)||0;
+    S.supportCfg=cfg; S.license=data.license||null;
+    S.trialEndsAt=(data.license&&data.license.trialEndsAt)||0;
+    if(isPartner()&&!partnerPlanAllowed()){
+      licenseBlockedScreen("partner-plan",cfg); return true;
+    }
     announcementOnce(cfg); trialNotice(data.license,cfg);
     if(licenseBlocked){licenseBlocked=false;location.reload();return false}
   }catch(e){ /* fail-open: never lock a shop on a server/network error */
@@ -1541,6 +1568,7 @@ async function loadShop(){
       const m=await readPath(`shops/${S.shopId}/members/${S.user.uid}`);
       S.member=m.val();
     }catch(e){ if(!S.member)throw e; /* cached active member; rules govern data */ }
+    if(S.member&&S.member.role==="partner")S.role="partner";
     if(!S.member||!S.member.active){ pendingScreen(); return; }
   }
   cacheSession();
@@ -1556,15 +1584,18 @@ async function loadShop(){
   });
   if(S.role!=="trader"){
     // Live own membership: activation/deactivation and permission
-    // changes apply immediately while the PWA is open.
+    // changes apply immediately while the PWA is open. A partner
+    // whose access the owner revokes returns to «قيد المراجعة».
     listen(`shops/${S.shopId}/members/${S.user.uid}`,v=>{
       if(!v||!v.active){pendingScreen();return}
-      const wasTraders=canTraders();S.member=v;
+      const wasTraders=canTraders(),wasPartner=isPartner();S.member=v;
+      if(v.role==="partner")S.role="partner";
+      if(isPartner()&&!wasPartner){loadShop();return}
       if(canTraders()&&!wasTraders)listenTraders();
       render();
     });
   }
-  if(S.role==="trader"){
+  if(isTrader()){
     listen(`shops/${S.shopId}/members`,v=>{
       S.members=Object.entries(v||{}).map(([id,m])=>({id,...m}));
       render();
@@ -1590,7 +1621,7 @@ async function loadShop(){
     listen(`shops/${S.shopId}/sales`,v=>{
       S.sales=Object.entries(v||{}).map(([id,s])=>({id,...s}));render()});
   }
-  if(S.role==="trader"||(S.member&&S.member.permissions&&S.member.permissions.showTraders))
+  if(isTrader()||(S.member&&S.member.permissions&&S.member.permissions.showTraders))
     listenTraders();
   render();
 }
@@ -1605,12 +1636,35 @@ function pendingScreen(){
   hideSplash();
   $("#app").innerHTML=`<div class="login">
     ${logoHtml()}
-    <div class="state-icon">${icon("clock")}</div><h2>قيد المراجعة</h2><p>تم إرسال طلبك إلى صاحب المتجر، وسيتاح الدخول بعد اعتماد الحساب.</p>
+    <div class="state-icon">${icon("clock")}</div><h2>قيد المراجعة</h2><p>${S.role==="partner"?"تم إرسال طلب انضمامك كشريك إلى صاحب المتجر، وسيتاح الدخول بعد اعتماده.":"تم إرسال طلبك إلى صاحب المتجر، وسيتاح الدخول بعد اعتماد الحساب."}</p>
     <button class="btn ghost" style="max-width:300px" onclick="location.reload()">إعادة المحاولة</button>
     <button class="btn ghost" style="max-width:300px" id="out2">${icon("logout")}تسجيل الخروج</button></div>`;
   $("#out2").onclick=()=>auth.signOut();
 }
-const isTrader=()=>S.role==="trader";
+// Owner (role trader, shopId=uid) and partner (member role partner,
+// active) share the full trader interface. Only the owner manages
+// partners, the subscription and deleting the shop.
+const isOwner=()=>S.role==="trader";
+const isPartner=()=>S.role==="partner"||!!(S.member&&S.member.role==="partner");
+const isTrader=()=>isOwner()||isPartner();
+const canManageMember=m=>isOwner()||(isPartner()&&m&&m.role!=="partner");
+// Partner (co-trader) is a Professional/Business feature; the free
+// trial includes it. Basic (الأساسية) gets an upgrade message.
+// A legacy active license with no plan name is never locked out.
+const partnerPlanAllowed=()=>{
+  const lic=S.license; if(!lic)return true;
+  if(lic.status==="trial")return true;
+  const plan=String(lic.plan||"").trim();
+  if(!plan)return true;
+  return /الاحترافية|الأعمال|professional|business/i.test(plan);
+};
+function partnerUpgradeSheet(){
+  openSheet(`<div class="center"><div class="state-icon">${icon("traders")}</div>
+  <h2>حساب الشريك في الباقتين الاحترافية والأعمال</h2>
+  <p style="color:var(--mut);line-height:1.9">باقة متجرك الحالية هي الأساسية، ولا تشمل حساب شريك (تاجر مشارك) يدير المتجر كاملًا. رقِّ اشتراكك إلى الباقة الاحترافية أو باقة الأعمال لتفعيل الشريك، وستبقى بيانات متجرك كما هي.</p>
+  ${supportHtml(S.supportCfg||{})}
+  <button class="btn ghost" onclick="closeSheet()">حسنًا</button></div>`);
+}
 const canTraders=()=>isTrader()||(S.member&&S.member.permissions&&S.member.permissions.showTraders);
 const costOf=d=>(S.private[d.id]&&S.private[d.id].cost)||0;
 const specs=d=>[d.storage,(d.model||"").toLowerCase().includes("iphone")?"":d.ram,d.colour].filter(Boolean).join(" · ");
@@ -1919,9 +1973,9 @@ function confirmSellSheet(){const{d,final}=sellCalc();
     const base=`shops/${S.shopId}/devices/${d.id}`,upd={};
     upd[base+"/status"]="sold";upd[base+"/soldBy"]=S.user.uid;
     upd[base+"/soldPrice"]=final;upd[base+"/soldAt"]=firebase.database.ServerValue.TIMESTAMP;
-    upd[base+"/soldByName"]=isTrader()?"التاجر":(S.user.displayName||"موظف");
+    upd[base+"/soldByName"]=isOwner()?"التاجر":(S.user.displayName||(isPartner()?"شريك":"موظف"));
     upd[base+"/soldToSupplierId"]=trader?trader.id:"";upd[base+"/soldToName"]=trader?trader.name:"";
-    if(!isTrader()){const key=db.ref(`shops/${S.shopId}/sales`).push().key;
+    if(!isOwner()){const key=db.ref(`shops/${S.shopId}/sales`).push().key;
       upd[`shops/${S.shopId}/sales/${key}`]={deviceId:d.id,sellerUid:S.user.uid,soldPrice:final,priceAtSale:final,soldAt:firebase.database.ServerValue.TIMESTAMP}}
     try{await dbRootUpdate(upd)}
     catch(e){delete upd[base+"/soldByName"];delete upd[base+"/soldToSupplierId"];delete upd[base+"/soldToName"];
@@ -1996,8 +2050,8 @@ async function wizCheckImei(){
   const ids=[W.imei1,W.imei2].filter(x=>x.length===15);
   for(const imei of ids){
     try{const h=await sha256Hex(imei);
-      const st=(await readPath(`stolenIndex/${h}`)).val();
-      if(st)W.stolen={imei,...st};
+      const chk=await adminApi({action:"check-report",shopId:S.shopId,hash:h}).catch(()=>null);
+      if(chk&&chk.entry)W.stolen={imei,...chk.entry};
       const idx=(await readPath(`shops/${S.shopId}/imeiIndex/${h}`)).val();
       if(idx&&!allDevices().some(d=>d.id===idx.deviceId)){
         if(["available","hidden","pending"].includes(idx.status))W.extDup=true;
@@ -2368,35 +2422,43 @@ function copyText(t,msg){const done=()=>toast(msg);
   else{const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);
     ta.select();try{document.execCommand("copy");done()}catch(e){toast("تعذّر النسخ.",1)}ta.remove()}}
 function copyJoinCode(){copyText(S.joinCode,"نُسخ كود المحل")}
-function memberCard(m){const pf=memberPerformance(m);
+function memberCard(m){const pf=memberPerformance(m),partner=m.role==="partner";
   return `<div class="card" onclick="memberSheet('${m.id}')">
   <div class="row"><div class="card-main"><span class="avatar">${esc((m.name||"؟").trim().charAt(0)||"؟")}</span>
-  <div class="grow"><div class="model">${esc(m.name||"موظف")}</div>
-  <div class="specs">${m.active?"● مفعّل، ويمكنه الدخول":"● في انتظار تفعيلك، ولا يمكنه الدخول بعد"}</div></div></div>
+  <div class="grow"><div class="model">${esc(m.name||(partner?"شريك":"موظف"))} ${partner?'<span class="badge b-min">شريك</span>':""}</div>
+  <div class="specs">${m.active?"● مفعّل، ويمكنه الدخول":canManageMember(m)?"● في انتظار تفعيلك، ولا يمكنه الدخول بعد":"● في انتظار اعتماد صاحب المتجر"}</div></div></div>
   <span class="chev">${icon("chevron","sm")}</span></div>
-  ${m.active?`<div class="progress"><i style="width:${Math.min(100,pf.pct)}%"></i></div>
+  ${m.active&&!partner?`<div class="progress"><i style="width:${Math.min(100,pf.pct)}%"></i></div>
   <div class="specs">${pf.count} / ${pf.target} جهاز · الإنجاز ${pf.pct}% · مبيعات ${money(pf.value)} جنيه</div>`:""}
   </div>`}
 function teamTab(){
-  const pending=S.members.filter(m=>!m.active),active=S.members.filter(m=>m.active);
+  const partners=S.members.filter(m=>m.role==="partner");
+  const staff=S.members.filter(m=>m.role!=="partner");
+  const pending=staff.filter(m=>!m.active),active=staff.filter(m=>m.active);
+  const pPending=partners.filter(m=>!m.active),pActive=partners.filter(m=>m.active);
   return `<h2 class="section-title">${icon("traders")}الفريق</h2>
   <div class="card" style="cursor:default">
-    <div class="row"><div><div class="specs">كود الانضمام للموظفين</div>
+    <div class="row"><div><div class="specs">كود انضمام الفريق والشريك</div>
     <div class="specs">كود المحل</div><div class="join-code">${esc(S.joinCode||"—")}</div></div>
     ${S.joinCode?`<button class="btn" style="width:auto;margin:0;padding:12px 20px" onclick="copyJoinCode()">${icon("copy")}نسخ الكود</button>`:""}
     </div></div>
-  ${pending.length?`<h2>في انتظار التفعيل (${pending.length})</h2>${pending.map(memberCard).join("")}`:""}
+  ${!partnerPlanAllowed()?`<div class="alert amber"><p>حساب الشريك متاح في الباقتين الاحترافية والأعمال، وباقة متجرك الحالية هي الأساسية.</p>
+    ${isOwner()?`<button class="btn" onclick="partnerUpgradeSheet()">ترقية الاشتراك</button>`:""}</div>`:""}
+  <h2>الشركاء (${partners.length})</h2>
+  ${pPending.length?`<p class="sub">في انتظار الاعتماد (${pPending.length})</p>${pPending.map(memberCard).join("")}`:""}
+  ${pActive.length?pActive.map(memberCard).join(""):""}
+  ${!partners.length?'<div class="empty">لا يوجد شريك بعد. أرسل كود المحل إلى شريكك لينضم بصفته شريكًا، ثم اعتمده من هنا.</div>':""}
+  ${pending.length?`<h2>موظفون في انتظار التفعيل (${pending.length})</h2>${pending.map(memberCard).join("")}`:""}
   <h2>الموظفون المفعّلون (${active.length})</h2>
-  ${active.length?active.map(memberCard).join(""):'<div class="empty">لا يوجد موظفون مفعّلون بعد</div>'}
-  ${!S.members.length?'<div class="empty">لا يوجد موظفون بعد. أرسل كود المحل إلى فريقك لينضموا.</div>':""}`;
+  ${active.length?active.map(memberCard).join(""):'<div class="empty">لا يوجد موظفون مفعّلون بعد</div>'}`;
 }
 function teamPerformanceTab(){
-  const active=S.members.filter(m=>m.active);
+  const active=S.members.filter(m=>m.active&&m.role!=="partner");
   return `<h2 class="section-title">${icon("reports")}أداء الفريق</h2>
   ${active.length?active.map(memberCard).join(""):'<div class="empty">لا يوجد موظفون مفعّلون بعد</div>'}`;
 }
 async function updateMember(id,patch){
-  const m=S.members.find(x=>x.id===id);if(!m)return;
+  const m=S.members.find(x=>x.id===id);if(!m||!canManageMember(m))return;
   const next={...m,...patch};
   await dbUpdate(`shops/${S.shopId}/members/${id}`,{
     active:!!next.active,target:Math.max(1,Number(next.target||50)),permissions:memberPerms(next)});
@@ -2404,6 +2466,7 @@ async function updateMember(id,patch){
 }
 function memberSheet(id){
   const m=S.members.find(x=>x.id===id);if(!m)return;
+  if(m.role==="partner")return partnerSheet(m);
   const pf=memberPerformance(m),p=memberPerms(m);
   const permRow=(key,label,desc)=>`<div class="perm-row"><div><b>${label}</b>${desc?`<small>${desc}</small>`:""}</div>
     <label class="switch"><input type="checkbox" ${p[key]?"checked":""} onchange="togglePerm('${id}','${key}',this.checked)"><i></i></label></div>`;
@@ -2435,8 +2498,36 @@ function memberSheet(id){
     <button class="btn danger" onclick="deleteMemberSheet('${id}')">${icon("x")}حذف الموظف وإلغاء وصوله</button>
     <button class="btn ghost" onclick="closeSheet()">${icon("back")}رجوع</button>`);
 }
+function partnerSheet(m){
+  const mine=!!(S.user&&m.id===S.user.uid);
+  openSheet(`<div class="center">
+    <div class="avatar" style="width:64px;height:64px;font-size:26px;margin:0 auto 10px">${esc((m.name||"؟").trim().charAt(0)||"؟")}</div>
+    <div class="model" style="font-size:22px">${esc(m.name||"شريك")}</div>
+    <div style="margin-top:8px"><span class="badge ${m.active?"b-av":"b-min"}">${m.active?"شريك مفعّل":"شريك في انتظار الاعتماد"}</span></div>
+    <p style="color:var(--mut);line-height:1.9">يدير الشريك المتجر كاملًا كصاحبه: الأجهزة والأسعار والتكلفة، اعتماد المشتريات، الفريق، التجار وحساباتهم، التقارير والدرج ورأس المال. ولا يدير الاشتراك ولا حذف المتجر ولا الشركاء، فهذه لصاحب المتجر وحده.</p></div>
+    ${isOwner()&&!m.active?`<button class="btn green" onclick="activateMember('${m.id}')">${icon("check")}اعتماد الشريك وتفعيله الآن</button>`:""}
+    ${isOwner()&&m.active&&!mine?`<button class="btn danger" onclick="revokePartnerSheet('${m.id}')">${icon("x")}إيقاف وصول الشريك</button>`:""}
+    ${isOwner()&&!mine?`<button class="btn danger" onclick="deleteMemberSheet('${m.id}')">${icon("x")}حذف الشريك وإلغاء وصوله</button>`:""}
+    ${!isOwner()?'<p class="sub center">إدارة الشركاء لصاحب المتجر وحده.</p>':""}
+    <button class="btn ghost" onclick="closeSheet()">${icon("back")}رجوع</button>`);
+}
+function revokePartnerSheet(id){const m=S.members.find(x=>x.id===id);if(!m||!isOwner())return;
+  openSheet(`<div class="center"><div class="state-icon">${icon("x")}</div>
+  <h2>إيقاف وصول ${esc(m.name||"الشريك")}؟</h2>
+  <p style="color:var(--mut);line-height:1.9">سيتوقف دخوله إلى بيانات المتجر فورًا، ويمكنك إعادة تفعيله في أي وقت من قسم الفريق. تبقى مبيعاته السابقة مسجلة باسمه.</p>
+  <button class="btn red" onclick="revokePartner('${id}')">${icon("x")}إيقاف الوصول</button>
+  <button class="btn ghost" onclick="memberSheet('${id}')">إلغاء</button></div>`)}
+async function revokePartner(id){const m=S.members.find(x=>x.id===id);
+  if(!m||!isOwner())return;
+  try{await updateMember(id,{active:false});
+    toast(`أُوقف وصول ${m.name||"الشريك"}`);memberSheet(id);render()}
+  catch(e){toast("تعذّر إيقاف الوصول.",1)}}
 async function activateMember(id){const m=S.members.find(x=>x.id===id);
-  try{await updateMember(id,{active:true});toast(`فُعّل حساب ${m?m.name:""} ويمكنه الدخول الآن`);memberSheet(id);render()}
+  if(!m||!canManageMember(m))return;
+  if(m.role==="partner"&&!partnerPlanAllowed())return partnerUpgradeSheet();
+  try{await updateMember(id,{active:true});
+    toast(m.role==="partner"?`اعتُمد الشريك ${m.name||""} ويمكنه الدخول الآن`:`فُعّل حساب ${m.name||""} ويمكنه الدخول الآن`);
+    memberSheet(id);render()}
   catch(e){toast("تعذّر التفعيل.",1)}}
 async function togglePerm(id,key,on){const m=S.members.find(x=>x.id===id);if(!m)return;
   try{await updateMember(id,{permissions:{...memberPerms(m),[key]:on}});toast("تم حفظ الصلاحية.")}
@@ -2445,13 +2536,15 @@ async function saveTarget(id){const t=num($("#m-target").value);
   if(t<=0)return toast("أدخل هدفًا صحيحًا.",1);
   try{await updateMember(id,{target:t});toast("تم حفظ الهدف.");memberSheet(id);render()}
   catch(e){toast("تعذّر حفظ الهدف.",1)}}
-function deleteMemberSheet(id){const m=S.members.find(x=>x.id===id);if(!m)return;
+function deleteMemberSheet(id){const m=S.members.find(x=>x.id===id);if(!m||!canManageMember(m))return;
+  const who=m.role==="partner"?"الشريك":"الموظف";
   openSheet(`<div class="center"><div class="state-icon">${icon("x")}</div>
-  <h2>حذف ${esc(m.name||"الموظف")}؟</h2>
+  <h2>حذف ${esc(m.name||who)}؟</h2>
   <p style="color:var(--mut);line-height:1.9">سيُحذف من الفريق ويتوقف وصوله إلى بيانات المحل فورًا. تبقى مبيعاته السابقة مسجلة في سجل المباع والتقارير باسمه.</p>
-  <button class="btn red" onclick="deleteMember('${id}')">${icon("x")}حذف الموظف</button>
+  <button class="btn red" onclick="deleteMember('${id}')">${icon("x")}حذف ${who}</button>
   <button class="btn ghost" onclick="memberSheet('${id}')">إلغاء</button></div>`)}
 async function deleteMember(id){const m=S.members.find(x=>x.id===id);
+  if(!m||!canManageMember(m))return;
   try{await dbRemove(`shops/${S.shopId}/members/${id}`);
     S.members=S.members.filter(x=>x.id!==id);closeSheet();
     toast(`حُذف ${m?m.name:""} وأُلغي وصوله`);render()}
@@ -2800,14 +2893,29 @@ function stolenTab(){
   :r==="error"?`<div class="alert amber"><p>تعذر الفحص، تحقق من الاتصال وحاول مرة أخرى</p></div>`:""}
   <button class="btn danger" onclick="stolenReportSheet()">${icon("x")}بلاغ سرقة</button>
   <h2>بلاغاتي</h2>
-  <p class="sub">يظهر البلاغ فورًا، وأنت المسؤول عنه ومتابعته بنفسك. إذا عاد الجهاز فاسحب البلاغ.</p>
+  <p class="sub">يصل البلاغ إلى الإدارة للمراجعة، ويظهر تنبيهه للمحلات بعد الاعتماد. إذا عاد الجهاز فاسحب البلاغ.</p>
   <div id="my-reports">${stolenState.myReports===null?'<div class="empty">جارٍ التحميل...</div>'
     :stolenState.myReports.length?stolenState.myReports.map(e=>
       `<div class="card" onclick="stolenDetailSheet('${esc(e.imei||"")}')">
        <div class="model" dir="ltr" style="text-align:right">${esc(e.imei||"جهاز مُبلَّغ عنه")}</div>
-       <div class="specs">بلاغ نشط · المُبلِّغ: ${esc(e.customerName||S.user.displayName||"")}</div>
+       <div class="specs">${e.status==="pending"?"قيد مراجعة الإدارة":e.status==="rejected"?"بلاغ مرفوض":"بلاغ معتمد ومنشور"} · المُبلِّغ: ${esc(e.customerName||S.user.displayName||"")}</div>
        <div class="specs">اضغط لعرض التفاصيل</div></div>`).join("")
     :'<div class="empty">لا توجد بلاغات منك بعد</div>'}</div>`;
+}
+async function adminApi(payload){
+  const token=await idToken(false);
+  const r=await fetch("https://pulse-admin-zeta.vercel.app/api/tradeboss-admin",{
+    method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+    body:JSON.stringify(payload)});
+  if(!r.ok)throw new Error("admin-"+r.status);
+  return r.json();
+}
+function reportUpgradeSheet(){
+  openSheet(`<div class="center"><div class="state-icon">${icon("reports")||icon("lock")}</div>
+  <h2>رقِّ الإصدار</h2>
+  <p style="color:var(--mut);line-height:1.9">فحص الأجهزة المُبلَّغ عنها وقسم البلاغات متاحان في الباقتين الاحترافية والأعمال. الإبلاغ عن جهاز متاح في باقتك الحالية. رقِّ اشتراكك لتفعيل الفحص، وستبقى بيانات محلك كما هي.</p>
+  <a class="btn" style="text-decoration:none" target="_blank" href="https://ahmed-pulse.vercel.app/#pricing">عرض الباقات والترقية</a>
+  <button class="btn ghost" onclick="closeSheet()">حسنًا</button></div>`);
 }
 async function stolenCheck(){
   const inp=document.getElementById("st-imei");
@@ -2816,7 +2924,9 @@ async function stolenCheck(){
   if(imei.length!==15)return toast("يجب أن يتكون IMEI من 15 رقمًا صحيحًا",1);
   stolenState.checking=true;render();
   try{const h=await sha256Hex(imei);
-    const v=(await readPath(`stolenIndex/${h}`)).val();
+    const out=await adminApi({action:"check-report",shopId:S.shopId,hash:h});
+    if(out.upgradeRequired){stolenState.checking=false;render();return reportUpgradeSheet()}
+    const v=out.entry;
     stolenState.entry=v?{imei,...v}:null;
     stolenState.result=v?"reported":"clear";
   }catch(e){stolenState.result="error"}
@@ -2827,7 +2937,7 @@ function stolenDetailSheet(imei){
   if(!e)return;
   const mine=e.reporterUid===S.user.uid;
   openSheet(`<h2 class="center">تفاصيل البلاغ</h2>
-  <div class="kv"><span>الحالة</span><b class="ar">بلاغ نشط</b></div>
+  <div class="kv"><span>الحالة</span><b class="ar">${e.status==="pending"?"قيد مراجعة الإدارة":e.status==="rejected"?"بلاغ مرفوض":"بلاغ معتمد ومنشور"}</b></div>
   ${e.imei?`<div class="kv"><span>IMEI</span><b>${esc(e.imei)}</b></div>`:""}
   ${e.customerName?`<div class="kv"><span>العميل</span><b class="ar">${esc(e.customerName)}</b></div>`:""}
   ${e.reporterPhone?`<div class="kv"><span>رقم المبلّغ</span><b>${esc(e.reporterPhone)}</b></div>`:""}
@@ -2880,7 +2990,7 @@ function stolenReportSheet(){
     if(!validEgyptPhone(phone))return toast("رقم هاتف مصري صحيح من 11 رقمًا يبدأ بـ01",1);
     if(!$("#sr-resp").checked)return toast("أكّد مسؤوليتك عن صحة البلاغ والرقم.",1);
     openSheet(`<div class="center"><h2>تأكيد بلاغ السرقة</h2>
-    <p style="line-height:1.9">راجع الرقم قبل الإرسال، فسيظهر البلاغ فورًا لجميع التجار:<br>
+    <p style="line-height:1.9">راجع الرقم قبل الإرسال، وسيصل البلاغ إلى الإدارة للمراجعة قبل نشره:<br>
     <b dir="ltr">${esc(imei2)}</b><br>${imeiShapeNote(imei2)}<br>
     العميل: ${esc(customer)} · <span dir="ltr">${esc(phone)}</span>
     ${stolenState.proof?"<br>إثبات الملكية: "+esc(stolenState.proof):""}</p>
@@ -2888,15 +2998,14 @@ function stolenReportSheet(){
     <button class="btn ghost" onclick="stolenReportSheet()">رجوع للمراجعة</button></div>`);
     $("#sr-send").onclick=async()=>{
       try{const h=await sha256Hex(imei2);
-        await dbSet(`stolenIndex/${h}`,{reportedAt:firebase.database.ServerValue.TIMESTAMP,
-          status:"reported",reporterUid:S.user.uid,reporterPhone:phone,
-          customerName:customer,proofType:stolenState.proof||"",shopName:S.shopName});
+        await adminApi({action:"submit-report",hash:h,customerName:customer,
+          reporterPhone:phone,proofType:stolenState.proof||"",shopName:S.shopName});
         try{const mine=JSON.parse(localStorage.getItem("tb_my_reports")||"[]");
           mine.unshift({imei:imei2,customerName:customer,reporterPhone:phone,
-            proofType:stolenState.proof||"",shopName:S.shopName,reporterUid:S.user.uid,reportedAt:Date.now()});
+            proofType:stolenState.proof||"",shopName:S.shopName,reporterUid:S.user.uid,reportedAt:Date.now(),status:"pending"});
           localStorage.setItem("tb_my_reports",JSON.stringify(mine.slice(0,50)))}catch(e){}
         stolenState.myReports=null;loadMyReports();
-        closeSheet();toast("سُجّل البلاغ وظهر فورًا، وأنت المسؤول عن متابعته");render();
+        closeSheet();toast("أُرسل البلاغ إلى الإدارة للمراجعة، ويظهر بعد الاعتماد");render();
       }catch(e){toast("تعذر تسجيل البلاغ، تحقق من الاتصال وحاول مرة أخرى",1)}};
   };
 }
@@ -2911,13 +3020,11 @@ function stolenReportSheetKeep(){
 async function loadMyReports(){
   let local=[];try{local=JSON.parse(localStorage.getItem("tb_my_reports")||"[]")}catch(e){}
   try{
-    const snap=await withTimeout(db.ref("stolenIndex").orderByChild("reporterUid")
-      .equalTo(S.user.uid).once("value"),6000);
-    const rows=Object.values(snap.val()||{});
-    const byPhone={};local.forEach(x=>byPhone[x.reporterPhone+"|"+x.customerName]=x);
+    const out=await withTimeout(adminApi({action:"my-reports",shopId:S.shopId}),8000);
+    const rows=out.reports||[];
     stolenState.myReports=rows.map(r=>{
       const hit=local.find(x=>x.reporterPhone===r.reporterPhone&&x.customerName===r.customerName);
-      return{...r,imei:hit?hit.imei:""}});
+      return{...r,imei:hit?hit.imei:"",reporterUid:S.user.uid}});
     if(!rows.length)stolenState.myReports=local;
   }catch(e){stolenState.myReports=local}
   if(S.section==="stolen")render();
@@ -2934,7 +3041,7 @@ function backupData(){
     previousDeviceId:d.previousDeviceId||"",createdAt:Number(d.createdAt||0),battery:d.battery||"",
     screen:d.screen||"",opened:d.opened||"",waterproof:d.waterproof||"",faceId:d.faceId||"",
     supplier:d.supplier||"",supplierId:d.supplierId||"",note:d.note||""})),
-  employees:S.members.map(m=>{const p=memberPerms(m);return{id:m.id,name:m.name||"",active:!!m.active,
+  employees:S.members.map(m=>{const p=memberPerms(m);return{id:m.id,name:m.name||"",role:m.role==="partner"?"partner":"sales",active:!!m.active,
     canSell:p.sales,canBuy:p.purchasing,enterCost:p.enterCost,viewCost:p.viewCost,
     showTraders:p.showTraders,target:Math.max(1,Number(m.target||50))}}),
   purchases:S.purchases.map(p=>({id:p.id,model:p.model,storage:p.storage||"",ram:p.ram||"",
@@ -3008,6 +3115,7 @@ function parseBackup(text){
   return{...root,devices,employees,purchases,suppliers,ledger,cashEntries:cash};
 }
 function backupImportFile(input){
+  if(!isOwner()){input.value="";return toast("استعادة النسخة الاحتياطية لصاحب المتجر وحده.",1)}
   const file=input.files&&input.files[0];if(!file)return;
   file.text().then(text=>{
     let b;try{b=parseBackup(text)}catch(e){return toast(e.message||"الملف غير صالح.",1)}
@@ -3038,6 +3146,7 @@ function backupImportFile(input){
   input.value="";
 }
 async function restoreBackup(b,replace){
+  if(!isOwner())return toast("استعادة النسخة الاحتياطية لصاحب المتجر وحده.",1);
   const base=`shops/${S.shopId}`,upd={},TS=firebase.database.ServerValue.TIMESTAMP;
   b.devices.forEach(d=>{
     const pub=devicePublic({...d,status:d.sold?"sold":"available"});
@@ -3046,7 +3155,7 @@ async function restoreBackup(b,replace){
     upd[`${base}/productsPrivate/${d.id}`]=Number(d.cost)>0?{cost:Number(d.cost),updatedAt:TS}:null;
   });
   b.employees.forEach(e=>{if(e.id===S.shopId)return;
-    upd[`${base}/members/${e.id}`]={name:e.name,role:"sales",active:!!e.active,
+    upd[`${base}/members/${e.id}`]={name:e.name,role:e.role==="partner"?"partner":"sales",active:!!e.active,
       target:Math.min(100000,Math.max(1,Number(e.target||50))),
       permissions:{sales:!!e.canSell,purchasing:!!e.canBuy,enterCost:!!e.enterCost,
         viewCost:!!e.viewCost,showTraders:!!e.showTraders}}});
@@ -3124,7 +3233,8 @@ function settingsTab(){
   <div class="card" style="cursor:default">
     <div class="card-main"><span class="avatar">${icon("user")}</span>
     <div class="grow"><div class="model">${esc(S.shopName||S.user.displayName||"")}</div>
-    ${!isTrader()&&S.user.displayName?`<div class="specs">${esc(S.user.displayName)}</div>`:""}
+    ${isPartner()?`<div class="specs">${esc(S.user.displayName||"")} · شريك في المتجر</div>`
+      :!isTrader()&&S.user.displayName?`<div class="specs">${esc(S.user.displayName)}</div>`:""}
     <div class="specs" dir="ltr" style="text-align:right">${esc(S.user.email||"")}</div></div></div>
     ${isTrader()&&S.joinCode?`<div class="row" style="margin-top:12px">
       <div><div class="specs" style="color:var(--org);font-weight:800">كود الانضمام</div>
@@ -3137,7 +3247,7 @@ function settingsTab(){
       ?"لا يظهر للفريق، ولا يُرسل إلى هواتفهم. وحسابات التجار كذلك لا تظهر لموظف إلا إذا فعّلت له قسم التجار."
       :"سعر الشراء والأرباح وحسابات التجار لا تظهر إلا للتاجر صاحب المحل، أو لمن فعّل له قسم التجار."}</p>
   </div>
-  ${trial&&isTrader()?`<div class="card" style="cursor:default">
+  ${trial&&isOwner()?`<div class="card" style="cursor:default">
     <b>${icon("clock","sm")} الفترة التجريبية</b>
     <p class="sub">أنت في الفترة التجريبية المجانية. المتبقي: ${left}. بعد انتهائها يتوقف الدخول حتى تفعيل الترخيص من الإدارة، وتبقى بيانات المحل محفوظة.</p>
   </div>`:""}
@@ -3161,14 +3271,15 @@ function settingsTab(){
     <p class="sub">صدّر بيانات محلك إلى ملف: الأجهزة والأسعار، الفريق وصلاحياته، المشتريات والمبيعات، والتجار وحساباتهم. واستعدها عند الحاجة بالدمج أو الاستبدال.</p>
     <div class="btns">
       <button class="btn" onclick="backupExportSheet()">${icon("share")}تصدير نسخة</button>
-      <label class="btn ghost" style="cursor:pointer">${icon("download")}استعادة نسخة
-        <input type="file" accept="application/json,.json,text/plain" style="display:none" onchange="backupImportFile(this)"></label>
+      ${isOwner()?`<label class="btn ghost" style="cursor:pointer">${icon("download")}استعادة نسخة
+        <input type="file" accept="application/json,.json,text/plain" style="display:none" onchange="backupImportFile(this)"></label>`
+      :'<p class="sub">استعادة النسخة الاحتياطية لصاحب المتجر وحده.</p>'}
     </div></div>`:""}
   <div class="card" style="cursor:default">
     <b>التواصل مع الإدارة</b>
     ${supportHtml(S.supportCfg||{})}
   </div>
-  <p class="sub">TradeBoss · الإصدار 4.33 (iPhone)</p>
+  <p class="sub">TradeBoss · نسخة iPhone 28</p>
   <button class="btn danger" onclick="auth.signOut()">${icon("logout")}تسجيل الخروج</button>`;
 }
 

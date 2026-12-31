@@ -255,6 +255,11 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
           <p>ينضم الموظف بكود متجرك ولا يعمل إلا بعد موافقتك. حدّد من يبيع ومن يشتري، وتبقى التكلفة والربح ظاهرة لك وحدك.</p>
         </article>
         <article class="feat" data-reveal>
+          <div class="icon"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a2 2 0 1 0 3-3l-3.88-3.88a2 2 0 0 0-2.12-.29l-3.5 1.17a2 2 0 0 1-1.79-.29l-.71-.71a2 2 0 0 0-2.88 0L2.12 10.12a2 2 0 0 0 0 2.88l.71.71a2 2 0 0 0 1.79.29l3.5-1.17a2 2 0 0 1 2.12.29L14 14Z"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg></div>
+          <h3>حساب شريك يدير معك المتجر</h3>
+          <p>في الباقتين الاحترافية والأعمال، ينضم شريكك بكود المتجر وباعتمادك، فيدير المتجر كاملًا كصاحبه: الأسعار والتكلفة والمشتريات والفريق والتقارير. وتبقى إدارة الاشتراك والشركاء لك وحدك.</p>
+        </article>
+        <article class="feat" data-reveal>
           <div class="icon"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
           <h3>اعتماد المشتريات</h3>
           <p>لا يدخل أي جهاز إلى مخزونك قبل موافقتك. يصلك طلب الشراء بكل تفاصيله، فتقبله أو ترفضه من مكانك.</p>
@@ -551,6 +556,9 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
           (plan.period ? ' <small>/ ' + esc(plan.period) + "</small>" : "") + "</div>" +
         (fmtEmployees(plan.employees) ? '<div class="employees">' + esc(fmtEmployees(plan.employees)) + "</div>" : "") +
         '<p class="note">' + esc(plan.note || "جميع مميزات TradeBoss، مع تجربة مجانية لمدة 7 أيام.") + "</p>" +
+        '<div class="employees">' + esc(/الاحترافية|الأعمال|professional|business/i.test(plan.name || "")
+          ? "يشمل حساب شريك (تاجر مشارك) يدير المتجر كاملًا"
+          : "لا يشمل حساب الشريك — متاح في الاحترافية والأعمال") + "</div>" +
         (Number(plan.price) > 0 && plan.period !== "سنوي"
           ? '<div class="employees">سنويًا ' + esc(fmtPrice(Number(plan.price) * 10)) + " بدل " + esc(fmtPrice(Number(plan.price) * 12)) + "</div>" : "") +
         '<button class="btn btn-primary" data-subscribe="' + esc(plan.name||"") + '" data-period="شهري">اشترك شهريًا</button>' +

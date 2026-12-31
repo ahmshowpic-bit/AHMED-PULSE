@@ -2,14 +2,14 @@
 // the in-app update manifest, the installer proxy and the sales site
 // all read this, so a new Windows build updates every surface at once.
 export const WINDOWS_LATEST = {
-  version: "1.5.0",
+  version: "1.6.0",
   url: "https://ahmed-pulse.vercel.app/TradeBoss-Setup.exe",
   upstream:
-    "https://github.com/ahmshowpic-bit/AHMED-PULSE/releases/download/tradeboss-windows-1.5.0/TradeBoss-Setup-1.5.0.exe",
-  sha256: "ed161069e51ea1882a900bbee9917a2597ff211ceb0dc75aa8a2e59c23f2c4a4",
-  sizeBytes: 84011049,
+    "https://github.com/ahmshowpic-bit/AHMED-PULSE/releases/download/tradeboss-windows-1.6.0/TradeBoss-Setup-1.6.0.exe",
+  sha256: "394cebff2e9f44e54379d71eecbab9343acefd1dfde1d479ff3a543f9932a1ff",
+  sizeBytes: 83978264,
   mandatory: false,
-  notes: "كل أقسام تطبيق الهاتف على الكمبيوتر: إضافة الجهاز بخطواتها، اعتماد المشتريات، الفريق وصلاحياته، التجار وحساباتهم، التقارير، الدرج ورأس المال، سجل المباعة، الأجهزة المُبلَّغ عنها، النسخة الاحتياطية، وإشعارات المحل."
+  notes: "جديد: حساب الشريك (التاجر المشارك) يدير المتجر كاملًا معك بعد اعتمادك، في الباقتين الاحترافية والأعمال ومشمولًا في الفترة التجريبية."
 };
 
 export const ANDROID_MANIFEST_URL =
